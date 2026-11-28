@@ -632,6 +632,19 @@ public class GameSessionTest {
         assertEquals(6, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
     }
 
+    @Test
+    public void Discard_OneCardTooMany_ThrowsAndKeepsCards() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.BRICK, 5)));
+
+        assertEquals("WHITE must discard 4 cards (was 5)", exception.getMessage());
+        assertEquals(6, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

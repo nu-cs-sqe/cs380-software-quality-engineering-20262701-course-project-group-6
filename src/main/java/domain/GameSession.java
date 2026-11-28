@@ -153,7 +153,7 @@ public class GameSession {
         Player player = players.get(color);
         int owed = discardsOwed.get(color);
         int discarded = cards.values().stream().mapToInt(Integer::intValue).sum();
-        if (discarded < owed) {
+        if (discarded != owed) {
             throw new IllegalStateException(color + " must discard " + owed + " cards (was " + discarded + ")");
         }
         cards.forEach((type, amount) -> {

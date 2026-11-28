@@ -339,7 +339,7 @@ All of these start from TC47 (white: 1 grain, 6 brick, 1 lumber; orange: 1 ore, 
 | TC50 | `discard(WHITE, {BRICK=4})` | white has 2 brick; the bank has 16 brick; `getDiscardsOwed()` is `{ORANGE=4}`; step DISCARD | :white_check_mark: |
 | TC51 | white discards 4 brick, then `discard(ORANGE, {GRAIN=4})` | orange has 3 grain; `getDiscardsOwed()` is empty; step MOVE | :white_check_mark: |
 | TC52 | `discard(WHITE, {BRICK=3})` | `IllegalStateException` with a message saying white must discard 4 cards (was 3); white still has 6 brick | :white_check_mark: |
-| TC53 | `discard(WHITE, {BRICK=5})` | `IllegalStateException` with a message saying white must discard 4 cards (was 5); white still has 6 brick | :x: |
+| TC53 | `discard(WHITE, {BRICK=5})` | `IllegalStateException` with a message saying white must discard 4 cards (was 5); white still has 6 brick | :white_check_mark: |
 | TC54 | `discard(WHITE, {ORE=4})` | `IllegalStateException` with a message saying white has 0 ore but tried to discard 4; nothing changes | :x: |
 | TC55 | `discard(WHITE, {BRICK=4, ORE=0})` | `IllegalArgumentException` with a message saying discard amounts must be at least 1 (was 0 ore); nothing changes | :x: |
 | TC56 | `discard(BLUE, {LUMBER=1})` | `IllegalStateException` with a message saying blue does not need to discard | :x: |
