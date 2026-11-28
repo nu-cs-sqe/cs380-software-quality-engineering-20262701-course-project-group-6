@@ -579,6 +579,18 @@ public class GameSessionTest {
         assertEquals(Map.of(PlayerColor.WHITE, 4, PlayerColor.ORANGE, 4), game.getDiscardsOwed());
     }
 
+    @Test
+    public void RollDice_NotSeven_NoRobber() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 3));
+        RobberStep beforeRolling = game.getRobberStep();
+
+        game.rollDice();
+
+        assertEquals(RobberStep.NONE, beforeRolling);
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+        assertEquals(Map.of(), game.getDiscardsOwed());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
