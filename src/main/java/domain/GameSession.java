@@ -180,6 +180,7 @@ public class GameSession {
         PlayerColor roller = getCurrentColor();
         stealTargets = board.getColorsNextTo(tileId).stream()
                 .filter(color -> color != roller)
+                .filter(color -> players.get(color).getTotalResourceCount() > 0)
                 .collect(Collectors.toUnmodifiableSet());
         robberStep = stealTargets.isEmpty() ? RobberStep.NONE : RobberStep.STEAL;
     }

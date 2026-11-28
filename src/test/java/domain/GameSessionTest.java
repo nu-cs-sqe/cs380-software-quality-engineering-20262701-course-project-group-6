@@ -888,6 +888,26 @@ public class GameSessionTest {
         assertEquals("Player color is required", exception.getMessage());
     }
 
+    @Test
+    public void MoveRobber_NextPlayerHasNoCards_NobodyToRob() {
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1, 1, 1, 3, 4, 3, 4));
+        rollAndEndTurns(game, 1);
+        game.rollDice();
+        game.buildRoad(45);
+        game.endTurn();
+        game.rollDice();
+        game.moveRobber(16);
+        game.steal(PlayerColor.BLUE);
+        game.endTurn();
+        game.rollDice();
+
+        game.moveRobber(12);
+
+        assertEquals(0, totalResources(game, PlayerColor.BLUE));
+        assertEquals(Set.of(), game.getStealTargets());
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
