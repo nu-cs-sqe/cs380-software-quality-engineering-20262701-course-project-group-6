@@ -920,6 +920,16 @@ public class GameSessionTest {
         assertEquals(PlayerColor.ORANGE, game.getCurrentColor());
     }
 
+    @Test
+    public void EndTurn_RobberNotMoved_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, game::endTurn);
+
+        assertEquals("WHITE must finish with the robber before ending the turn", exception.getMessage());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

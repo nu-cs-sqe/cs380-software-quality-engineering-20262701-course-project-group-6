@@ -377,7 +377,7 @@ All of these start from TC47 (white: 1 grain, 6 brick, 1 lumber; orange: 1 ore, 
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
 | TC73 | TC47 (step DISCARD), orange calls `endTurn()` | `IllegalStateException` with a message saying orange must finish with the robber before ending the turn; still orange's turn | :white_check_mark: |
-| TC74 | white rolls 7 (step MOVE), `endTurn()` | `IllegalStateException` with a message saying white must finish with the robber before ending the turn | :x: |
+| TC74 | white rolls 7 (step MOVE), `endTurn()` | `IllegalStateException` with a message saying white must finish with the robber before ending the turn | :white_check_mark: |
 | TC75 | TC65 (step STEAL), `endTurn()` | `IllegalStateException` with a message saying white must finish with the robber before ending the turn | :x: |
 | TC76 | TC68 (step NONE), `endTurn()` | blue's turn; step NONE | :x: |
 | TC77 | white rolls 7 (step MOVE), `buildRoad(24)` | `IllegalStateException` with a message saying white must finish with the robber before building; edge 24 still empty | :x: |
