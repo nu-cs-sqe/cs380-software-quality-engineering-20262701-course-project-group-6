@@ -230,6 +230,9 @@ public class GameSession {
             throw new IllegalStateException(color + " must discard " + owed + " cards (was " + discarded + ")");
         }
         cards.forEach((type, amount) -> {
+            if (amount < 1) {
+                throw new IllegalArgumentException("Discard amounts must be at least 1 (was " + amount + " " + type + ")");
+            }
             int held = player.getResourceCount(type);
             if (held < amount) {
                 throw new IllegalStateException(color + " has " + held + " " + type + " but tried to discard " + amount);

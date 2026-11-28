@@ -341,7 +341,7 @@ All of these start from TC47 (white: 1 grain, 6 brick, 1 lumber; orange: 1 ore, 
 | TC52 | `discard(WHITE, {BRICK=3})` | `IllegalStateException` with a message saying white must discard 4 cards (was 3); white still has 6 brick | :white_check_mark: |
 | TC53 | `discard(WHITE, {BRICK=5})` | `IllegalStateException` with a message saying white must discard 4 cards (was 5); white still has 6 brick | :white_check_mark: |
 | TC54 | `discard(WHITE, {ORE=4})` | `IllegalStateException` with a message saying white has 0 ore but tried to discard 4; nothing changes | :white_check_mark: |
-| TC55 | `discard(WHITE, {BRICK=4, ORE=0})` | `IllegalArgumentException` with a message saying discard amounts must be at least 1 (was 0 ore); nothing changes | :x: |
+| TC55 | `discard(WHITE, {BRICK=4, ORE=0})` | `IllegalArgumentException` with a message saying discard amounts must be at least 1 (was 0 ore); nothing changes | :white_check_mark: |
 | TC56 | `discard(BLUE, {LUMBER=1})` | `IllegalStateException` with a message saying blue does not need to discard | :x: |
 | TC57 | white discards 4 brick, then `discard(WHITE, {BRICK=1})` | `IllegalStateException` with a message saying white does not need to discard; white still has 2 brick | :x: |
 | TC58 | `discard(WHITE, null)` | `IllegalArgumentException` with a message saying the cards to discard are required | :x: |

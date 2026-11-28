@@ -659,6 +659,19 @@ public class GameSessionTest {
         assertEquals(Map.of(PlayerColor.WHITE, 4, PlayerColor.ORANGE, 4), game.getDiscardsOwed());
     }
 
+    @Test
+    public void Discard_ZeroOfAType_ThrowsAndChangesNothing() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.BRICK, 4, ResourceCardType.ORE, 0)));
+
+        assertEquals("Discard amounts must be at least 1 (was 0 ORE)", exception.getMessage());
+        assertEquals(6, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
