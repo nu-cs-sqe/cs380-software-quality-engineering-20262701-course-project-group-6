@@ -185,6 +185,9 @@ public class GameSession {
     }
 
     public void steal(PlayerColor color) {
+        if (!stealTargets.contains(color)) {
+            throw new IllegalStateException(color + " cannot be robbed");
+        }
         ResourceCardType card = players.get(color).loseRandomResource(random);
         players.get(getCurrentColor()).collectResource(card, 1);
         stealTargets = Set.of();

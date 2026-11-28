@@ -851,6 +851,21 @@ public class GameSessionTest {
         assertEquals(RobberStep.NONE, game.getRobberStep());
     }
 
+    @Test
+    public void Steal_PlayerNotNextToRobber_ThrowsAndChangesNothing() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+        game.moveRobber(2);
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> game.steal(PlayerColor.BLUE));
+
+        assertEquals("BLUE cannot be robbed", exception.getMessage());
+        assertEquals(3, totalResources(game, PlayerColor.BLUE));
+        assertEquals(3, totalResources(game, PlayerColor.WHITE));
+        assertEquals(RobberStep.STEAL, game.getRobberStep());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
