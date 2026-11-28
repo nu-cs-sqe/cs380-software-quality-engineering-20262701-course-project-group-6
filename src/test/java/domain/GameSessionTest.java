@@ -605,6 +605,20 @@ public class GameSessionTest {
         assertEquals(RobberStep.DISCARD, game.getRobberStep());
     }
 
+    @Test
+    public void Discard_LastPlayerDiscards_MovesOnToTheRobber() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+        game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.BRICK, 4));
+
+        game.discard(PlayerColor.ORANGE, Map.of(ResourceCardType.GRAIN, 4));
+
+        assertEquals(3, game.getResourceCount(PlayerColor.ORANGE, ResourceCardType.GRAIN));
+        assertEquals(Map.of(), game.getDiscardsOwed());
+        assertEquals(RobberStep.MOVE, game.getRobberStep());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

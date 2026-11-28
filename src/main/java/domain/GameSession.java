@@ -156,6 +156,9 @@ public class GameSession {
             bank.depositResource(type, amount);
         });
         discardsOwed.remove(color);
+        if (discardsOwed.isEmpty()) {
+            robberStep = RobberStep.MOVE;
+        }
     }
 
     public RobberStep getRobberStep() {
