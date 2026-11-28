@@ -119,6 +119,9 @@ public class GameSession {
         if (!rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " must roll before ending the turn");
         }
+        if (robberStep != RobberStep.NONE) {
+            throw new IllegalStateException(getCurrentColor() + " must finish with the robber before ending the turn");
+        }
         rolledThisTurn = false;
         currentTurnIndex = (currentTurnIndex + 1) % playerCount;
     }

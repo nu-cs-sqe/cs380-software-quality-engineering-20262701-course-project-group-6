@@ -325,7 +325,7 @@ public class GameSessionTest {
 
     @Test
     public void RollDice_NextPlayersTurn_CanRollAgain() {
-        GameSession game = startedThreePlayerGame();
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1, 1, 1));
         game.rollDice();
         game.endTurn();
 
@@ -346,7 +346,7 @@ public class GameSessionTest {
 
     @Test
     public void EndTurn_WhiteRolled_BluesTurn() {
-        GameSession game = startedThreePlayerGame();
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1));
         game.rollDice();
 
         game.endTurn();
@@ -356,7 +356,7 @@ public class GameSessionTest {
 
     @Test
     public void EndTurn_LastPlayerEndsTurn_WrapsToFirstPlayer() {
-        GameSession game = startedThreePlayerGame();
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1, 1, 1, 1, 1));
         for (int turn = 0; turn < 3; turn++) {
             game.rollDice();
             game.endTurn();
@@ -906,6 +906,18 @@ public class GameSessionTest {
         assertEquals(0, totalResources(game, PlayerColor.BLUE));
         assertEquals(Set.of(), game.getStealTargets());
         assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
+    @Test
+    public void EndTurn_DiscardsPending_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, game::endTurn);
+
+        assertEquals("ORANGE must finish with the robber before ending the turn", exception.getMessage());
+        assertEquals(PlayerColor.ORANGE, game.getCurrentColor());
     }
 
     private static GameSession startedThreePlayerGame() {

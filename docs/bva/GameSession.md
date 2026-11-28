@@ -274,6 +274,8 @@ orange's hands. A 2 pays nobody (only red touches hex 1, and red is not in a 3-p
 The steal takes a random card, so where the victim holds more than one type the tests check that the roller gained
 exactly the card the victim lost (1 more card in total, and the same type).
 
+**Change to Story 3 tests:** the turn-loop tests that rolled real dice and then ended the turn (TC27, TC29, TC30) now roll stubbed 2s, since a random 7 would block ending the turn. The F3 "ending the turn" scenario rolls 1 and 1 for the same reason.
+
 **Change to Story 5 tests:** TC37–TC44 rolled a 7 to get a turn where nobody collects. A 7 now starts the robber, so
 they roll a 2 instead.
 
@@ -374,7 +376,7 @@ All of these start from TC47 (white: 1 grain, 6 brick, 1 lumber; orange: 1 ore, 
 
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
-| TC73 | TC47 (step DISCARD), orange calls `endTurn()` | `IllegalStateException` with a message saying orange must finish with the robber before ending the turn; still orange's turn | :x: |
+| TC73 | TC47 (step DISCARD), orange calls `endTurn()` | `IllegalStateException` with a message saying orange must finish with the robber before ending the turn; still orange's turn | :white_check_mark: |
 | TC74 | white rolls 7 (step MOVE), `endTurn()` | `IllegalStateException` with a message saying white must finish with the robber before ending the turn | :x: |
 | TC75 | TC65 (step STEAL), `endTurn()` | `IllegalStateException` with a message saying white must finish with the robber before ending the turn | :x: |
 | TC76 | TC68 (step NONE), `endTurn()` | blue's turn; step NONE | :x: |

@@ -27,7 +27,7 @@ Feature: F3 Take a turn
       | ORANGE | 0      | 0    | 2     | 0     | 1   |
 
   Scenario: Ending the turn passes the dice to the next player
-    Given a 3-player game with turn order WHITE, BLUE, ORANGE where the dice will roll 3 and 4
+    Given a 3-player game with turn order WHITE, BLUE, ORANGE where the dice will roll 1 and 1
     When the current player rolls the dice
     And the current player ends the turn
     Then the turn passes to BLUE
