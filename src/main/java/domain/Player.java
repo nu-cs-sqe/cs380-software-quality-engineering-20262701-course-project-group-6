@@ -130,10 +130,11 @@ public class Player {
         if (total == 0) {
             throw new IllegalStateException("Player " + color + " has no resource cards to lose");
         }
-        random.nextInt(total);
+        int cardIndex = random.nextInt(total);
         ResourceCardType[] types = ResourceCardType.values();
         int typeIndex = 0;
-        while (countOf(types[typeIndex]) == 0) {
+        while (cardIndex >= countOf(types[typeIndex])) {
+            cardIndex -= countOf(types[typeIndex]);
             typeIndex++;
         }
         resources.put(types[typeIndex], countOf(types[typeIndex]) - 1);
