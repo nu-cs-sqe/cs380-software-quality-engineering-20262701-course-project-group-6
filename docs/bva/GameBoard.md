@@ -80,8 +80,7 @@ by resource, then by color, because the bank decides each resource on its own (S
 board only works out what is owed; `GameSession` and `Bank` hand out the cards.
 
 The desert's number is 7 inside `Tile`, and it has no resource, so it never produces. Skipping the hex the robber is on
-needs a way to move the robber, which comes with Story 4; until then the robber stays on the desert, which produces
-nothing anyway.
+is added in Story 4 (TC61).
 
 Expected values come from the beginner board (`docs/design/map_ids_reference.jpg`) with all 4 colors: red on 10 and 29,
 orange on 13 and 42, blue on 40 and 44, white on 19 and 35. Cities and extra settlements are placed in the test with
@@ -258,4 +257,4 @@ tile 18 (wool 11) touches only blue's 44; the desert touches nobody.
 
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
-| TC61 | 4 players, `moveRobber(4)`, `getProduction(6)` (brick hex 4: red, white; grain hex 17: orange) | `{GRAIN={ORANGE=1}}` | :x: |
+| TC61 | 4 players, `moveRobber(4)`, `getProduction(6)` (brick hex 4: red, white; grain hex 17: orange) | `{GRAIN={ORANGE=1}}` | :white_check_mark: |

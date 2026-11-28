@@ -139,7 +139,7 @@ public class GameBoard {
         }
         Map<ResourceCardType, Map<PlayerColor, Integer>> owed = new EnumMap<>(ResourceCardType.class);
         for (Tile tile : tiles.values()) {
-            if (tile.getDiceNumber() == diceTotal) {
+            if (tile.getDiceNumber() == diceTotal && tile.getId() != robberTileId) {
                 tile.getResourceProduced().ifPresent(resource -> addOwed(owed, resource, tile));
             }
         }

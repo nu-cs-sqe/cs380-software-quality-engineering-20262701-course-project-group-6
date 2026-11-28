@@ -619,6 +619,14 @@ class GameBoardTest {
         assertEquals(Set.of(RED), gameBoard.getColorsNextTo(0));
     }
 
+    @Test
+    void GetProduction_RobberOnBrickHex_OnlyOtherHexPays() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        gameBoard.moveRobber(4);
+
+        assertEquals(Map.of(GRAIN, Map.of(ORANGE, 1)), gameBoard.getProduction(6));
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
