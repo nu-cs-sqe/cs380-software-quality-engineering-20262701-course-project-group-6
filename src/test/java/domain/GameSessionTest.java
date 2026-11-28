@@ -965,6 +965,19 @@ public class GameSessionTest {
         assertEquals(Optional.empty(), game.getBoard().getEdges().get(24).getRoadColor());
     }
 
+    @Test
+    public void RollDice_RobberOnBrickHex_WhiteGetsNoBrick() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4, 3, 3));
+        game.rollDice();
+        game.moveRobber(4);
+        game.endTurn();
+
+        game.rollDice();
+
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(3, game.getResourceCount(PlayerColor.ORANGE, ResourceCardType.GRAIN));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
