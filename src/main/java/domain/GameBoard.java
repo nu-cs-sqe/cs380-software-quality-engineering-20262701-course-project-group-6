@@ -208,6 +208,10 @@ public class GameBoard {
         robberTileId = tileId;
     }
 
+    public Set<PlayerColor> getColorsNextTo(int tileId) {
+        return Set.of();
+    }
+
     private static void requireTileId(int tileId) {
         if (tileId < MIN_TILE_ID || tileId > MAX_TILE_ID) {
             throw new IllegalArgumentException(

@@ -555,6 +555,13 @@ class GameBoardTest {
         assertEquals("The robber is already on tile 9", exception.getMessage());
     }
 
+    @Test
+    void GetColorsNextTo_Desert_ReturnsEmptySet() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        assertEquals(Set.of(), gameBoard.getColorsNextTo(BEGINNER_ROBBER_TILE));
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
