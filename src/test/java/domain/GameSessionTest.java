@@ -785,6 +785,18 @@ public class GameSessionTest {
         assertEquals(RobberStep.STEAL, game.getRobberStep());
     }
 
+    @Test
+    public void MoveRobber_NextToOrangeOnly_OrangeCanBeRobbed() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+
+        game.moveRobber(2);
+
+        assertEquals(2, game.getBoard().getRobberTileId());
+        assertEquals(Set.of(PlayerColor.ORANGE), game.getStealTargets());
+        assertEquals(RobberStep.STEAL, game.getRobberStep());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
