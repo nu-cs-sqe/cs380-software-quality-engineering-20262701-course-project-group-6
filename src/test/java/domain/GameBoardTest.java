@@ -562,6 +562,13 @@ class GameBoardTest {
         assertEquals(Set.of(), gameBoard.getColorsNextTo(BEGINNER_ROBBER_TILE));
     }
 
+    @Test
+    void GetColorsNextTo_FirstTile_ReturnsRed() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        assertEquals(Set.of(RED), gameBoard.getColorsNextTo(0));
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {

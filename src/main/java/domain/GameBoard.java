@@ -3,6 +3,7 @@ package domain;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -209,7 +210,11 @@ public class GameBoard {
     }
 
     public Set<PlayerColor> getColorsNextTo(int tileId) {
-        return Set.of();
+        Set<PlayerColor> colors = EnumSet.noneOf(PlayerColor.class);
+        for (Node corner : tiles.get(tileId).getCornerNodes()) {
+            corner.getBuildingColor().ifPresent(colors::add);
+        }
+        return colors;
     }
 
     private static void requireTileId(int tileId) {

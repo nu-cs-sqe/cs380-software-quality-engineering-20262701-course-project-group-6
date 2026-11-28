@@ -246,7 +246,7 @@ tile 18 (wool 11) touches only blue's 44; the desert touches nobody.
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
 | TC53 | 4 players, `getColorsNextTo(9)` (desert) | empty set | :white_check_mark: |
-| TC54 | 4 players, `getColorsNextTo(0)` | `{RED}` | :x: |
+| TC54 | 4 players, `getColorsNextTo(0)` | `{RED}` | :white_check_mark: |
 | TC55 | 4 players, `getColorsNextTo(18)` | `{BLUE}` | :x: |
 | TC56 | 4 players, `getColorsNextTo(4)` | `{RED, WHITE}` | :x: |
 | TC57 | 4 players, extra red settlement on 4, `getColorsNextTo(1)` (red on 4 and 10) | `{RED}` | :x: |
