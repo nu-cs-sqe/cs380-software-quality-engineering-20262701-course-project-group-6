@@ -185,6 +185,7 @@ public class GameSession {
     }
 
     public void steal(PlayerColor color) {
+        requireColor(color);
         if (robberStep != RobberStep.STEAL) {
             throw new IllegalStateException("There is nobody to steal from");
         }

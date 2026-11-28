@@ -877,6 +877,17 @@ public class GameSessionTest {
         assertEquals("There is nobody to steal from", exception.getMessage());
     }
 
+    @Test
+    public void Steal_NullColor_ThrowsIllegalArgumentException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+        game.moveRobber(2);
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> game.steal(null));
+
+        assertEquals("Player color is required", exception.getMessage());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
