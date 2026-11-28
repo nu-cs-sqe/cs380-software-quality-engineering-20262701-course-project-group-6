@@ -210,6 +210,7 @@ public class GameBoard {
     }
 
     public Set<PlayerColor> getColorsNextTo(int tileId) {
+        requireTileId(tileId);
         Set<PlayerColor> colors = EnumSet.noneOf(PlayerColor.class);
         for (Node corner : tiles.get(tileId).getCornerNodes()) {
             corner.getBuildingColor().ifPresent(colors::add);
