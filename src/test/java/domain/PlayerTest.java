@@ -592,4 +592,21 @@ public class PlayerTest {
         assertEquals(0, player.getResourceCount(ResourceCardType.ORE));
         EasyMock.verify(random);
     }
+
+    @Test
+    public void LoseRandomResource_FirstCardPicked_ReturnsLumber() {
+        Player player = new Player(PlayerColor.RED);
+        player.collectResource(ResourceCardType.LUMBER, 1);
+        player.collectResource(ResourceCardType.ORE, 2);
+        Random random = EasyMock.createStrictMock(Random.class);
+        EasyMock.expect(random.nextInt(3)).andReturn(0);
+        EasyMock.replay(random);
+
+        ResourceCardType lost = player.loseRandomResource(random);
+
+        assertEquals(ResourceCardType.LUMBER, lost);
+        assertEquals(0, player.getResourceCount(ResourceCardType.LUMBER));
+        assertEquals(2, player.getResourceCount(ResourceCardType.ORE));
+        EasyMock.verify(random);
+    }
 }
