@@ -12,6 +12,7 @@ public class GameSession {
     private static final int MIN_PLAYERS = 3;
     private static final int MAX_PLAYERS = 4;
     private static final int ROBBER_ROLL = 7;
+    private static final int SAFE_HAND_SIZE = 7;
     private static final Map<ResourceCardType, Integer> ROAD_COST =
             Map.of(ResourceCardType.BRICK, 1, ResourceCardType.LUMBER, 1);
     private static final Map<ResourceCardType, Integer> SETTLEMENT_COST = Map.of(ResourceCardType.BRICK, 1,
@@ -29,6 +30,7 @@ public class GameSession {
     private int currentTurnIndex;
     private boolean rolledThisTurn;
     private RobberStep robberStep = RobberStep.NONE;
+    private final Map<PlayerColor, Integer> discardsOwed = new LinkedHashMap<>();
 
     public GameSession(int playerCount, Random random) {
         this(playerCount, random, diceFor(random));
@@ -103,7 +105,7 @@ public class GameSession {
         rolledThisTurn = true;
         DiceRoll roll = dice.roll();
         if (roll.getTotal() == ROBBER_ROLL) {
-            robberStep = RobberStep.MOVE;
+            startRobber();
         }
         payProduction(roll.getTotal());
         return roll;
@@ -152,7 +154,7 @@ public class GameSession {
     }
 
     public Map<PlayerColor, Integer> getDiscardsOwed() {
-        return Map.of();
+        return Map.copyOf(discardsOwed);
     }
 
     public List<PlayerColor> getAvailableColors() {
@@ -205,6 +207,16 @@ public class GameSession {
             bank.withdrawResource(type, 1);
             player.collectResource(type, 1);
         }
+    }
+
+    private void startRobber() {
+        for (Player player : players.values()) {
+            int cards = player.getTotalResourceCount();
+            if (cards > SAFE_HAND_SIZE) {
+                discardsOwed.put(player.getColor(), cards / 2);
+            }
+        }
+        robberStep = discardsOwed.isEmpty() ? RobberStep.MOVE : RobberStep.DISCARD;
     }
 
     private void payProduction(int diceTotal) {

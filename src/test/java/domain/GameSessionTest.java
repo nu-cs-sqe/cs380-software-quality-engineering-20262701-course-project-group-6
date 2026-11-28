@@ -555,6 +555,17 @@ public class GameSessionTest {
         assertEquals(Map.of(), game.getDiscardsOwed());
     }
 
+    @Test
+    public void RollDice_SevenWithEightCards_WhiteAndOrangeOweFour() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+
+        game.rollDice();
+
+        assertEquals(RobberStep.DISCARD, game.getRobberStep());
+        assertEquals(Map.of(PlayerColor.WHITE, 4, PlayerColor.ORANGE, 4), game.getDiscardsOwed());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
