@@ -672,6 +672,19 @@ public class GameSessionTest {
         assertEquals(6, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
     }
 
+    @Test
+    public void Discard_PlayerOwesNothing_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> game.discard(PlayerColor.BLUE, Map.of(ResourceCardType.LUMBER, 1)));
+
+        assertEquals("BLUE does not need to discard", exception.getMessage());
+        assertEquals(1, game.getResourceCount(PlayerColor.BLUE, ResourceCardType.LUMBER));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

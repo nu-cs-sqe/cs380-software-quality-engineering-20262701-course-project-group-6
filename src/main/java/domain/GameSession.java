@@ -224,6 +224,9 @@ public class GameSession {
 
     private void requireDiscard(Player player, Map<ResourceCardType, Integer> cards) {
         PlayerColor color = player.getColor();
+        if (!discardsOwed.containsKey(color)) {
+            throw new IllegalStateException(color + " does not need to discard");
+        }
         int owed = discardsOwed.get(color);
         int discarded = cards.values().stream().mapToInt(Integer::intValue).sum();
         if (discarded != owed) {
