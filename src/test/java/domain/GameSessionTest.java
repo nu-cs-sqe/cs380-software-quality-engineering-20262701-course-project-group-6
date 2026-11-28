@@ -866,6 +866,17 @@ public class GameSessionTest {
         assertEquals(RobberStep.STEAL, game.getRobberStep());
     }
 
+    @Test
+    public void Steal_RobberNotMovedYet_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> game.steal(PlayerColor.ORANGE));
+
+        assertEquals("There is nobody to steal from", exception.getMessage());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
