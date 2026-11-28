@@ -2,6 +2,7 @@ package domain;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.Random;
 
 public class Player {
     private static final int STARTING_SETTLEMENTS = 2;
@@ -122,6 +123,10 @@ public class Player {
 
     public int getRoadsRemaining() {
         return MAX_ROADS - roadsPlaced;
+    }
+
+    public ResourceCardType loseRandomResource(Random random) {
+        throw new IllegalStateException("Player " + color + " has no resource cards to lose");
     }
 
     public int getResourceCount(ResourceCardType type) {

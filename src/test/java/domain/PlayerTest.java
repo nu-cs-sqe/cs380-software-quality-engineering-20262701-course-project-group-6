@@ -3,6 +3,7 @@ package domain;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -564,5 +565,15 @@ public class PlayerTest {
         int victoryPoints = player.getVictoryPointCount();
 
         assertEquals(4, victoryPoints);
+    }
+
+    @Test
+    public void LoseRandomResource_NoCards_ThrowsIllegalStateException() {
+        Player player = new Player(PlayerColor.RED);
+
+        IllegalStateException error = assertThrows(IllegalStateException.class,
+                () -> player.loseRandomResource(new Random()));
+
+        assertEquals("Player RED has no resource cards to lose", error.getMessage());
     }
 }
