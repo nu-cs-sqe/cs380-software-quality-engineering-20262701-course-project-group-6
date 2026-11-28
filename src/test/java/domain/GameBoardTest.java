@@ -601,6 +601,16 @@ class GameBoardTest {
         assertEquals("Tile id must be between 0 and 18 (was -1)", exception.getMessage());
     }
 
+    @Test
+    void GetColorsNextTo_TileAboveRange_ThrowsIllegalArgumentException() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> gameBoard.getColorsNextTo(19));
+
+        assertEquals("Tile id must be between 0 and 18 (was 19)", exception.getMessage());
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {

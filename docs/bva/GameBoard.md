@@ -251,7 +251,7 @@ tile 18 (wool 11) touches only blue's 44; the desert touches nobody.
 | TC56 | 4 players, `getColorsNextTo(4)` | `{RED, WHITE}` | :white_check_mark: |
 | TC57 | 4 players, extra red settlement on 4, `getColorsNextTo(1)` (red on 4 and 10) | `{RED}` | :white_check_mark: |
 | TC58 | `getColorsNextTo(-1)` | `IllegalArgumentException` with a message saying the tile id must be between 0 and 18 (was -1) | :white_check_mark: |
-| TC59 | `getColorsNextTo(19)` | `IllegalArgumentException` with a message saying the tile id must be between 0 and 18 (was 19) | :x: |
+| TC59 | `getColorsNextTo(19)` | `IllegalArgumentException` with a message saying the tile id must be between 0 and 18 (was 19) | :white_check_mark: |
 | TC60 | 4 players, red's settlement on 10 upgraded to a city, `getColorsNextTo(0)` | `{RED}` | :x: |
 
 ### Method under test: `getProduction(int diceTotal)` (robber)
