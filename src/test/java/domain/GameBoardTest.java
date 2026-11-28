@@ -545,6 +545,16 @@ class GameBoardTest {
         assertEquals(BEGINNER_ROBBER_TILE, gameBoard.getRobberTileId());
     }
 
+    @Test
+    void MoveRobber_SameTile_ThrowsIllegalStateException() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> gameBoard.moveRobber(BEGINNER_ROBBER_TILE));
+
+        assertEquals("The robber is already on tile 9", exception.getMessage());
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {

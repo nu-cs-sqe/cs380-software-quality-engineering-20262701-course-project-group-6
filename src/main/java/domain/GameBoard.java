@@ -202,6 +202,9 @@ public class GameBoard {
 
     public void moveRobber(int tileId) {
         requireTileId(tileId);
+        if (tileId == robberTileId) {
+            throw new IllegalStateException("The robber is already on tile " + tileId);
+        }
         robberTileId = tileId;
     }
 

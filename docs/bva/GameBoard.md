@@ -239,7 +239,7 @@ tile 18 (wool 11) touches only blue's 44; the desert touches nobody.
 | TC49 | 4 players, `moveRobber(18)` | `getRobberTileId()` returns 18 | :white_check_mark: |
 | TC50 | `moveRobber(-1)` | `IllegalArgumentException` with a message saying the tile id must be between 0 and 18 (was -1); robber still on 9 | :white_check_mark: |
 | TC51 | `moveRobber(19)` | `IllegalArgumentException` with a message saying the tile id must be between 0 and 18 (was 19); robber still on 9 | :white_check_mark: |
-| TC52 | robber on the desert, `moveRobber(9)` | `IllegalStateException` with a message saying the robber is already on tile 9 | :x: |
+| TC52 | robber on the desert, `moveRobber(9)` | `IllegalStateException` with a message saying the robber is already on tile 9 | :white_check_mark: |
 
 ### Method under test: `getColorsNextTo(int tileId)`
 
