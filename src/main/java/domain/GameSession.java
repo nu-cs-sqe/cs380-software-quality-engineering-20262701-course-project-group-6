@@ -25,6 +25,7 @@ public class GameSession {
     private final GameBoard board;
     private final StartingRollOff rollOff;
     private final Dice dice;
+    private final Random random;
     private final int playerCount;
     private List<Integer> pickOrder = List.of();
     private final Map<PlayerColor, Player> players = new LinkedHashMap<>();
@@ -52,6 +53,7 @@ public class GameSession {
         bank = new Bank(random);
         rollOff = new StartingRollOff(random);
         this.dice = dice;
+        this.random = random;
         this.playerCount = playerCount;
         BeginnerPlacements placements = playerCount == MIN_PLAYERS
                 ? BeginnerPlacements.forThreePlayers()
@@ -180,6 +182,13 @@ public class GameSession {
                 .filter(color -> color != roller)
                 .collect(Collectors.toUnmodifiableSet());
         robberStep = stealTargets.isEmpty() ? RobberStep.NONE : RobberStep.STEAL;
+    }
+
+    public void steal(PlayerColor color) {
+        ResourceCardType card = players.get(color).loseRandomResource(random);
+        players.get(getCurrentColor()).collectResource(card, 1);
+        stealTargets = Set.of();
+        robberStep = RobberStep.NONE;
     }
 
     public Set<PlayerColor> getStealTargets() {

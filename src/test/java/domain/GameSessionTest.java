@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -808,6 +809,28 @@ public class GameSessionTest {
         assertEquals(RobberStep.MOVE, game.getRobberStep());
     }
 
+    @Test
+    public void Steal_FromOrange_MovesOneCardToWhite() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+        game.moveRobber(2);
+        Map<ResourceCardType, Integer> whiteBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> orangeBefore = hand(game, PlayerColor.ORANGE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        game.steal(PlayerColor.ORANGE);
+
+        assertEquals(4, totalResources(game, PlayerColor.WHITE));
+        assertEquals(2, totalResources(game, PlayerColor.ORANGE));
+        for (ResourceCardType type : ResourceCardType.values()) {
+            int gained = game.getResourceCount(PlayerColor.WHITE, type) - whiteBefore.get(type);
+            int lost = orangeBefore.get(type) - game.getResourceCount(PlayerColor.ORANGE, type);
+            assertEquals(lost, gained);
+        }
+        assertEquals(bankBefore, bankSupply(game));
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
@@ -850,5 +873,21 @@ public class GameSessionTest {
             game.rollDice();
             game.endTurn();
         }
+    }
+
+    private static Map<ResourceCardType, Integer> hand(GameSession game, PlayerColor color) {
+        Map<ResourceCardType, Integer> hand = new EnumMap<>(ResourceCardType.class);
+        for (ResourceCardType type : ResourceCardType.values()) {
+            hand.put(type, game.getResourceCount(color, type));
+        }
+        return hand;
+    }
+
+    private static Map<ResourceCardType, Integer> bankSupply(GameSession game) {
+        Map<ResourceCardType, Integer> supply = new EnumMap<>(ResourceCardType.class);
+        for (ResourceCardType type : ResourceCardType.values()) {
+            supply.put(type, game.getBankResourceCount(type));
+        }
+        return supply;
     }
 }

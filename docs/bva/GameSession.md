@@ -364,7 +364,7 @@ All of these start from TC47 (white: 1 grain, 6 brick, 1 lumber; orange: 1 ore, 
 
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
-| TC68 | TC65, `steal(ORANGE)` (orange: 1 ore, 2 grain) | white has 4 cards and orange 2; the type white gained is the type orange lost; the bank is unchanged; step NONE | :x: |
+| TC68 | TC65, `steal(ORANGE)` (orange: 1 ore, 2 grain) | white has 4 cards and orange 2; the type white gained is the type orange lost; the bank is unchanged; step NONE | :white_check_mark: |
 | TC69 | TC64, `steal(BLUE)` (blue: 1 lumber, 1 ore, 1 brick) | white has 4 cards and blue 2; the type white gained is the type blue lost; step NONE | :x: |
 | TC70 | TC65, `steal(BLUE)` | `IllegalStateException` with a message saying blue cannot be robbed; nothing changes; step still STEAL | :x: |
 | TC71 | white rolls 7 (step MOVE), `steal(ORANGE)` | `IllegalStateException` with a message saying there is nobody to steal from | :x: |
