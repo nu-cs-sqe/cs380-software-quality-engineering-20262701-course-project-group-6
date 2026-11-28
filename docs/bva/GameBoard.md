@@ -248,7 +248,7 @@ tile 18 (wool 11) touches only blue's 44; the desert touches nobody.
 | TC53 | 4 players, `getColorsNextTo(9)` (desert) | empty set | :white_check_mark: |
 | TC54 | 4 players, `getColorsNextTo(0)` | `{RED}` | :white_check_mark: |
 | TC55 | 4 players, `getColorsNextTo(18)` | `{BLUE}` | :white_check_mark: |
-| TC56 | 4 players, `getColorsNextTo(4)` | `{RED, WHITE}` | :x: |
+| TC56 | 4 players, `getColorsNextTo(4)` | `{RED, WHITE}` | :white_check_mark: |
 | TC57 | 4 players, extra red settlement on 4, `getColorsNextTo(1)` (red on 4 and 10) | `{RED}` | :x: |
 | TC58 | `getColorsNextTo(-1)` | `IllegalArgumentException` with a message saying the tile id must be between 0 and 18 (was -1) | :x: |
 | TC59 | `getColorsNextTo(19)` | `IllegalArgumentException` with a message saying the tile id must be between 0 and 18 (was 19) | :x: |

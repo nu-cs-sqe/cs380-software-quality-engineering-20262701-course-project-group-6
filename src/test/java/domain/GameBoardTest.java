@@ -576,6 +576,13 @@ class GameBoardTest {
         assertEquals(Set.of(BLUE), gameBoard.getColorsNextTo(18));
     }
 
+    @Test
+    void GetColorsNextTo_BrickHexFour_ReturnsRedAndWhite() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        assertEquals(Set.of(RED, WHITE), gameBoard.getColorsNextTo(4));
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
