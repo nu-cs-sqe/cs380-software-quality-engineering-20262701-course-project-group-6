@@ -198,6 +198,10 @@ public class GameBoard {
         nodes.get(nodeId).placeBuilding(BuildingType.CITY, color);
     }
 
+    public void moveRobber(int tileId) {
+        robberTileId = tileId;
+    }
+
     private void validateGenerateInputs(TileLayout layout, BeginnerPlacements placements) {
         if (layout == null) {
             throw new IllegalArgumentException("layout cannot be null");
