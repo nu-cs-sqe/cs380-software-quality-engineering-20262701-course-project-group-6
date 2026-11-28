@@ -531,6 +531,16 @@ public class GameSessionTest {
         assertEquals("Players are still picking colors", exception.getMessage());
     }
 
+    @Test
+    public void RollDice_SevenWithNobodyOverSeven_GoesStraightToMovingTheRobber() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+
+        game.rollDice();
+
+        assertEquals(RobberStep.MOVE, game.getRobberStep());
+        assertEquals(Map.of(), game.getDiscardsOwed());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

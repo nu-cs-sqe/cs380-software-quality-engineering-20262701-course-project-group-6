@@ -324,7 +324,7 @@ they roll a 2 instead.
 
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
-| TC45 | white rolls 7 (everyone has 3 cards) | step MOVE; `getDiscardsOwed()` is empty | :x: |
+| TC45 | white rolls 7 (everyone has 3 cards) | step MOVE; `getDiscardsOwed()` is empty | :white_check_mark: |
 | TC46 | four 6s (white and orange have 7 cards), blue rolls 7 | step MOVE; `getDiscardsOwed()` is empty | :x: |
 | TC47 | five 6s (white and orange have 8 cards), orange rolls 7 | step DISCARD; `getDiscardsOwed()` is `{WHITE=4, ORANGE=4}` | :x: |
 | TC48 | six 6s (white and orange have 9 cards), white rolls 7 | step DISCARD; `getDiscardsOwed()` is `{WHITE=4, ORANGE=4}` | :x: |

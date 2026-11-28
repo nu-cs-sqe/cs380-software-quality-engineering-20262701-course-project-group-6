@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 public class GameSession {
     private static final int MIN_PLAYERS = 3;
     private static final int MAX_PLAYERS = 4;
+    private static final int ROBBER_ROLL = 7;
     private static final Map<ResourceCardType, Integer> ROAD_COST =
             Map.of(ResourceCardType.BRICK, 1, ResourceCardType.LUMBER, 1);
     private static final Map<ResourceCardType, Integer> SETTLEMENT_COST = Map.of(ResourceCardType.BRICK, 1,
@@ -27,6 +28,7 @@ public class GameSession {
     private final Map<PlayerColor, Player> players = new LinkedHashMap<>();
     private int currentTurnIndex;
     private boolean rolledThisTurn;
+    private RobberStep robberStep = RobberStep.NONE;
 
     public GameSession(int playerCount, Random random) {
         this(playerCount, random, diceFor(random));
@@ -100,6 +102,9 @@ public class GameSession {
         }
         rolledThisTurn = true;
         DiceRoll roll = dice.roll();
+        if (roll.getTotal() == ROBBER_ROLL) {
+            robberStep = RobberStep.MOVE;
+        }
         payProduction(roll.getTotal());
         return roll;
     }
@@ -140,6 +145,14 @@ public class GameSession {
         }
         takePieceAndPay(player, CITY_COST, "city", player::placeCityPiece);
         board.buildCity(nodeId, player.getColor());
+    }
+
+    public RobberStep getRobberStep() {
+        return robberStep;
+    }
+
+    public Map<PlayerColor, Integer> getDiscardsOwed() {
+        return Map.of();
     }
 
     public List<PlayerColor> getAvailableColors() {
