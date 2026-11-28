@@ -344,7 +344,7 @@ All of these start from TC47 (white: 1 grain, 6 brick, 1 lumber; orange: 1 ore, 
 | TC55 | `discard(WHITE, {BRICK=4, ORE=0})` | `IllegalArgumentException` with a message saying discard amounts must be at least 1 (was 0 ore); nothing changes | :white_check_mark: |
 | TC56 | `discard(BLUE, {LUMBER=1})` | `IllegalStateException` with a message saying blue does not need to discard | :white_check_mark: |
 | TC57 | white discards 4 brick, then `discard(WHITE, {BRICK=1})` | `IllegalStateException` with a message saying white does not need to discard; white still has 2 brick | :white_check_mark: |
-| TC58 | `discard(WHITE, null)` | `IllegalArgumentException` with a message saying the cards to discard are required | :x: |
+| TC58 | `discard(WHITE, null)` | `IllegalArgumentException` with a message saying the cards to discard are required | :white_check_mark: |
 | TC59 | `discard(null, {BRICK=4})` | `IllegalArgumentException` with a message saying a color is required | :x: |
 | TC60 | `discard(WHITE, {GRAIN=1, BRICK=2, LUMBER=1})` | white has 0 grain, 4 brick, 0 lumber; the bank gets back 1 grain, 2 brick, 1 lumber | :x: |
 

@@ -699,6 +699,18 @@ public class GameSessionTest {
         assertEquals(2, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
     }
 
+    @Test
+    public void Discard_NullCards_ThrowsIllegalArgumentException() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> game.discard(PlayerColor.WHITE, null));
+
+        assertEquals("Cards to discard are required", exception.getMessage());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
