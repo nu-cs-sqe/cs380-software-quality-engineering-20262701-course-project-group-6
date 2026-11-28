@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class GameSession {
@@ -172,6 +173,12 @@ public class GameSession {
         if (robberStep != RobberStep.MOVE) {
             throw new IllegalStateException("There is no robber to move");
         }
+        board.moveRobber(tileId);
+        robberStep = RobberStep.NONE;
+    }
+
+    public Set<PlayerColor> getStealTargets() {
+        return Set.of();
     }
 
     public RobberStep getRobberStep() {

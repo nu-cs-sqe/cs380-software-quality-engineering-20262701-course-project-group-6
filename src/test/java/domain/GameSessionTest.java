@@ -761,6 +761,18 @@ public class GameSessionTest {
         assertEquals(9, game.getBoard().getRobberTileId());
     }
 
+    @Test
+    public void MoveRobber_OnlyOwnSettlementThere_NobodyToRob() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+
+        game.moveRobber(4);
+
+        assertEquals(4, game.getBoard().getRobberTileId());
+        assertEquals(Set.of(), game.getStealTargets());
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
