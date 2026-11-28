@@ -930,6 +930,17 @@ public class GameSessionTest {
         assertEquals("WHITE must finish with the robber before ending the turn", exception.getMessage());
     }
 
+    @Test
+    public void EndTurn_StealPending_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+        game.moveRobber(2);
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, game::endTurn);
+
+        assertEquals("WHITE must finish with the robber before ending the turn", exception.getMessage());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
