@@ -738,6 +738,18 @@ public class GameSessionTest {
         assertEquals(14, game.getBankResourceCount(ResourceCardType.BRICK));
     }
 
+    @Test
+    public void MoveRobber_DiscardsPending_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.moveRobber(4));
+
+        assertEquals("Players must discard before the robber moves", exception.getMessage());
+        assertEquals(9, game.getBoard().getRobberTileId());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

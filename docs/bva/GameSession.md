@@ -352,7 +352,7 @@ All of these start from TC47 (white: 1 grain, 6 brick, 1 lumber; orange: 1 ore, 
 
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
-| TC61 | TC47 (nobody has discarded), `moveRobber(4)` | `IllegalStateException` with a message saying players must discard before the robber moves; robber still on 9 | :x: |
+| TC61 | TC47 (nobody has discarded), `moveRobber(4)` | `IllegalStateException` with a message saying players must discard before the robber moves; robber still on 9 | :white_check_mark: |
 | TC62 | white rolls 6, `moveRobber(4)` | `IllegalStateException` with a message saying there is no robber to move; robber still on 9 | :x: |
 | TC63 | white rolls 7, `moveRobber(4)` (only white's own 19 is there) | robber on 4; `getStealTargets()` is empty; step NONE | :x: |
 | TC64 | white rolls 7, `moveRobber(13)` (blue's 40, orange's 42) | robber on 13; `getStealTargets()` is `{BLUE, ORANGE}`; step STEAL | :x: |

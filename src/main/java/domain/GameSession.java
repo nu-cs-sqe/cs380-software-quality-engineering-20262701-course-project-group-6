@@ -165,6 +165,12 @@ public class GameSession {
         }
     }
 
+    public void moveRobber(int tileId) {
+        if (robberStep == RobberStep.DISCARD) {
+            throw new IllegalStateException("Players must discard before the robber moves");
+        }
+    }
+
     public RobberStep getRobberStep() {
         return robberStep;
     }
