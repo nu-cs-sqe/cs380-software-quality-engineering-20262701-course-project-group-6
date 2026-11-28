@@ -711,6 +711,18 @@ public class GameSessionTest {
         assertEquals("Cards to discard are required", exception.getMessage());
     }
 
+    @Test
+    public void Discard_NullColor_ThrowsIllegalArgumentException() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> game.discard(null, Map.of(ResourceCardType.BRICK, 4)));
+
+        assertEquals("Player color is required", exception.getMessage());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

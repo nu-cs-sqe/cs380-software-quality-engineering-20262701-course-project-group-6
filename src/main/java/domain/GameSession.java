@@ -153,7 +153,7 @@ public class GameSession {
         if (cards == null) {
             throw new IllegalArgumentException("Cards to discard are required");
         }
-        Player player = players.get(color);
+        Player player = playerFor(color);
         requireDiscard(player, cards);
         cards.forEach((type, amount) -> {
             player.useResource(type, amount);
