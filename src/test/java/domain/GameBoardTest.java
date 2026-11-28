@@ -611,6 +611,14 @@ class GameBoardTest {
         assertEquals("Tile id must be between 0 and 18 (was 19)", exception.getMessage());
     }
 
+    @Test
+    void GetColorsNextTo_RedCity_ReturnsRed() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        gameBoard.getNodes().get(10).placeBuilding(BuildingType.CITY, RED);
+
+        assertEquals(Set.of(RED), gameBoard.getColorsNextTo(0));
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
