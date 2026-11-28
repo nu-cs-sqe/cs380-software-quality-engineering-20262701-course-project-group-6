@@ -619,6 +619,19 @@ public class GameSessionTest {
         assertEquals(RobberStep.MOVE, game.getRobberStep());
     }
 
+    @Test
+    public void Discard_OneCardTooFew_ThrowsAndKeepsCards() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.BRICK, 3)));
+
+        assertEquals("WHITE must discard 4 cards (was 3)", exception.getMessage());
+        assertEquals(6, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
