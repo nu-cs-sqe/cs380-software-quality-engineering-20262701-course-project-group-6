@@ -797,6 +797,17 @@ public class GameSessionTest {
         assertEquals(RobberStep.STEAL, game.getRobberStep());
     }
 
+    @Test
+    public void MoveRobber_SameTile_ThrowsAndStaysOnMove() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.moveRobber(9));
+
+        assertEquals("The robber is already on tile 9", exception.getMessage());
+        assertEquals(RobberStep.MOVE, game.getRobberStep());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

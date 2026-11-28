@@ -357,7 +357,7 @@ All of these start from TC47 (white: 1 grain, 6 brick, 1 lumber; orange: 1 ore, 
 | TC63 | white rolls 7, `moveRobber(4)` (only white's own 19 is there) | robber on 4; `getStealTargets()` is empty; step NONE | :white_check_mark: |
 | TC64 | white rolls 7, `moveRobber(13)` (blue's 40, orange's 42) | robber on 13; `getStealTargets()` is `{BLUE, ORANGE}`; step STEAL | :white_check_mark: |
 | TC65 | white rolls 7, `moveRobber(2)` (orange's 13) | robber on 2; `getStealTargets()` is `{ORANGE}`; step STEAL | :white_check_mark: |
-| TC66 | white rolls 7, `moveRobber(9)` | `IllegalStateException` with a message saying the robber is already on tile 9; step still MOVE | :x: |
+| TC66 | white rolls 7, `moveRobber(9)` | `IllegalStateException` with a message saying the robber is already on tile 9; step still MOVE | :white_check_mark: |
 | TC67 | white and blue roll 2s and blue builds a road (blue keeps 1 ore); orange rolls 7, moves the robber to 16 (blue's 40) and steals blue's ore; then white rolls 7 and calls `moveRobber(12)` (blue's 40, blue has 0 cards) | `getStealTargets()` is empty; step NONE | :x: |
 
 ### Method under test: `steal(PlayerColor color)`
