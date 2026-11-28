@@ -201,11 +201,15 @@ public class GameBoard {
     }
 
     public void moveRobber(int tileId) {
-        if (tileId < MIN_TILE_ID) {
+        requireTileId(tileId);
+        robberTileId = tileId;
+    }
+
+    private static void requireTileId(int tileId) {
+        if (tileId < MIN_TILE_ID || tileId > MAX_TILE_ID) {
             throw new IllegalArgumentException(
                     "Tile id must be between " + MIN_TILE_ID + " and " + MAX_TILE_ID + " (was " + tileId + ")");
         }
-        robberTileId = tileId;
     }
 
     private void validateGenerateInputs(TileLayout layout, BeginnerPlacements placements) {

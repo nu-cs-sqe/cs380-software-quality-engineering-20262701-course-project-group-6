@@ -534,6 +534,17 @@ class GameBoardTest {
         assertEquals(BEGINNER_ROBBER_TILE, gameBoard.getRobberTileId());
     }
 
+    @Test
+    void MoveRobber_TileAboveRange_ThrowsIllegalArgumentException() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> gameBoard.moveRobber(19));
+
+        assertEquals("Tile id must be between 0 and 18 (was 19)", exception.getMessage());
+        assertEquals(BEGINNER_ROBBER_TILE, gameBoard.getRobberTileId());
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
