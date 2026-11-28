@@ -514,6 +514,15 @@ class GameBoardTest {
         assertEquals(0, gameBoard.getRobberTileId());
     }
 
+    @Test
+    void MoveRobber_LastTile_RobberOnTileEighteen() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        gameBoard.moveRobber(18);
+
+        assertEquals(18, gameBoard.getRobberTileId());
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
