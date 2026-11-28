@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -541,6 +542,19 @@ public class GameSessionTest {
         assertEquals(Map.of(), game.getDiscardsOwed());
     }
 
+    @Test
+    public void RollDice_SevenWithSevenCards_NobodyDiscards() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(4));
+        rollAndEndTurns(game, 4);
+
+        game.rollDice();
+
+        assertEquals(7, totalResources(game, PlayerColor.WHITE));
+        assertEquals(7, totalResources(game, PlayerColor.ORANGE));
+        assertEquals(RobberStep.MOVE, game.getRobberStep());
+        assertEquals(Map.of(), game.getDiscardsOwed());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
@@ -569,5 +583,19 @@ public class GameSessionTest {
             total += game.getResourceCount(color, type);
         }
         return total;
+    }
+
+    private static Dice sixesThenSeven(int sixes) {
+        int[] dice = new int[sixes * 2 + 2];
+        Arrays.fill(dice, 3);
+        dice[dice.length - 1] = 4;
+        return diceRolling(dice);
+    }
+
+    private static void rollAndEndTurns(GameSession game, int turns) {
+        for (int turn = 0; turn < turns; turn++) {
+            game.rollDice();
+            game.endTurn();
+        }
     }
 }
