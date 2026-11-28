@@ -169,6 +169,9 @@ public class GameSession {
         if (robberStep == RobberStep.DISCARD) {
             throw new IllegalStateException("Players must discard before the robber moves");
         }
+        if (robberStep != RobberStep.MOVE) {
+            throw new IllegalStateException("There is no robber to move");
+        }
     }
 
     public RobberStep getRobberStep() {

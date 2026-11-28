@@ -750,6 +750,17 @@ public class GameSessionTest {
         assertEquals(9, game.getBoard().getRobberTileId());
     }
 
+    @Test
+    public void MoveRobber_NoSevenRolled_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 3));
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.moveRobber(4));
+
+        assertEquals("There is no robber to move", exception.getMessage());
+        assertEquals(9, game.getBoard().getRobberTileId());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
