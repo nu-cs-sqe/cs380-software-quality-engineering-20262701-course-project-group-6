@@ -831,6 +831,26 @@ public class GameSessionTest {
         assertEquals(RobberStep.NONE, game.getRobberStep());
     }
 
+    @Test
+    public void Steal_FromBlueWhenBothCanBeRobbed_MovesOneCardToWhite() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+        game.moveRobber(13);
+        Map<ResourceCardType, Integer> whiteBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> blueBefore = hand(game, PlayerColor.BLUE);
+
+        game.steal(PlayerColor.BLUE);
+
+        assertEquals(4, totalResources(game, PlayerColor.WHITE));
+        assertEquals(2, totalResources(game, PlayerColor.BLUE));
+        for (ResourceCardType type : ResourceCardType.values()) {
+            int gained = game.getResourceCount(PlayerColor.WHITE, type) - whiteBefore.get(type);
+            int lost = blueBefore.get(type) - game.getResourceCount(PlayerColor.BLUE, type);
+            assertEquals(lost, gained);
+        }
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
