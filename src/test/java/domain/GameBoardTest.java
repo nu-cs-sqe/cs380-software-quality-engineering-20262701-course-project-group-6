@@ -583,6 +583,14 @@ class GameBoardTest {
         assertEquals(Set.of(RED, WHITE), gameBoard.getColorsNextTo(4));
     }
 
+    @Test
+    void GetColorsNextTo_TwoRedSettlements_ReturnsRedOnce() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        gameBoard.getNodes().get(4).placeBuilding(BuildingType.SETTLEMENT, RED);
+
+        assertEquals(Set.of(RED), gameBoard.getColorsNextTo(1));
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
