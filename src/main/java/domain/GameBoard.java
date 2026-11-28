@@ -15,6 +15,8 @@ public class GameBoard {
     private static final int NUM_EDGES = 72;
     private static final int NUM_TILES = 19;
     private static final int MAX_NODE_ID = 53;
+    private static final int MIN_TILE_ID = 0;
+    private static final int MAX_TILE_ID = NUM_TILES - 1;
     private static final int UNSET_DESERT_ID = -1;
     private static final int MIN_DICE_TOTAL = 2;
     private static final int MAX_DICE_TOTAL = 12;
@@ -199,6 +201,10 @@ public class GameBoard {
     }
 
     public void moveRobber(int tileId) {
+        if (tileId < MIN_TILE_ID) {
+            throw new IllegalArgumentException(
+                    "Tile id must be between " + MIN_TILE_ID + " and " + MAX_TILE_ID + " (was " + tileId + ")");
+        }
         robberTileId = tileId;
     }
 
