@@ -418,7 +418,7 @@ public class GameSessionTest {
 
     @Test
     public void BuildRoad_LegalEdgeAndExactCost_PaysBankAndPlacesRoad() {
-        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1));
         game.rollDice();
 
         game.buildRoad(24);
@@ -433,7 +433,7 @@ public class GameSessionTest {
 
     @Test
     public void BuildRoad_IllegalEdge_ThrowsAndKeepsCards() {
-        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1));
         game.rollDice();
 
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.buildRoad(0));
@@ -446,7 +446,7 @@ public class GameSessionTest {
 
     @Test
     public void BuildRoad_OneCardShort_ThrowsAndChangesNothing() {
-        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1));
         game.rollDice();
         game.buildRoad(24);
 
@@ -459,7 +459,7 @@ public class GameSessionTest {
 
     @Test
     public void BuildSettlement_CollectedTheCost_PlacesSettlementAndScoresPoint() {
-        GameSession game = startedThreePlayerGame(diceRolling(2, 3, 3, 3, 5, 6, 3, 4));
+        GameSession game = startedThreePlayerGame(diceRolling(2, 3, 3, 3, 5, 6, 1, 1));
         game.rollDice();
         game.buildRoad(24);
         game.endTurn();
@@ -481,7 +481,7 @@ public class GameSessionTest {
 
     @Test
     public void BuildSettlement_IllegalCorner_ThrowsIllegalStateException() {
-        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1));
         game.rollDice();
 
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.buildSettlement(0));
@@ -514,7 +514,7 @@ public class GameSessionTest {
 
     @Test
     public void BuildCity_OpponentsSettlement_ThrowsIllegalStateException() {
-        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1));
         game.rollDice();
 
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.buildCity(13));
@@ -952,6 +952,17 @@ public class GameSessionTest {
 
         assertEquals(PlayerColor.BLUE, game.getCurrentColor());
         assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
+    @Test
+    public void BuildRoad_RobberNotMoved_ThrowsAndBuildsNothing() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.buildRoad(24));
+
+        assertEquals("WHITE must finish with the robber before building", exception.getMessage());
+        assertEquals(Optional.empty(), game.getBoard().getEdges().get(24).getRoadColor());
     }
 
     private static GameSession startedThreePlayerGame() {

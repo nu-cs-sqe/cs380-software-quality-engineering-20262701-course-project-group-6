@@ -208,7 +208,7 @@ Passes on `StartingRollOff.getRounds()` (tested in `StartingRollOff.md`) so the 
 `buildRoad(edgeId)`, `buildSettlement(nodeId)` and `buildCity(nodeId)` build for the current player (Story 5 criteria
 1–3 and 6–9). The checks run in this order, and nothing changes unless all of them pass:
 
-1. the player has rolled this turn (Story 4 will add "and the robber is handled");
+1. the player has rolled this turn and finished with the robber (Story 4, TC77);
 2. the spot is legal (`GameBoard.getRoadSpots` and the others, tested in `GameBoard.md`);
 3. the player has every card the piece costs (road: brick, lumber; settlement: brick, lumber, wool, grain;
    city: 3 ore, 2 grain);
@@ -239,13 +239,13 @@ Tests use the 3-player game with turn order `WHITE, BLUE, ORANGE` and stubbed di
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
 | TC36 | white's turn, not rolled, `buildRoad(24)` | `IllegalStateException` with a message saying white must roll before building; edge 24 still empty | :white_check_mark: |
-| TC37 | white rolls 7, `buildRoad(24)` (17–18) | edge 24 has a white road; white has 0 brick and 0 lumber; the bank has 18 brick and 18 lumber; white has 12 roads left | :white_check_mark: |
-| TC38 | white rolls 7, `buildRoad(0)` | `IllegalStateException` with a message saying edge 0 is not a legal spot for a white road; white still has 1 brick and 1 lumber | :white_check_mark: |
-| TC39 | white rolls 7, builds a road on 24, then `buildRoad(23)` | `IllegalStateException` with a message saying white cannot afford a road; edge 23 still empty; white still has 12 roads left | :white_check_mark: |
-| TC40 | white rolls 5 (+1 wool) and builds a road on 24; blue rolls 6 (white +1 brick); orange rolls 11 (white +1 lumber); white rolls 7, `buildSettlement(17)` | corner 17 has a white settlement; white has 0 brick, lumber, wool and grain; white has 3 points and 2 settlements left | :white_check_mark: |
-| TC41 | white rolls 7, `buildSettlement(0)` | `IllegalStateException` with a message saying node 0 is not a legal spot for a white settlement | :white_check_mark: |
+| TC37 | white rolls 2, `buildRoad(24)` (17–18) | edge 24 has a white road; white has 0 brick and 0 lumber; the bank has 18 brick and 18 lumber; white has 12 roads left | :white_check_mark: |
+| TC38 | white rolls 2, `buildRoad(0)` | `IllegalStateException` with a message saying edge 0 is not a legal spot for a white road; white still has 1 brick and 1 lumber | :white_check_mark: |
+| TC39 | white rolls 2, builds a road on 24, then `buildRoad(23)` | `IllegalStateException` with a message saying white cannot afford a road; edge 23 still empty; white still has 12 roads left | :white_check_mark: |
+| TC40 | white rolls 5 (+1 wool) and builds a road on 24; blue rolls 6 (white +1 brick); orange rolls 11 (white +1 lumber); white rolls 2, `buildSettlement(17)` | corner 17 has a white settlement; white has 0 brick, lumber, wool and grain; white has 3 points and 2 settlements left | :white_check_mark: |
+| TC41 | white rolls 2, `buildSettlement(0)` | `IllegalStateException` with a message saying node 0 is not a legal spot for a white settlement | :white_check_mark: |
 | TC42 | white, blue and orange each roll 8 (white +1 ore each time); white rolls 12 (+1 grain), `buildCity(19)` | corner 19 has a white city; white has 0 ore and 0 grain; white has 3 points (city 2 + settlement 1), 3 cities and 4 settlements left; the bank has 17 ore and 17 grain | :white_check_mark: |
-| TC43 | white rolls 7, `buildCity(13)` (orange's settlement) | `IllegalStateException` with a message saying node 13 is not a legal spot for a white city | :white_check_mark: |
+| TC43 | white rolls 2, `buildCity(13)` (orange's settlement) | `IllegalStateException` with a message saying node 13 is not a legal spot for a white city | :white_check_mark: |
 | TC44 | still picking colors, `buildRoad(24)` | `IllegalStateException` with a message saying players are still picking colors | :white_check_mark: |
 
 `getRoadsRemaining`, `getSettlementsRemaining` and `getCitiesRemaining` pass the counts on from `Player` (tested in
@@ -380,5 +380,5 @@ All of these start from TC47 (white: 1 grain, 6 brick, 1 lumber; orange: 1 ore, 
 | TC74 | white rolls 7 (step MOVE), `endTurn()` | `IllegalStateException` with a message saying white must finish with the robber before ending the turn | :white_check_mark: |
 | TC75 | TC65 (step STEAL), `endTurn()` | `IllegalStateException` with a message saying white must finish with the robber before ending the turn | :white_check_mark: |
 | TC76 | TC68 (step NONE), `endTurn()` | blue's turn; step NONE | :white_check_mark: |
-| TC77 | white rolls 7 (step MOVE), `buildRoad(24)` | `IllegalStateException` with a message saying white must finish with the robber before building; edge 24 still empty | :x: |
+| TC77 | white rolls 7 (step MOVE), `buildRoad(24)` | `IllegalStateException` with a message saying white must finish with the robber before building; edge 24 still empty | :white_check_mark: |
 | TC78 | TC63 (robber on brick hex 4), white ends the turn, blue rolls 6 | white still has 1 brick; orange has 3 grain (hex 17 still pays) | :x: |

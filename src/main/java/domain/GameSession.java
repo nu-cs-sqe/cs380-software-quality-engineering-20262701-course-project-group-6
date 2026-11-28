@@ -306,6 +306,9 @@ public class GameSession {
         if (!rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " must roll before building");
         }
+        if (robberStep != RobberStep.NONE) {
+            throw new IllegalStateException(getCurrentColor() + " must finish with the robber before building");
+        }
         return players.get(getCurrentColor());
     }
 
