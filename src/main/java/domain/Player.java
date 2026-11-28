@@ -126,6 +126,9 @@ public class Player {
     }
 
     public ResourceCardType loseRandomResource(Random random) {
+        if (random == null) {
+            throw new IllegalArgumentException("Random is required to pick a card");
+        }
         int total = getTotalResourceCount();
         if (total == 0) {
             throw new IllegalStateException("Player " + color + " has no resource cards to lose");

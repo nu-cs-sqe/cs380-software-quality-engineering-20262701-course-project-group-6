@@ -306,4 +306,4 @@ cards in `ResourceCardType` order (lumber, wool, grain, brick, ore), so every ca
 | TC52 | 1 ore, `nextInt(1)` returns 0 | returns `ORE`; 0 ore left | :white_check_mark: |
 | TC53 | 1 lumber and 2 ore, `nextInt(3)` returns 0 | returns `LUMBER`; 0 lumber and 2 ore left | :white_check_mark: |
 | TC54 | 1 lumber and 2 ore, `nextInt(3)` returns 2 | returns `ORE`; 1 lumber and 1 ore left | :white_check_mark: |
-| TC55 | 1 ore, `random` = `null` | `IllegalArgumentException` with a message saying a `Random` is required; still 1 ore | :x: |
+| TC55 | 1 ore, `random` = `null` | `IllegalArgumentException` with a message saying a `Random` is required; still 1 ore | :white_check_mark: |

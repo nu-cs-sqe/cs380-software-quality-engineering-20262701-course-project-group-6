@@ -626,4 +626,16 @@ public class PlayerTest {
         assertEquals(1, player.getResourceCount(ResourceCardType.ORE));
         EasyMock.verify(random);
     }
+
+    @Test
+    public void LoseRandomResource_NullRandom_ThrowsIllegalArgumentException() {
+        Player player = new Player(PlayerColor.RED);
+        player.collectResource(ResourceCardType.ORE, 1);
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> player.loseRandomResource(null));
+
+        assertEquals("Random is required to pick a card", error.getMessage());
+        assertEquals(1, player.getResourceCount(ResourceCardType.ORE));
+    }
 }
