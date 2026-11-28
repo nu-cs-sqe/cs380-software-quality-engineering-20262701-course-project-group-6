@@ -723,6 +723,21 @@ public class GameSessionTest {
         assertEquals("Player color is required", exception.getMessage());
     }
 
+    @Test
+    public void Discard_SeveralTypes_ReturnsEachToBank() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        game.discard(PlayerColor.WHITE,
+                Map.of(ResourceCardType.GRAIN, 1, ResourceCardType.BRICK, 2, ResourceCardType.LUMBER, 1));
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));
+        assertEquals(4, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
+        assertEquals(14, game.getBankResourceCount(ResourceCardType.BRICK));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
