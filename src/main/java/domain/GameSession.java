@@ -32,6 +32,7 @@ public class GameSession {
     private boolean rolledThisTurn;
     private RobberStep robberStep = RobberStep.NONE;
     private final Map<PlayerColor, Integer> discardsOwed = new LinkedHashMap<>();
+    private Set<PlayerColor> stealTargets = Set.of();
 
     public GameSession(int playerCount, Random random) {
         this(playerCount, random, diceFor(random));
@@ -174,11 +175,15 @@ public class GameSession {
             throw new IllegalStateException("There is no robber to move");
         }
         board.moveRobber(tileId);
-        robberStep = RobberStep.NONE;
+        PlayerColor roller = getCurrentColor();
+        stealTargets = board.getColorsNextTo(tileId).stream()
+                .filter(color -> color != roller)
+                .collect(Collectors.toUnmodifiableSet());
+        robberStep = stealTargets.isEmpty() ? RobberStep.NONE : RobberStep.STEAL;
     }
 
     public Set<PlayerColor> getStealTargets() {
-        return Set.of();
+        return stealTargets;
     }
 
     public RobberStep getRobberStep() {
