@@ -149,6 +149,15 @@ public class GameSession {
         board.buildCity(nodeId, player.getColor());
     }
 
+    public void discard(PlayerColor color, Map<ResourceCardType, Integer> cards) {
+        Player player = players.get(color);
+        cards.forEach((type, amount) -> {
+            player.useResource(type, amount);
+            bank.depositResource(type, amount);
+        });
+        discardsOwed.remove(color);
+    }
+
     public RobberStep getRobberStep() {
         return robberStep;
     }

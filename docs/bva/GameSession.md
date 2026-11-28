@@ -336,7 +336,7 @@ All of these start from TC47 (white: 1 grain, 6 brick, 1 lumber; orange: 1 ore, 
 
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
-| TC50 | `discard(WHITE, {BRICK=4})` | white has 2 brick; the bank has 16 brick; `getDiscardsOwed()` is `{ORANGE=4}`; step DISCARD | :x: |
+| TC50 | `discard(WHITE, {BRICK=4})` | white has 2 brick; the bank has 16 brick; `getDiscardsOwed()` is `{ORANGE=4}`; step DISCARD | :white_check_mark: |
 | TC51 | white discards 4 brick, then `discard(ORANGE, {GRAIN=4})` | orange has 3 grain; `getDiscardsOwed()` is empty; step MOVE | :x: |
 | TC52 | `discard(WHITE, {BRICK=3})` | `IllegalStateException` with a message saying white must discard 4 cards (was 3); white still has 6 brick | :x: |
 | TC53 | `discard(WHITE, {BRICK=5})` | `IllegalStateException` with a message saying white must discard 4 cards (was 5); white still has 6 brick | :x: |

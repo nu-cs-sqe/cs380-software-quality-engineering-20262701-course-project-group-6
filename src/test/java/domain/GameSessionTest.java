@@ -591,6 +591,20 @@ public class GameSessionTest {
         assertEquals(Map.of(), game.getDiscardsOwed());
     }
 
+    @Test
+    public void Discard_WhiteOwesFour_ReturnsBrickToBank() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.BRICK, 4));
+
+        assertEquals(2, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(16, game.getBankResourceCount(ResourceCardType.BRICK));
+        assertEquals(Map.of(PlayerColor.ORANGE, 4), game.getDiscardsOwed());
+        assertEquals(RobberStep.DISCARD, game.getRobberStep());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
