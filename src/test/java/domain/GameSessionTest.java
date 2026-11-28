@@ -941,6 +941,19 @@ public class GameSessionTest {
         assertEquals("WHITE must finish with the robber before ending the turn", exception.getMessage());
     }
 
+    @Test
+    public void EndTurn_AfterStealing_BluesTurn() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+        game.moveRobber(2);
+        game.steal(PlayerColor.ORANGE);
+
+        game.endTurn();
+
+        assertEquals(PlayerColor.BLUE, game.getCurrentColor());
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
