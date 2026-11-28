@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Random;
+import org.easymock.EasyMock;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -575,5 +576,20 @@ public class PlayerTest {
                 () -> player.loseRandomResource(new Random()));
 
         assertEquals("Player RED has no resource cards to lose", error.getMessage());
+    }
+
+    @Test
+    public void LoseRandomResource_OneOre_ReturnsOreAndLeavesNone() {
+        Player player = new Player(PlayerColor.RED);
+        player.collectResource(ResourceCardType.ORE, 1);
+        Random random = EasyMock.createStrictMock(Random.class);
+        EasyMock.expect(random.nextInt(1)).andReturn(0);
+        EasyMock.replay(random);
+
+        ResourceCardType lost = player.loseRandomResource(random);
+
+        assertEquals(ResourceCardType.ORE, lost);
+        assertEquals(0, player.getResourceCount(ResourceCardType.ORE));
+        EasyMock.verify(random);
     }
 }

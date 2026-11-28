@@ -126,7 +126,18 @@ public class Player {
     }
 
     public ResourceCardType loseRandomResource(Random random) {
-        throw new IllegalStateException("Player " + color + " has no resource cards to lose");
+        int total = getTotalResourceCount();
+        if (total == 0) {
+            throw new IllegalStateException("Player " + color + " has no resource cards to lose");
+        }
+        random.nextInt(total);
+        ResourceCardType[] types = ResourceCardType.values();
+        int typeIndex = 0;
+        while (countOf(types[typeIndex]) == 0) {
+            typeIndex++;
+        }
+        resources.put(types[typeIndex], countOf(types[typeIndex]) - 1);
+        return types[typeIndex];
     }
 
     public int getResourceCount(ResourceCardType type) {
