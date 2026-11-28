@@ -151,11 +151,7 @@ public class GameSession {
 
     public void discard(PlayerColor color, Map<ResourceCardType, Integer> cards) {
         Player player = players.get(color);
-        int owed = discardsOwed.get(color);
-        int discarded = cards.values().stream().mapToInt(Integer::intValue).sum();
-        if (discarded != owed) {
-            throw new IllegalStateException(color + " must discard " + owed + " cards (was " + discarded + ")");
-        }
+        requireDiscard(player, cards);
         cards.forEach((type, amount) -> {
             player.useResource(type, amount);
             bank.depositResource(type, amount);
@@ -224,6 +220,21 @@ public class GameSession {
             bank.withdrawResource(type, 1);
             player.collectResource(type, 1);
         }
+    }
+
+    private void requireDiscard(Player player, Map<ResourceCardType, Integer> cards) {
+        PlayerColor color = player.getColor();
+        int owed = discardsOwed.get(color);
+        int discarded = cards.values().stream().mapToInt(Integer::intValue).sum();
+        if (discarded != owed) {
+            throw new IllegalStateException(color + " must discard " + owed + " cards (was " + discarded + ")");
+        }
+        cards.forEach((type, amount) -> {
+            int held = player.getResourceCount(type);
+            if (held < amount) {
+                throw new IllegalStateException(color + " has " + held + " " + type + " but tried to discard " + amount);
+            }
+        });
     }
 
     private void startRobber() {
