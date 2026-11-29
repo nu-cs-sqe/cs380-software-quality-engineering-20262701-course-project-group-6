@@ -203,7 +203,7 @@ public class GameSession {
     }
 
     public Set<PlayerColor> getStealTargets() {
-        return stealTargets;
+        return Set.copyOf(stealTargets);
     }
 
     public RobberStep getRobberStep() {
@@ -278,11 +278,13 @@ public class GameSession {
         }
         cards.forEach((type, amount) -> {
             if (amount < 1) {
-                throw new IllegalArgumentException("Discard amounts must be at least 1 (was " + amount + " " + type + ")");
+                throw new IllegalArgumentException(
+                        "Discard amounts must be at least 1 (was " + amount + " " + type + ")");
             }
             int held = player.getResourceCount(type);
             if (held < amount) {
-                throw new IllegalStateException(color + " has " + held + " " + type + " but tried to discard " + amount);
+                throw new IllegalStateException(
+                        color + " has " + held + " " + type + " but tried to discard " + amount);
             }
         });
     }
