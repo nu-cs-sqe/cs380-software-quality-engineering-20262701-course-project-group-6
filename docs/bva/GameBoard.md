@@ -37,6 +37,7 @@ All collection getters return unmodifiable copies.
 | TC6 | `layout.getTiles()` contains 18 entries (below 19) | `IllegalArgumentException` with message `"Expected 19 tiles, got 18"` | :white_check_mark: |
 | TC7 | `layout.getTiles()` contains 20 entries (above 19) | `IllegalArgumentException` with message `"Expected 19 tiles, got 20"` | :white_check_mark: |
 | TC8 | `layout.getTiles()` has 19 entries but is missing a required tile ID (`0..18`) | `IllegalArgumentException` indicating missing tile setup | :white_check_mark: |
+| TC62 | 19 tiles, none of them a desert | the robber starts on tile 0 (added later; it covers the no-desert branch that JaCoCo reported missed) | :white_check_mark: |
 
 ### Method under test: `getAdjacentResources(int nodeId)`
 

@@ -627,6 +627,15 @@ class GameBoardTest {
         assertEquals(Map.of(GRAIN, Map.of(ORANGE, 1)), gameBoard.getProduction(6));
     }
 
+    @Test
+    void Constructor_NoDesertInLayout_RobberStartsOnTileZero() {
+        TileLayout noDesert = stubLayoutWithTileCount(EXPECTED_TILES);
+
+        GameBoard gameBoard = new GameBoard(noDesert, BeginnerPlacements.forFourPlayers());
+
+        assertEquals(0, gameBoard.getRobberTileId());
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
