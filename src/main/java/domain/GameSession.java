@@ -166,6 +166,25 @@ public class GameSession {
         });
     }
 
+    public void playMonopoly(ResourceCardType type) {
+        Player player = playerReadyForCard();
+        ResourceArguments.requireType(type);
+        player.useDevCard(DevCardType.MONOPOLY);
+        for (Player opponent : players.values()) {
+            if (opponent != player) {
+                transferAll(opponent, player, type);
+            }
+        }
+    }
+
+    private void transferAll(Player from, Player to, ResourceCardType type) {
+        int amount = from.getResourceCount(type);
+        if (amount > 0) {
+            from.useResource(type, amount);
+            to.collectResource(type, amount);
+        }
+    }
+
     public int getDevelopmentCardsRemaining() {
         return bank.getDevelopmentCardsRemaining();
     }

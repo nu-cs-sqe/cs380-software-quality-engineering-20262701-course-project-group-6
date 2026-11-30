@@ -446,7 +446,7 @@ Tests use real board production to fund purchases, with injected deterministic d
 
 | ID | State | Expected output | Implemented? |
 |---|---|---|---|
-| TC96 | Each of the 5 types; opponents hold 0, 1 or multiple cards | All opponents' chosen cards transfer, own cards retained; bank/deck unchanged; card consumed | :x: |
+| TC96 | Each of the 5 types; opponents hold 0, 1 or multiple cards | All opponents' chosen cards transfer, own cards retained; bank/deck unchanged; card consumed | :white_check_mark: |
 | TC97 | Null type | `IllegalArgumentException`; Monopoly retained | :x: |
 
 ### Methods: `playRoadBuilding()`, `placeFreeRoad(edgeId)`, `getFreeRoadsRemaining()`
