@@ -3,6 +3,7 @@ package ui;
 import domain.GameSession;
 import domain.PlayerColor;
 import domain.ResourceCardType;
+import javafx.event.Event;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
@@ -10,9 +11,9 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.WindowEvent;
 
 import java.text.MessageFormat;
-import java.util.EnumMap;
 import java.util.Map;
 import java.util.ResourceBundle;
 
@@ -21,13 +22,14 @@ final class DiscardDialog extends Dialog<Map<ResourceCardType, Integer>> {
 
     private final ResourceBundle messages;
     private final int owed;
-    private final Map<ResourceCardType, Spinner<Integer>> pickers = new EnumMap<>(ResourceCardType.class);
+    private final DiscardChoice choice;
     private final Label selected = new Label();
     private final ButtonType confirm;
 
     DiscardDialog(GameSession game, PlayerColor color, int owed, ResourceBundle messages) {
         this.messages = messages;
         this.owed = owed;
+        choice = new DiscardChoice(owed);
         String name = messages.getString("color." + color.name());
         int held = 0;
         for (ResourceCardType type : ResourceCardType.values()) {
@@ -38,7 +40,8 @@ final class DiscardDialog extends Dialog<Map<ResourceCardType, Integer>> {
         confirm = new ButtonType(messages.getString("robber.discard.confirm"), ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().setAll(confirm);
         getDialogPane().setContent(new VBox(GAP, createPickers(game, color), selected));
-        setResultConverter(button -> chosenCards());
+        setResultConverter(button -> choice.chosenCards().orElse(null));
+        getDialogPane().getScene().getWindow().addEventFilter(WindowEvent.WINDOW_CLOSE_REQUEST, Event::consume);
         updateSelected();
     }
 
@@ -51,8 +54,10 @@ final class DiscardDialog extends Dialog<Map<ResourceCardType, Integer>> {
             int count = game.getResourceCount(color, type);
             if (count > 0) {
                 Spinner<Integer> picker = new Spinner<>(0, count, 0);
-                picker.valueProperty().addListener((value, before, after) -> updateSelected());
-                pickers.put(type, picker);
+                picker.valueProperty().addListener((value, before, after) -> {
+                    choice.pick(type, after);
+                    updateSelected();
+                });
                 Label held = new Label(MessageFormat.format(messages.getString("robber.discard.held"), count));
                 grid.addRow(row, new Label(messages.getString("resource." + type.name())), picker, held);
                 row++;
@@ -61,23 +66,9 @@ final class DiscardDialog extends Dialog<Map<ResourceCardType, Integer>> {
         return grid;
     }
 
-    private int total() {
-        return pickers.values().stream().mapToInt(Spinner::getValue).sum();
-    }
-
     private void updateSelected() {
-        int total = total();
-        selected.setText(MessageFormat.format(messages.getString("robber.discard.selected"), total, owed));
-        getDialogPane().lookupButton(confirm).setDisable(total != owed);
-    }
-
-    private Map<ResourceCardType, Integer> chosenCards() {
-        Map<ResourceCardType, Integer> cards = new EnumMap<>(ResourceCardType.class);
-        pickers.forEach((type, picker) -> {
-            if (picker.getValue() > 0) {
-                cards.put(type, picker.getValue());
-            }
-        });
-        return cards;
+        selected.setText(MessageFormat.format(messages.getString("robber.discard.selected"),
+                choice.getPickedCount(), owed));
+        getDialogPane().lookupButton(confirm).setDisable(!choice.isComplete());
     }
 }
