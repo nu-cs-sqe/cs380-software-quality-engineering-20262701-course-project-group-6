@@ -149,6 +149,7 @@ public class GameSession {
         Player player = playerReadyForCard();
         player.useDevCard(DevCardType.ROAD_BUILDING);
         freeRoadsRemaining = Math.min(ROAD_BUILDING_ROADS, player.getRoadsRemaining());
+        finishFreeRoadsIfBlocked();
     }
 
     public void placeFreeRoad(int edgeId) {
@@ -162,10 +163,17 @@ public class GameSession {
         player.placeRoadPiece();
         board.buildRoad(edgeId, player.getColor());
         freeRoadsRemaining--;
+        finishFreeRoadsIfBlocked();
     }
 
     public int getFreeRoadsRemaining() {
         return freeRoadsRemaining;
+    }
+
+    private void finishFreeRoadsIfBlocked() {
+        if (board.getRoadSpots(getCurrentColor()).isEmpty()) {
+            freeRoadsRemaining = 0;
+        }
     }
 
     public int getKnightsPlayed(PlayerColor color) {

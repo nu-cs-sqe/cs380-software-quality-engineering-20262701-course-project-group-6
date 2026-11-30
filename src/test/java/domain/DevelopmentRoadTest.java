@@ -1,5 +1,7 @@
 package domain;
 
+import java.util.HashSet;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -8,6 +10,26 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DevelopmentRoadTest {
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1})
+    public void PlayRoadBuilding_EnclosedRoadNetwork_CompletesWhenNoLegalEdgesRemain(int openEdges) {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.ROAD_BUILDING);
+        fixture.buyAndMature();
+        GameSession game = fixture.game();
+        int lastEdge = legalRoad(game);
+        encloseNetwork(game, lastEdge, openEdges);
+        assertEquals(openEdges, game.getBoard().getRoadSpots(PlayerColor.WHITE).size());
+        game.playRoadBuilding();
+        if (openEdges == 1) {
+            game.placeFreeRoad(lastEdge);
+        }
+        assertEquals(0, game.getFreeRoadsRemaining());
+        assertEquals(13 - openEdges, game.getRoadsRemaining(PlayerColor.WHITE));
+        fixture.roll(2);
+        game.endTurn();
+        assertEquals(PlayerColor.BLUE, game.getCurrentColor());
+    }
+
     @ParameterizedTest
     @ValueSource(ints = {0, 1})
     public void PlayRoadBuilding_FewerThanTwoPieces_OnlyPlacesRemainingPieces(int remaining) {
@@ -106,6 +128,19 @@ public class DevelopmentRoadTest {
 
     private static int legalRoad(GameSession game) {
         return game.getBoard().getRoadSpots(PlayerColor.WHITE).stream().min(Integer::compareTo).orElseThrow();
+    }
+
+    private static void encloseNetwork(GameSession game, int lastEdge, int openEdges) {
+        Set<Integer> blocked = new HashSet<>(game.getBoard().getRoadSpots(PlayerColor.WHITE));
+        Edge last = game.getBoard().getEdges().get(lastEdge);
+        last.getNode1().getIncidentEdges().forEach(edge -> blocked.add(edge.getId()));
+        last.getNode2().getIncidentEdges().forEach(edge -> blocked.add(edge.getId()));
+        for (int edgeId : blocked) {
+            Edge edge = game.getBoard().getEdges().get(edgeId);
+            if (!edge.isOccupied() && (edgeId != lastEdge || openEdges == 0)) {
+                edge.setRoadColor(PlayerColor.ORANGE);
+            }
+        }
     }
 
     private static void buildPaidRoads(DevelopmentGame fixture, int amount) {
