@@ -421,6 +421,9 @@ public class GameSession {
         if (robberStep != RobberStep.NONE) {
             throw new IllegalStateException(getCurrentColor() + " must finish with the robber before " + action);
         }
+        if (freeRoadsRemaining > 0) {
+            throw new IllegalStateException(getCurrentColor() + " must place the free roads before " + action);
+        }
     }
 
     // Checks the cost, then takes the piece (Player throws if none are left), and only then moves the cards, so a

@@ -457,7 +457,7 @@ Tests use real board production to fund purchases, with injected deterministic d
 | TC99 | Free roads pending, occupied edge 25 | Throws; no reserve or free placement used | :white_check_mark: |
 | TC100 | No free roads pending | Placement throws; pending count 0 | :white_check_mark: |
 | TC101 | 0 or 1 road pieces left | Consume card; place only remaining pieces; can roll and end afterward | :white_check_mark: |
-| TC102 | 2 then 1 free roads pending before roll | Rolling or playing another card throws until both placed | :x: |
+| TC102 | 2 then 1 free roads pending before roll | Rolling or playing another card throws until both placed | :white_check_mark: |
 | TC103 | Free roads pending after roll | End, purchase, and paid building throw; pending count unchanged | :x: |
 
 ### Method: `getPublicVictoryPointCount(color)`

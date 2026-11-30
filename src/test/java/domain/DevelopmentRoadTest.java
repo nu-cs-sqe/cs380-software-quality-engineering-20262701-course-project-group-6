@@ -28,6 +28,22 @@ public class DevelopmentRoadTest {
         assertEquals(PlayerColor.BLUE, game.getCurrentColor());
     }
 
+    @Test
+    public void PlayRoadBuilding_PendingRoads_BlocksOtherActionsUntilBothPlaced() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.ROAD_BUILDING);
+        fixture.buyAndMature();
+        GameSession game = fixture.game();
+        game.playRoadBuilding();
+        assertThrows(IllegalStateException.class, () -> fixture.roll(2));
+        game.placeFreeRoad(legalRoad(game));
+        assertThrows(IllegalStateException.class, () -> fixture.roll(2));
+        assertThrows(IllegalStateException.class, game::playKnight);
+        game.placeFreeRoad(legalRoad(game));
+        fixture.roll(2);
+        game.endTurn();
+        assertEquals(PlayerColor.BLUE, game.getCurrentColor());
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     public void PlayRoadBuilding_BeforeOrAfterRoll_PlacesTwoFreeLegalRoads(boolean afterRoll) {
