@@ -45,6 +45,16 @@ public class DevelopmentPlentyTest {
         assertEquals(1, game.getDevCardCount(PlayerColor.WHITE, DevCardType.YEAR_OF_PLENTY));
     }
 
+    @Test
+    public void PlayYearOfPlenty_NullChoice_ThrowsAndKeepsCard() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.YEAR_OF_PLENTY);
+        fixture.buyAndMature();
+        GameSession game = fixture.game();
+        assertThrows(IllegalArgumentException.class, () -> game.playYearOfPlenty(null, ResourceCardType.ORE));
+        assertThrows(IllegalArgumentException.class, () -> game.playYearOfPlenty(ResourceCardType.ORE, null));
+        assertEquals(1, game.getDevCardCount(PlayerColor.WHITE, DevCardType.YEAR_OF_PLENTY));
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     public void PlayYearOfPlenty_TwoAvailableResources_TransfersAndConsumesCard(boolean sameType) {
