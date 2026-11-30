@@ -49,9 +49,10 @@ public class Edge {
     public Node getOppositeNode(Node node) {
         if (node.equals(node1)) {
             return node2;
-        }
-        else {
+        } else if (node.equals(node2)) {
             return node1;
+        } else {
+            throw new IllegalArgumentException("Node " + node.getId() + " is not an endpoint of edge " + id);
         }
     }
 

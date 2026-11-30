@@ -125,4 +125,17 @@ public class EdgeTest {
 
         assertEquals(node1, opposite);
     }
+
+    @Test
+    public void GetOppositeNode_UnrelatedNode_ThrowsIllegalArgumentException() {
+        Node node1 = new Node(0, HarborType.NONE);
+        Node node2 = new Node(1, HarborType.NONE);
+        Node unrelatedNode = new Node(2, HarborType.NONE);
+        Edge edge = new Edge(0, node1, node2);
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> edge.getOppositeNode(unrelatedNode));
+
+        assertEquals("Node 2 is not an endpoint of edge 0", exception.getMessage());
+    }
 }
