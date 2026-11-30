@@ -31,6 +31,20 @@ public class DevelopmentPlentyTest {
         assertEquals(2, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
     }
 
+    @Test
+    public void PlayYearOfPlenty_SecondTypeUnavailable_DoesNotPayFirstType() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.YEAR_OF_PLENTY);
+        fixture.buyAndMature();
+        for (int turn = 0; turn < 18; turn++) {
+            fixture.turn(6);
+        }
+        GameSession game = fixture.game();
+        assertThrows(IllegalStateException.class,
+                () -> game.playYearOfPlenty(ResourceCardType.WOOL, ResourceCardType.BRICK));
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.WOOL));
+        assertEquals(1, game.getDevCardCount(PlayerColor.WHITE, DevCardType.YEAR_OF_PLENTY));
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     public void PlayYearOfPlenty_TwoAvailableResources_TransfersAndConsumesCard(boolean sameType) {
