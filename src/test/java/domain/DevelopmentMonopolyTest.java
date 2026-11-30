@@ -1,9 +1,11 @@
 package domain;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DevelopmentMonopolyTest {
     @ParameterizedTest
@@ -28,4 +30,11 @@ public class DevelopmentMonopolyTest {
         assertEquals(24, game.getDevelopmentCardsRemaining());
     }
 
+    @Test
+    public void PlayMonopoly_NullType_ThrowsAndKeepsCard() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.MONOPOLY);
+        fixture.buyAndMature();
+        assertThrows(IllegalArgumentException.class, () -> fixture.game().playMonopoly(null));
+        assertEquals(1, fixture.game().getDevCardCount(PlayerColor.WHITE, DevCardType.MONOPOLY));
+    }
 }
