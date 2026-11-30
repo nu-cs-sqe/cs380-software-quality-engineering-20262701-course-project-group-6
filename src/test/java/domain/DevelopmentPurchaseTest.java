@@ -51,6 +51,21 @@ public class DevelopmentPurchaseTest {
         assertRejectedPurchase(game);
     }
 
+    @Test
+    public void BuyDevelopmentCard_MissingGrain_ThrowsAndChangesNothing() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
+        preparePurchase(fixture, 8, 5, 2);
+        GameSession game = fixture.game();
+        game.buyDevelopmentCard();
+        game.endTurn();
+        fixture.turn(8);
+        fixture.turn(5);
+        fixture.roll(2);
+        assertPurchaseCost(game, 1, 1, 0);
+
+        assertRejectedPurchase(game);
+    }
+
     private static void preparePurchase(DevelopmentGame fixture, int... totals) {
         for (int total : totals) {
             fixture.turn(total);
