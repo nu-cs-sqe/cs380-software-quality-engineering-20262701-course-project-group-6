@@ -5,6 +5,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DevelopmentKnightTest {
     @ParameterizedTest
@@ -44,4 +46,16 @@ public class DevelopmentKnightTest {
         assertEquals(brick, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
     }
 
+    @Test
+    public void RollDice_KnightAwaitingMove_ThrowsWithoutRolling() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
+        fixture.buyAndMature();
+        fixture.game().playKnight();
+        assertThrows(IllegalStateException.class, () -> fixture.roll(2));
+        assertFalse(fixture.game().hasRolledThisTurn());
+        fixture.game().moveRobber(4);
+        fixture.roll(2);
+        fixture.game().endTurn();
+        assertEquals(PlayerColor.BLUE, fixture.game().getCurrentColor());
+    }
 }

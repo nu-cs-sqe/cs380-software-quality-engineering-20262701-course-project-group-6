@@ -426,7 +426,7 @@ Tests use real board production to fund purchases, with injected deterministic d
 |---|---|---|---|
 | TC84 | Mature Knight, before or after roll | Consumed permanently; army 0 → 1; MOVE then STEAL; roll flag unchanged | :white_check_mark: |
 | TC85 | Mature Knight, over 7 resources | No discards; hand unchanged until stealing | :white_check_mark: |
-| TC86 | Knight before roll, movement pending | Rolling throws without setting rolled flag; after movement normal roll and end work | :x: |
+| TC86 | Knight before roll, movement pending | Rolling throws without setting rolled flag; after movement normal roll and end work | :white_check_mark: |
 | TC87 | Knight bought this turn | Play throws; count 1, army 0, robber NONE | :x: |
 | TC88 | No Knight held | Play throws; robber NONE | :x: |
 | TC89 | Rolled 7, still resolving robber, mature Knight held | Play and buy throw; Knight count and army unchanged | :x: |

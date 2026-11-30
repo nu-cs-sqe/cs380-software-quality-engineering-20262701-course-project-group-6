@@ -108,6 +108,7 @@ public class GameSession {
         if (rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " already rolled this turn");
         }
+        requireNoPendingAction("rolling");
         rolledThisTurn = true;
         DiceRoll roll = dice.roll();
         if (roll.getTotal() == ROBBER_ROLL) {
