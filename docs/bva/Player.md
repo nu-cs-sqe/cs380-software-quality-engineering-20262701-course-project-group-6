@@ -320,4 +320,4 @@ cards in `ResourceCardType` order (lumber, wool, grain, brick, ore), so every ca
 
 | ID | State | Expected output | Implemented? |
 |---|---|---|---|
-| TC58 | 2 settlements; then 2 hidden VP cards and a city upgrade | Public score 2 → 3; total score 5 | :x: |
+| TC58 | 2 settlements; then 2 hidden VP cards and a city upgrade | Public score 2 → 3; total score 5 | :white_check_mark: |

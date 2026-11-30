@@ -114,7 +114,11 @@ public class Player {
     }
 
     public int getVictoryPointCount() {
-        return settlementsPlaced + citiesPlaced * CITY_VICTORY_POINTS + getDevCardCount(DevCardType.VICTORY_POINT);
+        return getPublicVictoryPointCount() + getDevCardCount(DevCardType.VICTORY_POINT);
+    }
+
+    public int getPublicVictoryPointCount() {
+        return settlementsPlaced + citiesPlaced * CITY_VICTORY_POINTS;
     }
 
     public PlayerColor getColor() {

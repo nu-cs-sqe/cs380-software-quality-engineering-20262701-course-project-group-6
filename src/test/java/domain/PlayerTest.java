@@ -11,6 +11,17 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 public class PlayerTest {
     @Test
+    public void GetPublicVictoryPointCount_HiddenCardsAndCity_OnlyBuildingsArePublic() {
+        Player player = new Player(PlayerColor.WHITE);
+        assertEquals(2, player.getPublicVictoryPointCount());
+        player.collectDevCard(DevCardType.VICTORY_POINT);
+        player.collectDevCard(DevCardType.VICTORY_POINT);
+        player.placeCityPiece();
+        assertEquals(3, player.getPublicVictoryPointCount());
+        assertEquals(5, player.getVictoryPointCount());
+    }
+
+    @Test
     public void GetPlayableDevCardCount_NewThenMatureCards_OnlyOldCopiesArePlayable() {
         Player player = new Player(PlayerColor.WHITE);
         assertEquals(0, player.getPlayableDevCardCount(DevCardType.KNIGHT));
