@@ -9,6 +9,29 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DevelopmentPlentyTest {
     @ParameterizedTest
+    @ValueSource(ints = {0, 1})
+    public void PlayYearOfPlenty_FewerThanTwoOfSameType_ThrowsAndAllowsRetry(int bankBrick) {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.YEAR_OF_PLENTY);
+        fixture.buyAndMature();
+        int available = fixture.game().getBankResourceCount(ResourceCardType.BRICK);
+        for (int turn = 0; turn < 18; turn++) {
+            fixture.turn(turn < available - bankBrick ? 6 : 2);
+        }
+        GameSession game = fixture.game();
+        int brick = game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK);
+        assertEquals(bankBrick, game.getBankResourceCount(ResourceCardType.BRICK));
+
+        assertThrows(IllegalStateException.class,
+                () -> game.playYearOfPlenty(ResourceCardType.BRICK, ResourceCardType.BRICK));
+
+        assertEquals(brick, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(bankBrick, game.getBankResourceCount(ResourceCardType.BRICK));
+        assertEquals(1, game.getDevCardCount(PlayerColor.WHITE, DevCardType.YEAR_OF_PLENTY));
+        game.playYearOfPlenty(ResourceCardType.ORE, ResourceCardType.ORE);
+        assertEquals(2, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
+    }
+
+    @ParameterizedTest
     @ValueSource(booleans = {false, true})
     public void PlayYearOfPlenty_TwoAvailableResources_TransfersAndConsumesCard(boolean sameType) {
         DevelopmentGame fixture = new DevelopmentGame(DevCardType.YEAR_OF_PLENTY);

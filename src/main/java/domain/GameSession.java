@@ -154,6 +154,11 @@ public class GameSession {
         Map<ResourceCardType, Integer> requested = new EnumMap<>(ResourceCardType.class);
         requested.merge(first, 1, Integer::sum);
         requested.merge(second, 1, Integer::sum);
+        requested.forEach((type, amount) -> {
+            if (bank.getResourceCount(type) < amount) {
+                throw new IllegalStateException("The bank cannot supply " + amount + " " + type);
+            }
+        });
         player.useDevCard(DevCardType.YEAR_OF_PLENTY);
         requested.forEach((type, amount) -> {
             bank.withdrawResource(type, amount);
