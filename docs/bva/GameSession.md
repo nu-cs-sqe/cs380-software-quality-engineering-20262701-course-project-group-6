@@ -477,7 +477,7 @@ TC106 uses package-private edge placement to arrange the enclosed board boundary
 
 | ID | Method / state | Expected output | Implemented? |
 |---|---|---|---|
-| TC107 | `buyDevelopmentCard`: buy all 25 cards through normal production and payments, then try an affordable purchase | Throws; all resources, held development cards, and bank piles unchanged; deck stays 0 | :x: |
+| TC107 | `buyDevelopmentCard`: buy all 25 cards through normal production and payments, then try an affordable purchase | Throws; all resources, held development cards, and bank piles unchanged; deck stays 0 | :white_check_mark: |
 | TC108 | `playKnight`: one old and one just-bought Knight | Old copy plays; new copy waits; next turn new copy becomes playable | :x: |
 | TC109 | `playKnight`: two mature Knights | Only one plays this turn; second retained and playable on next turn | :x: |
 | TC110 | Development-card queries with null type/color or unpicked RED | `IllegalArgumentException`; no state changes | :x: |

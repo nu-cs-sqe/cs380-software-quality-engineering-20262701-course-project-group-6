@@ -11,6 +11,32 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DevelopmentPurchaseTest {
     @Test
+    public void BuyDevelopmentCard_EmptyDeck_ThrowsWithoutPaying() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
+        GameSession game = fixture.game();
+        int[] production = {8, 5, 12, 3, 4, 2};
+        for (int turn = 0; turn < 90 && game.getDevelopmentCardsRemaining() > 0; turn++) {
+            fixture.roll(production[turn % production.length]);
+            if (canAfford(game)) {
+                game.buyDevelopmentCard();
+            }
+            game.endTurn();
+        }
+        assertEquals(0, game.getDevelopmentCardsRemaining());
+        prepareAffordableTurn(fixture, production);
+        Map<ResourceCardType, Integer> hand = hand(game);
+        Map<ResourceCardType, Integer> bank = bank(game);
+        Map<DevCardType, Integer> cards = developmentCards(game);
+
+        assertThrows(IllegalStateException.class, game::buyDevelopmentCard);
+
+        assertEquals(hand, hand(game));
+        assertEquals(bank, bank(game));
+        assertEquals(cards, developmentCards(game));
+        assertEquals(0, game.getDevelopmentCardsRemaining());
+    }
+
+    @Test
     public void BuyDevelopmentCard_ExactCost_PaysBankAndReceivesTopCard() {
         DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
         preparePurchase(fixture, 8, 5, 2);
@@ -171,6 +197,24 @@ public class DevelopmentPurchaseTest {
         assertEquals(remaining - 1, game.getDevelopmentCardsRemaining());
         assertEquals(expectedCards, developmentCards(game));
         assertEquals(0, game.getPlayableDevCardCount(DevCardType.KNIGHT));
+    }
+
+    private static boolean canAfford(GameSession game) {
+        PlayerColor color = game.getCurrentColor();
+        return game.getResourceCount(color, ResourceCardType.ORE) > 0
+                && game.getResourceCount(color, ResourceCardType.WOOL) > 0
+                && game.getResourceCount(color, ResourceCardType.GRAIN) > 0;
+    }
+
+    private static void prepareAffordableTurn(DevelopmentGame fixture, int[] production) {
+        for (int turn = 0; turn < 12; turn++) {
+            fixture.roll(production[turn % production.length]);
+            if (canAfford(fixture.game())) {
+                return;
+            }
+            fixture.game().endTurn();
+        }
+        throw new AssertionError("Production must supply another purchase cost");
     }
 
     private static Map<ResourceCardType, Integer> hand(GameSession game) {
