@@ -9,6 +9,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DevelopmentKnightTest {
+    @Test
+    public void PlayKnight_NewlyBought_ThrowsWithoutConsumingCard() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
+        fixture.fundPurchase();
+        fixture.roll(2);
+        GameSession game = fixture.game();
+        game.buyDevelopmentCard();
+        assertThrows(IllegalStateException.class, game::playKnight);
+        assertEquals(1, game.getDevCardCount(PlayerColor.WHITE, DevCardType.KNIGHT));
+        assertEquals(0, game.getKnightsPlayed(PlayerColor.WHITE));
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     public void PlayKnight_BeforeOrAfterRoll_MovesRobberAndCountsArmy(boolean afterRoll) {
