@@ -470,7 +470,7 @@ Tests use real board production to fund purchases, with injected deterministic d
 
 | ID | Method / state | Expected output | Implemented? |
 |---|---|---|---|
-| TC105 | `playYearOfPlenty`: bank has exactly 1 brick (mixed request) or 2 brick (same-type request) | Choice succeeds and empties brick pile | :x: |
+| TC105 | `playYearOfPlenty`: bank has exactly 1 brick (mixed request) or 2 brick (same-type request) | Choice succeeds and empties brick pile | :white_check_mark: |
 | TC106 | `playRoadBuilding` / `placeFreeRoad`: network enclosed by opponents, 0 or 1 legal edges left | Completes immediately or after last edge; unused placements expire; turn can proceed | :x: |
 
 TC106 uses package-private edge placement to arrange the enclosed board boundary without a long preceding game.

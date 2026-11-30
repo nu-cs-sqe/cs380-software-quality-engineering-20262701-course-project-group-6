@@ -9,6 +9,22 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DevelopmentPlentyTest {
     @ParameterizedTest
+    @ValueSource(ints = {1, 2})
+    public void PlayYearOfPlenty_ExactBankSupply_EmptiesChosenPile(int bankBrick) {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.YEAR_OF_PLENTY);
+        fixture.buyAndMature();
+        int available = fixture.game().getBankResourceCount(ResourceCardType.BRICK);
+        for (int turn = 0; turn < 18; turn++) {
+            fixture.turn(turn < available - bankBrick ? 6 : 2);
+        }
+        GameSession game = fixture.game();
+        ResourceCardType second = bankBrick == 2 ? ResourceCardType.BRICK : ResourceCardType.ORE;
+        game.playYearOfPlenty(ResourceCardType.BRICK, second);
+        assertEquals(0, game.getBankResourceCount(ResourceCardType.BRICK));
+        assertEquals(0, game.getDevCardCount(PlayerColor.WHITE, DevCardType.YEAR_OF_PLENTY));
+    }
+
+    @ParameterizedTest
     @ValueSource(ints = {0, 1})
     public void PlayYearOfPlenty_FewerThanTwoOfSameType_ThrowsAndAllowsRetry(int bankBrick) {
         DevelopmentGame fixture = new DevelopmentGame(DevCardType.YEAR_OF_PLENTY);
