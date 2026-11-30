@@ -314,7 +314,7 @@ cards in `ResourceCardType` order (lumber, wool, grain, brick, ore), so every ca
 |---|---|---|---|
 | TC56 | No knights, buy one, end turn, buy another, end turn | Playable count is 0, 0, 1, then 2; using one makes count 0 until next turn, then 1 | :white_check_mark: |
 | TC57 | Mature Victory Point card | Playable count is 0; held count stays 1 | :white_check_mark: |
-| TC59 | `getPlayableDevCardCount(null)` | `IllegalArgumentException` saying a development card type is required | :x: |
+| TC59 | `getPlayableDevCardCount(null)` | `IllegalArgumentException` saying a development card type is required | :white_check_mark: |
 
 ### Method under test: `getPublicVictoryPointCount()`
 

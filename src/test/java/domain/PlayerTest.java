@@ -38,6 +38,16 @@ public class PlayerTest {
     }
 
     @Test
+    public void GetPlayableDevCardCount_NullType_ThrowsIllegalArgumentException() {
+        Player player = new Player(PlayerColor.WHITE);
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> player.getPlayableDevCardCount(null));
+
+        assertEquals("Development card type is required", error.getMessage());
+    }
+
+    @Test
     public void Constructor_BlueColor_StartsWithBeginnerPieces() {
         Player player = new Player(PlayerColor.BLUE);
 
