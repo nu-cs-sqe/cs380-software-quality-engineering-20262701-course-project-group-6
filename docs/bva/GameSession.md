@@ -464,7 +464,7 @@ Tests use real board production to fund purchases, with injected deterministic d
 
 | ID | State | Expected output | Implemented? |
 |---|---|---|---|
-| TC104 | White buys Victory Point, buildings unchanged | Public score remains 2; private total is 3 | :x: |
+| TC104 | White buys Victory Point, buildings unchanged | Public score remains 2; private total is 3 | :white_check_mark: |
 
 ### Additional placement and supply boundaries
 

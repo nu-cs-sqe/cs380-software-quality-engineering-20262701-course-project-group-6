@@ -341,6 +341,10 @@ public class GameSession {
         return playerFor(color).getVictoryPointCount();
     }
 
+    public int getPublicVictoryPointCount(PlayerColor color) {
+        return playerFor(color).getPublicVictoryPointCount();
+    }
+
     public int getBankResourceCount(ResourceCardType type) {
         return bank.getResourceCount(type);
     }

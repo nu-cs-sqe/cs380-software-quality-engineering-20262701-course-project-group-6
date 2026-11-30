@@ -117,6 +117,7 @@ public class DevelopmentPurchaseTest {
         fixture.roll(2);
         fixture.game().buyDevelopmentCard();
         assertEquals(3, fixture.game().getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(2, fixture.game().getPublicVictoryPointCount(PlayerColor.WHITE));
         assertEquals(0, fixture.game().getPlayableDevCardCount(DevCardType.VICTORY_POINT));
     }
 
