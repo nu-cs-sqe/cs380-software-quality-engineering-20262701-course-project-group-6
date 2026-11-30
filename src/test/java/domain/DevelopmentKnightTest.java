@@ -1,5 +1,6 @@
 package domain;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -26,6 +27,21 @@ public class DevelopmentKnightTest {
         game.steal(PlayerColor.ORANGE);
         assertEquals(RobberStep.NONE, game.getRobberStep());
         assertEquals(0, game.getPlayableDevCardCount(DevCardType.KNIGHT));
+    }
+
+    @Test
+    public void PlayKnight_HandAboveSeven_DoesNotDiscard() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
+        fixture.buyAndMature();
+        for (int turn = 0; turn < 6; turn++) {
+            fixture.turn(6);
+        }
+        GameSession game = fixture.game();
+        int brick = game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK);
+        game.playKnight();
+        assertEquals(RobberStep.MOVE, game.getRobberStep());
+        assertEquals(0, game.getDiscardsOwed().size());
+        assertEquals(brick, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
     }
 
 }
