@@ -66,6 +66,18 @@ public class DevelopmentPurchaseTest {
         assertRejectedPurchase(game);
     }
 
+    @Test
+    public void BuyDevelopmentCard_OneExtraOre_KeepsTheExtraOre() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
+        preparePurchase(fixture, 8, 8, 5);
+        GameSession game = fixture.game();
+        assertPurchaseCost(game, 2, 1, 1);
+
+        assertDevelopmentPurchase(game);
+
+        assertPurchaseCost(game, 1, 0, 0);
+    }
+
     private static void preparePurchase(DevelopmentGame fixture, int... totals) {
         for (int total : totals) {
             fixture.turn(total);

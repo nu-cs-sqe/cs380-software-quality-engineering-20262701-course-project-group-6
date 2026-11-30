@@ -414,7 +414,7 @@ Tests use real board production to fund purchases, with injected deterministic d
 | TC81 | Rolled, 0 ore, 1 wool, 1 grain | Throws; entire hand, bank, held development cards, deck, and turn state unchanged | :white_check_mark: |
 | TC111 | Rolled, 1 ore, 0 wool, 1 grain | Throws; entire hand, bank, held development cards, deck, and turn state unchanged | :white_check_mark: |
 | TC112 | After an earlier purchase, rolled with 1 ore, 1 wool, 0 grain | Throws; entire hand, bank, held development cards, deck, and turn state unchanged | :white_check_mark: |
-| TC113 | Rolled, 2 ore, 1 wool, 1 grain | Pays exactly the cost; keeps 1 ore; receives top card; other hand/bank piles unchanged | :x: |
+| TC113 | Rolled, 2 ore, 1 wool, 1 grain | Pays exactly the cost; keeps 1 ore; receives top card; other hand/bank piles unchanged | :white_check_mark: |
 | TC114 | Rolled, 1 ore, 2 wool, 1 grain | Pays exactly the cost; keeps 1 wool; receives top card; other hand/bank piles unchanged | :x: |
 | TC115 | Rolled, 1 ore, 1 wool, 2 grain | Pays exactly the cost; keeps 1 grain; receives top card; other hand/bank piles unchanged | :x: |
 | TC82 | Buy Knight, finish turn, rotate back | Card playable count 1 before rolling next turn | :x: |
