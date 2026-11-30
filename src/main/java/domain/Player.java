@@ -106,7 +106,7 @@ public class Player {
     }
 
     public int getPlayableDevCardCount(DevCardType type) {
-        if (playedDevCardThisTurn) {
+        if (type == DevCardType.VICTORY_POINT || playedDevCardThisTurn) {
             return 0;
         }
         return playableDevCards.getOrDefault(type, 0);

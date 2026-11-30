@@ -28,6 +28,16 @@ public class PlayerTest {
     }
 
     @Test
+    public void GetPlayableDevCardCount_VictoryPoint_NeverPlayable() {
+        Player player = new Player(PlayerColor.WHITE);
+        player.collectDevCard(DevCardType.VICTORY_POINT);
+        player.endTurn();
+
+        assertEquals(0, player.getPlayableDevCardCount(DevCardType.VICTORY_POINT));
+        assertEquals(1, player.getDevCardCount(DevCardType.VICTORY_POINT));
+    }
+
+    @Test
     public void Constructor_BlueColor_StartsWithBeginnerPieces() {
         Player player = new Player(PlayerColor.BLUE);
 
