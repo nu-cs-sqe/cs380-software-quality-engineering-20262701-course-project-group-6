@@ -1,0 +1,79 @@
+package domain;
+
+import org.junit.jupiter.api.Test;
+import java.util.EnumMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class DevelopmentPurchaseTest {
+    @Test
+    public void BuyDevelopmentCard_ExactCost_PaysBankAndReceivesTopCard() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
+        preparePurchase(fixture, 8, 5, 2);
+        GameSession game = fixture.game();
+        assertPurchaseCost(game, 1, 1, 1);
+
+        assertDevelopmentPurchase(game);
+
+        assertPurchaseCost(game, 0, 0, 0);
+    }
+
+    private static void preparePurchase(DevelopmentGame fixture, int... totals) {
+        for (int total : totals) {
+            fixture.turn(total);
+        }
+        fixture.roll(2);
+    }
+
+    private static void assertPurchaseCost(GameSession game, int ore, int wool, int grain) {
+        assertEquals(ore, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
+        assertEquals(wool, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.WOOL));
+        assertEquals(grain, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));
+    }
+
+    private static void assertDevelopmentPurchase(GameSession game) {
+        Map<ResourceCardType, Integer> held = hand(game);
+        Map<ResourceCardType, Integer> supply = bank(game);
+        Map<DevCardType, Integer> expectedCards = new EnumMap<>(developmentCards(game));
+        expectedCards.merge(DevCardType.KNIGHT, 1, Integer::sum);
+        int remaining = game.getDevelopmentCardsRemaining();
+        Map<ResourceCardType, Integer> cost = Map.of(ResourceCardType.ORE, 1,
+                ResourceCardType.WOOL, 1, ResourceCardType.GRAIN, 1);
+
+        assertEquals(DevCardType.KNIGHT, game.buyDevelopmentCard());
+
+        for (ResourceCardType type : ResourceCardType.values()) {
+            int paid = cost.getOrDefault(type, 0);
+            assertEquals(held.get(type) - paid, game.getResourceCount(PlayerColor.WHITE, type));
+            assertEquals(supply.get(type) + paid, game.getBankResourceCount(type));
+        }
+        assertEquals(remaining - 1, game.getDevelopmentCardsRemaining());
+        assertEquals(expectedCards, developmentCards(game));
+        assertEquals(0, game.getPlayableDevCardCount(DevCardType.KNIGHT));
+    }
+
+    private static Map<ResourceCardType, Integer> hand(GameSession game) {
+        Map<ResourceCardType, Integer> counts = new EnumMap<>(ResourceCardType.class);
+        for (ResourceCardType type : ResourceCardType.values()) {
+            counts.put(type, game.getResourceCount(game.getCurrentColor(), type));
+        }
+        return counts;
+    }
+
+    private static Map<ResourceCardType, Integer> bank(GameSession game) {
+        Map<ResourceCardType, Integer> counts = new EnumMap<>(ResourceCardType.class);
+        for (ResourceCardType type : ResourceCardType.values()) {
+            counts.put(type, game.getBankResourceCount(type));
+        }
+        return counts;
+    }
+
+    private static Map<DevCardType, Integer> developmentCards(GameSession game) {
+        Map<DevCardType, Integer> counts = new EnumMap<>(DevCardType.class);
+        for (DevCardType type : DevCardType.values()) {
+            counts.put(type, game.getDevCardCount(game.getCurrentColor(), type));
+        }
+        return counts;
+    }
+}

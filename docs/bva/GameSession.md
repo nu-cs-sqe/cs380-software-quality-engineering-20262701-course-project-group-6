@@ -409,7 +409,7 @@ Tests use real board production to fund purchases, with injected deterministic d
 
 | ID | State | Expected output | Implemented? |
 |---|---|---|---|
-| TC79 | Rolled, exactly 1 ore, 1 wool, 1 grain; top card Knight | All three cost resources become 0; bank gains 1 of each; gains top card; deck 25 → 24; playable count 0 | :x: |
+| TC79 | Rolled, exactly 1 ore, 1 wool, 1 grain; top card Knight | All three cost resources become 0; bank gains 1 of each; gains top card; deck 25 → 24; playable count 0 | :white_check_mark: |
 | TC80 | Before rolling | Rolled flag false; purchase throws, deck stays 25 | :x: |
 | TC81 | Rolled, 0 ore, 1 wool, 1 grain | Throws; entire hand, bank, held development cards, deck, and turn state unchanged | :x: |
 | TC111 | Rolled, 1 ore, 0 wool, 1 grain | Throws; entire hand, bank, held development cards, deck, and turn state unchanged | :x: |

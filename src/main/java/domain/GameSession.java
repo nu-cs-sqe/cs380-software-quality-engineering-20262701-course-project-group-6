@@ -14,6 +14,8 @@ public class GameSession {
     private static final int MAX_PLAYERS = 4;
     private static final int ROBBER_ROLL = 7;
     private static final int SAFE_HAND_SIZE = 7;
+    private static final Map<ResourceCardType, Integer> DEVELOPMENT_CARD_COST =
+            Map.of(ResourceCardType.ORE, 1, ResourceCardType.WOOL, 1, ResourceCardType.GRAIN, 1);
     private static final Map<ResourceCardType, Integer> ROAD_COST =
             Map.of(ResourceCardType.BRICK, 1, ResourceCardType.LUMBER, 1);
     private static final Map<ResourceCardType, Integer> SETTLEMENT_COST = Map.of(ResourceCardType.BRICK, 1,
@@ -124,6 +126,27 @@ public class GameSession {
         }
         rolledThisTurn = false;
         currentTurnIndex = (currentTurnIndex + 1) % playerCount;
+    }
+
+    public DevCardType buyDevelopmentCard() {
+        Player player = players.get(getCurrentColor());
+        requireAffordable(player, DEVELOPMENT_CARD_COST, "development card");
+        DevCardType card = bank.withdrawDevelopmentCard();
+        payCost(player, DEVELOPMENT_CARD_COST);
+        player.collectDevCard(card);
+        return card;
+    }
+
+    public int getDevelopmentCardsRemaining() {
+        return bank.getDevelopmentCardsRemaining();
+    }
+
+    public int getDevCardCount(PlayerColor color, DevCardType type) {
+        return playerFor(color).getDevCardCount(type);
+    }
+
+    public int getPlayableDevCardCount(DevCardType type) {
+        return players.get(getCurrentColor()).getPlayableDevCardCount(type);
     }
 
     public void buildRoad(int edgeId) {
@@ -317,12 +340,20 @@ public class GameSession {
     // Checks the cost, then takes the piece (Player throws if none are left), and only then moves the cards, so a
     // failed build changes nothing.
     private void takePieceAndPay(Player player, Map<ResourceCardType, Integer> cost, String piece, Runnable takePiece) {
+        requireAffordable(player, cost, piece);
+        takePiece.run();
+        payCost(player, cost);
+    }
+
+    private void requireAffordable(Player player, Map<ResourceCardType, Integer> cost, String purchase) {
         boolean affordable = cost.entrySet().stream()
                 .allMatch(entry -> player.getResourceCount(entry.getKey()) >= entry.getValue());
         if (!affordable) {
-            throw new IllegalStateException(player.getColor() + " cannot afford a " + piece);
+            throw new IllegalStateException(player.getColor() + " cannot afford a " + purchase);
         }
-        takePiece.run();
+    }
+
+    private void payCost(Player player, Map<ResourceCardType, Integer> cost) {
         cost.forEach((type, amount) -> {
             player.useResource(type, amount);
             bank.depositResource(type, amount);
