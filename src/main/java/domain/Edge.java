@@ -47,7 +47,9 @@ public class Edge {
     }
 
     public Node getOppositeNode(Node node) {
-        if (node.equals(node1)) {
+        if (node == null) {
+            throw new IllegalArgumentException("Node cannot be null");
+        } else if (node.equals(node1)) {
             return node2;
         } else if (node.equals(node2)) {
             return node1;

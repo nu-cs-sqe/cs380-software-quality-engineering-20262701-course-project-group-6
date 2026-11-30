@@ -138,4 +138,16 @@ public class EdgeTest {
 
         assertEquals("Node 2 is not an endpoint of edge 0", exception.getMessage());
     }
+
+    @Test
+    public void GetOppositeNode_NullNode_ThrowsIllegalArgumentException() {
+        Node node1 = new Node(0, HarborType.NONE);
+        Node node2 = new Node(1, HarborType.NONE);
+        Edge edge = new Edge(0, node1, node2);
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> edge.getOppositeNode(null));
+
+        assertEquals("Node cannot be null", exception.getMessage());
+    }
 }
