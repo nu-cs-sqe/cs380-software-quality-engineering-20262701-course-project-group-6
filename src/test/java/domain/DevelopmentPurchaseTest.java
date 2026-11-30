@@ -7,6 +7,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DevelopmentPurchaseTest {
     @Test
@@ -30,6 +31,16 @@ public class DevelopmentPurchaseTest {
         assertEquals(25, game.getDevelopmentCardsRemaining());
     }
 
+    @Test
+    public void BuyDevelopmentCard_MissingOre_ThrowsAndChangesNothing() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
+        preparePurchase(fixture, 2, 5, 2);
+        GameSession game = fixture.game();
+        assertPurchaseCost(game, 0, 1, 1);
+
+        assertRejectedPurchase(game);
+    }
+
     private static void preparePurchase(DevelopmentGame fixture, int... totals) {
         for (int total : totals) {
             fixture.turn(total);
@@ -41,6 +52,24 @@ public class DevelopmentPurchaseTest {
         assertEquals(ore, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
         assertEquals(wool, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.WOOL));
         assertEquals(grain, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));
+    }
+
+    private static void assertRejectedPurchase(GameSession game) {
+        Map<ResourceCardType, Integer> held = hand(game);
+        Map<ResourceCardType, Integer> supply = bank(game);
+        Map<DevCardType, Integer> cards = developmentCards(game);
+        int remaining = game.getDevelopmentCardsRemaining();
+        assertTrue(game.hasRolledThisTurn());
+
+        IllegalStateException error = assertThrows(IllegalStateException.class, game::buyDevelopmentCard);
+
+        assertEquals("WHITE cannot afford a development card", error.getMessage());
+        assertEquals(held, hand(game));
+        assertEquals(supply, bank(game));
+        assertEquals(cards, developmentCards(game));
+        assertEquals(remaining, game.getDevelopmentCardsRemaining());
+        assertEquals(PlayerColor.WHITE, game.getCurrentColor());
+        assertTrue(game.hasRolledThisTurn());
     }
 
     private static void assertDevelopmentPurchase(GameSession game) {
