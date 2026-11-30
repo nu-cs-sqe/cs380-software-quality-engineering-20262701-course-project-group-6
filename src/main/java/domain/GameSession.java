@@ -15,6 +15,7 @@ public class GameSession {
     private static final int MAX_PLAYERS = 4;
     private static final int ROBBER_ROLL = 7;
     private static final int SAFE_HAND_SIZE = 7;
+    private static final int ROAD_BUILDING_ROADS = 2;
     private static final Map<ResourceCardType, Integer> DEVELOPMENT_CARD_COST =
             Map.of(ResourceCardType.ORE, 1, ResourceCardType.WOOL, 1, ResourceCardType.GRAIN, 1);
     private static final Map<ResourceCardType, Integer> ROAD_COST =
@@ -37,6 +38,7 @@ public class GameSession {
     private RobberStep robberStep = RobberStep.NONE;
     private final Map<PlayerColor, Integer> discardsOwed = new LinkedHashMap<>();
     private Set<PlayerColor> stealTargets = Set.of();
+    private int freeRoadsRemaining;
 
     public GameSession(int playerCount, Random random) {
         this(playerCount, random, diceFor(random));
@@ -141,6 +143,23 @@ public class GameSession {
     public void playKnight() {
         playerReadyForCard().useDevCard(DevCardType.KNIGHT);
         robberStep = RobberStep.MOVE;
+    }
+
+    public void playRoadBuilding() {
+        Player player = playerReadyForCard();
+        player.useDevCard(DevCardType.ROAD_BUILDING);
+        freeRoadsRemaining = ROAD_BUILDING_ROADS;
+    }
+
+    public void placeFreeRoad(int edgeId) {
+        Player player = players.get(getCurrentColor());
+        player.placeRoadPiece();
+        board.buildRoad(edgeId, player.getColor());
+        freeRoadsRemaining--;
+    }
+
+    public int getFreeRoadsRemaining() {
+        return freeRoadsRemaining;
     }
 
     public int getKnightsPlayed(PlayerColor color) {
