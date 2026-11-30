@@ -454,7 +454,7 @@ Tests use real board production to fund purchases, with injected deterministic d
 | ID | State | Expected output | Implemented? |
 |---|---|---|---|
 | TC98 | Mature card, before or after rolling, 13 pieces left | Card consumed; 2 → 1 → 0 free placements; legal roads placed, no resources spent, deck unchanged | :white_check_mark: |
-| TC99 | Free roads pending, occupied edge 25 | Throws; no reserve or free placement used | :x: |
+| TC99 | Free roads pending, occupied edge 25 | Throws; no reserve or free placement used | :white_check_mark: |
 | TC100 | No free roads pending | Placement throws; pending count 0 | :x: |
 | TC101 | 0 or 1 road pieces left | Consume card; place only remaining pieces; can roll and end afterward | :x: |
 | TC102 | 2 then 1 free roads pending before roll | Rolling or playing another card throws until both placed | :x: |

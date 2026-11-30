@@ -153,6 +153,9 @@ public class GameSession {
 
     public void placeFreeRoad(int edgeId) {
         Player player = players.get(getCurrentColor());
+        if (!board.getRoadSpots(player.getColor()).contains(edgeId)) {
+            throw new IllegalStateException("Edge " + edgeId + " is not a legal free road spot");
+        }
         player.placeRoadPiece();
         board.buildRoad(edgeId, player.getColor());
         freeRoadsRemaining--;

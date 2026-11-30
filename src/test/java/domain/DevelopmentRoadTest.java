@@ -1,9 +1,11 @@
 package domain;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DevelopmentRoadTest {
     @ParameterizedTest
@@ -33,6 +35,17 @@ public class DevelopmentRoadTest {
         assertEquals(lumber, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
         assertEquals(afterRoll, game.hasRolledThisTurn());
         assertEquals(24, game.getDevelopmentCardsRemaining());
+    }
+
+    @Test
+    public void PlaceFreeRoad_IllegalSpot_ThrowsWithoutUsingRoad() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.ROAD_BUILDING);
+        fixture.buyAndMature();
+        GameSession game = fixture.game();
+        game.playRoadBuilding();
+        assertThrows(IllegalStateException.class, () -> game.placeFreeRoad(25));
+        assertEquals(2, game.getFreeRoadsRemaining());
+        assertEquals(13, game.getRoadsRemaining(PlayerColor.WHITE));
     }
 
 }
