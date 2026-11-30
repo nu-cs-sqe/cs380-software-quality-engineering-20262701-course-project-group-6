@@ -114,4 +114,15 @@ public class EdgeTest {
 
         assertEquals(node2, opposite);
     }
+
+    @Test
+    public void GetOppositeNode_Node2Provided_ReturnsNode1() {
+        Node node1 = new Node(0, HarborType.NONE);
+        Node node2 = new Node(1, HarborType.NONE);
+        Edge edge = new Edge(0, node1, node2);
+
+        Node opposite = edge.getOppositeNode(node2);
+
+        assertEquals(node1, opposite);
+    }
 }
