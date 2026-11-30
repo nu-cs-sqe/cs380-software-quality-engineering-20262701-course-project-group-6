@@ -48,4 +48,11 @@ public class DevelopmentRoadTest {
         assertEquals(13, game.getRoadsRemaining(PlayerColor.WHITE));
     }
 
+    @Test
+    public void PlaceFreeRoad_NoCardActive_Throws() {
+        GameSession game = new DevelopmentGame(DevCardType.ROAD_BUILDING).game();
+        assertThrows(IllegalStateException.class, () -> game.placeFreeRoad(24));
+        assertEquals(0, game.getFreeRoadsRemaining());
+    }
+
 }
