@@ -41,6 +41,12 @@ public class DevelopmentKnightTest {
         assertEquals(0, game.getKnightsPlayed(PlayerColor.WHITE));
     }
 
+    @Test
+    public void PlayKnight_ColorPickingIncomplete_ThrowsIllegalStateException() {
+        GameSession game = new GameSession(3, new java.util.Random(0));
+        assertThrows(IllegalStateException.class, game::playKnight);
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     public void PlayKnight_BeforeOrAfterRoll_MovesRobberAndCountsArmy(boolean afterRoll) {

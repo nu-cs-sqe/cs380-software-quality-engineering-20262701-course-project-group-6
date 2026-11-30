@@ -430,7 +430,7 @@ Tests use real board production to fund purchases, with injected deterministic d
 | TC87 | Knight bought this turn | Play throws; count 1, army 0, robber NONE | :white_check_mark: |
 | TC88 | No Knight held | Play throws; robber NONE | :white_check_mark: |
 | TC89 | Rolled 7, still resolving robber, mature Knight held | Play and buy throw; Knight count and army unchanged | :white_check_mark: |
-| TC90 | Colors not picked | Play throws `IllegalStateException` | :x: |
+| TC90 | Colors not picked | Play throws `IllegalStateException` | :white_check_mark: |
 
 ### Method: `playYearOfPlenty(first, second)`
 
