@@ -437,7 +437,7 @@ Tests use real board production to fund purchases, with injected deterministic d
 | ID | State | Expected output | Implemented? |
 |---|---|---|---|
 | TC91 | Mature card, bank has ore/wool; choose different or same type | Exactly 2 cards transfer from bank, card consumed, deck unchanged | :white_check_mark: |
-| TC92 | Already played Year of Plenty this turn | Throws; no wool transferred | :x: |
+| TC92 | Already played Year of Plenty this turn | Throws; no wool transferred | :white_check_mark: |
 | TC93 | Bank has 0 or 1 brick, request 2 brick | Throws atomically; card retained; retry ore/ore succeeds | :x: |
 | TC94 | Wool available, brick unavailable; choose wool/brick | Throws before any transfer; card retained | :x: |
 | TC95 | First or second choice null | `IllegalArgumentException`; card retained | :x: |
