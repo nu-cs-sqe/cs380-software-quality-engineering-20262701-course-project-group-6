@@ -22,6 +22,13 @@ public class DevelopmentKnightTest {
         assertEquals(RobberStep.NONE, game.getRobberStep());
     }
 
+    @Test
+    public void PlayKnight_NoCard_ThrowsWithoutStartingRobber() {
+        GameSession game = new DevelopmentGame(DevCardType.KNIGHT).game();
+        assertThrows(IllegalStateException.class, game::playKnight);
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     public void PlayKnight_BeforeOrAfterRoll_MovesRobberAndCountsArmy(boolean afterRoll) {
