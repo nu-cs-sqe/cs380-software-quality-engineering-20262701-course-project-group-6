@@ -29,6 +29,18 @@ public class DevelopmentKnightTest {
         assertEquals(RobberStep.NONE, game.getRobberStep());
     }
 
+    @Test
+    public void PlayKnight_RobberPending_ThrowsAndKeepsKnight() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
+        fixture.buyAndMature();
+        fixture.roll(7);
+        GameSession game = fixture.game();
+        assertThrows(IllegalStateException.class, game::playKnight);
+        assertThrows(IllegalStateException.class, game::buyDevelopmentCard);
+        assertEquals(1, game.getDevCardCount(PlayerColor.WHITE, DevCardType.KNIGHT));
+        assertEquals(0, game.getKnightsPlayed(PlayerColor.WHITE));
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     public void PlayKnight_BeforeOrAfterRoll_MovesRobberAndCountsArmy(boolean afterRoll) {
