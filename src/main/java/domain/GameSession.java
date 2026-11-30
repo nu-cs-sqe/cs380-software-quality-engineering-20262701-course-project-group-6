@@ -148,7 +148,7 @@ public class GameSession {
     public void playRoadBuilding() {
         Player player = playerReadyForCard();
         player.useDevCard(DevCardType.ROAD_BUILDING);
-        freeRoadsRemaining = ROAD_BUILDING_ROADS;
+        freeRoadsRemaining = Math.min(ROAD_BUILDING_ROADS, player.getRoadsRemaining());
     }
 
     public void placeFreeRoad(int edgeId) {

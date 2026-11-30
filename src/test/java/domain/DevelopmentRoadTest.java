@@ -9,6 +9,26 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DevelopmentRoadTest {
     @ParameterizedTest
+    @ValueSource(ints = {0, 1})
+    public void PlayRoadBuilding_FewerThanTwoPieces_OnlyPlacesRemainingPieces(int remaining) {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.ROAD_BUILDING);
+        fixture.buyAndMature();
+        GameSession game = fixture.game();
+        buildPaidRoads(fixture, 13 - remaining);
+        assertEquals(remaining, game.getRoadsRemaining(PlayerColor.WHITE));
+        game.playRoadBuilding();
+        assertEquals(remaining, game.getFreeRoadsRemaining());
+        if (remaining == 1) {
+            game.placeFreeRoad(legalRoad(game));
+        }
+        assertEquals(0, game.getRoadsRemaining(PlayerColor.WHITE));
+        assertEquals(0, game.getFreeRoadsRemaining());
+        fixture.roll(2);
+        game.endTurn();
+        assertEquals(PlayerColor.BLUE, game.getCurrentColor());
+    }
+
+    @ParameterizedTest
     @ValueSource(booleans = {false, true})
     public void PlayRoadBuilding_BeforeOrAfterRoll_PlacesTwoFreeLegalRoads(boolean afterRoll) {
         DevelopmentGame fixture = new DevelopmentGame(DevCardType.ROAD_BUILDING);
@@ -55,4 +75,17 @@ public class DevelopmentRoadTest {
         assertEquals(0, game.getFreeRoadsRemaining());
     }
 
+    private static int legalRoad(GameSession game) {
+        return game.getBoard().getRoadSpots(PlayerColor.WHITE).stream().min(Integer::compareTo).orElseThrow();
+    }
+
+    private static void buildPaidRoads(DevelopmentGame fixture, int amount) {
+        for (int road = 0; road < amount; road++) {
+            fixture.roll(6);
+            fixture.game().buildRoad(legalRoad(fixture.game()));
+            fixture.game().endTurn();
+            fixture.turn(11);
+            fixture.turn(2);
+        }
+    }
 }
