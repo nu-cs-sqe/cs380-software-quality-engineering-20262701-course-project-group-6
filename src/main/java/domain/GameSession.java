@@ -1,6 +1,7 @@
 package domain;
 
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -144,6 +145,20 @@ public class GameSession {
 
     public int getKnightsPlayed(PlayerColor color) {
         return playerFor(color).getKnightsPlayed();
+    }
+
+    public void playYearOfPlenty(ResourceCardType first, ResourceCardType second) {
+        Player player = playerReadyForCard();
+        ResourceArguments.requireType(first);
+        ResourceArguments.requireType(second);
+        Map<ResourceCardType, Integer> requested = new EnumMap<>(ResourceCardType.class);
+        requested.merge(first, 1, Integer::sum);
+        requested.merge(second, 1, Integer::sum);
+        player.useDevCard(DevCardType.YEAR_OF_PLENTY);
+        requested.forEach((type, amount) -> {
+            bank.withdrawResource(type, amount);
+            player.collectResource(type, amount);
+        });
     }
 
     public int getDevelopmentCardsRemaining() {
