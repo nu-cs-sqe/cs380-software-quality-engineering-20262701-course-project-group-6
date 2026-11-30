@@ -105,6 +105,13 @@ public class Player {
         return knightsPlayed;
     }
 
+    public int getPlayableDevCardCount(DevCardType type) {
+        if (playedDevCardThisTurn) {
+            return 0;
+        }
+        return playableDevCards.getOrDefault(type, 0);
+    }
+
     public int getVictoryPointCount() {
         return settlementsPlaced + citiesPlaced * CITY_VICTORY_POINTS + getDevCardCount(DevCardType.VICTORY_POINT);
     }

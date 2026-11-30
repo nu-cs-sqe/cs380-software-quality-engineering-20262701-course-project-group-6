@@ -10,6 +10,22 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 public class PlayerTest {
+    @Test
+    public void GetPlayableDevCardCount_NewThenMatureCards_OnlyOldCopiesArePlayable() {
+        Player player = new Player(PlayerColor.WHITE);
+        assertEquals(0, player.getPlayableDevCardCount(DevCardType.KNIGHT));
+        player.collectDevCard(DevCardType.KNIGHT);
+        assertEquals(0, player.getPlayableDevCardCount(DevCardType.KNIGHT));
+        player.endTurn();
+        player.collectDevCard(DevCardType.KNIGHT);
+        assertEquals(1, player.getPlayableDevCardCount(DevCardType.KNIGHT));
+        player.endTurn();
+        assertEquals(2, player.getPlayableDevCardCount(DevCardType.KNIGHT));
+        player.useDevCard(DevCardType.KNIGHT);
+        assertEquals(0, player.getPlayableDevCardCount(DevCardType.KNIGHT));
+        player.endTurn();
+        assertEquals(1, player.getPlayableDevCardCount(DevCardType.KNIGHT));
+    }
 
     @Test
     public void Constructor_BlueColor_StartsWithBeginnerPieces() {
