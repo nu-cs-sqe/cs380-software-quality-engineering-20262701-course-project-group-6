@@ -32,6 +32,30 @@ public class DevelopmentKnightTest {
     }
 
     @Test
+    public void PlayKnight_TwoOldCards_SecondWaitsUntilNextTurn() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT, DevCardType.KNIGHT);
+        fixture.buyAndMature();
+        fixture.fundPurchase();
+        fixture.roll(2);
+        fixture.game().buyDevelopmentCard();
+        fixture.game().endTurn();
+        fixture.turn(2);
+        fixture.turn(2);
+        GameSession game = fixture.game();
+        assertEquals(2, game.getPlayableDevCardCount(DevCardType.KNIGHT));
+        game.playKnight();
+        game.moveRobber(4);
+        assertThrows(IllegalStateException.class, game::playKnight);
+        assertEquals(1, game.getDevCardCount(PlayerColor.WHITE, DevCardType.KNIGHT));
+        fixture.roll(2);
+        game.endTurn();
+        fixture.turn(2);
+        fixture.turn(2);
+        game.playKnight();
+        assertEquals(2, game.getKnightsPlayed(PlayerColor.WHITE));
+    }
+
+    @Test
     public void PlayKnight_NewlyBought_ThrowsWithoutConsumingCard() {
         DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
         fixture.fundPurchase();
