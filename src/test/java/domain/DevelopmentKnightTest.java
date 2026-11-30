@@ -10,6 +10,28 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DevelopmentKnightTest {
     @Test
+    public void PlayKnight_OldAndNewCopySameTurn_UsesOldCopyAndMaturesNewNextTurn() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT, DevCardType.KNIGHT);
+        fixture.buyAndMature();
+        fixture.fundPurchase();
+        fixture.roll(2);
+        GameSession game = fixture.game();
+        game.buyDevelopmentCard();
+        assertEquals(2, game.getDevCardCount(PlayerColor.WHITE, DevCardType.KNIGHT));
+        assertEquals(1, game.getPlayableDevCardCount(DevCardType.KNIGHT));
+        game.playKnight();
+        game.moveRobber(4);
+        assertEquals(1, game.getDevCardCount(PlayerColor.WHITE, DevCardType.KNIGHT));
+        assertThrows(IllegalStateException.class, game::playKnight);
+        game.endTurn();
+        fixture.turn(2);
+        fixture.turn(2);
+        assertEquals(1, game.getPlayableDevCardCount(DevCardType.KNIGHT));
+        game.playKnight();
+        assertEquals(2, game.getKnightsPlayed(PlayerColor.WHITE));
+    }
+
+    @Test
     public void PlayKnight_NewlyBought_ThrowsWithoutConsumingCard() {
         DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
         fixture.fundPurchase();
