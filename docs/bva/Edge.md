@@ -55,7 +55,7 @@ Simple getters. They are verified as part of the constructor boundary and state 
 
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
-| TC11 | valid edge with `node1` and `node2`, call `getOppositeNode(node1)` | returns `node2` | :x: |
+| TC11 | valid edge with `node1` and `node2`, call `getOppositeNode(node1)` | returns `node2` | :white_check_mark: |
 | TC12 | valid edge with `node1` and `node2`, call `getOppositeNode(node2)` | returns `node1` | :x: |
 | TC13 | valid edge with `node1` and `node2`, call `getOppositeNode(unrelatedNode)` | `IllegalArgumentException` with a message saying the node is not an endpoint of the edge | :x: |
 | TC14 | valid edge with `node1` and `node2`, call `getOppositeNode(null)` | `IllegalArgumentException` with a message saying `Node cannot be null` | :x: |

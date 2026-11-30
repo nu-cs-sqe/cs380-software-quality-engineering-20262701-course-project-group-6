@@ -46,6 +46,15 @@ public class Edge {
         return roadColor != null;
     }
 
+    public Node getOppositeNode(Node node) {
+        if (node.equals(node1)) {
+            return node2;
+        }
+        else {
+            return node1;
+        }
+    }
+
     void setRoadColor(PlayerColor roadColor) {
         if  (roadColor != null) {
             this.roadColor = roadColor;
