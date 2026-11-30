@@ -13,6 +13,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.layout.VBox;
 
+import java.text.MessageFormat;
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.function.Consumer;
@@ -53,8 +54,8 @@ final class ResourceSelectionDialog extends Dialog<Void> {
                 choice.getItems().add(type);
             }
         }
-        choice.setCellFactory(list -> new ResourceCell(messages));
-        choice.setButtonCell(new ResourceCell(messages));
+        choice.setCellFactory(list -> new ResourceCell(messages, game, card));
+        choice.setButtonCell(new ResourceCell(messages, game, card));
         choice.setPrefWidth(WIDTH);
         choice.valueProperty().addListener((value, before, after) -> updateConfirm());
         return choice;
@@ -86,15 +87,28 @@ final class ResourceSelectionDialog extends Dialog<Void> {
 
     private static final class ResourceCell extends ListCell<ResourceCardType> {
         private final ResourceBundle messages;
+        private final GameSession game;
+        private final DevCardType card;
 
-        private ResourceCell(ResourceBundle messages) {
+        private ResourceCell(ResourceBundle messages, GameSession game, DevCardType card) {
             this.messages = messages;
+            this.game = game;
+            this.card = card;
         }
 
         @Override
         protected void updateItem(ResourceCardType type, boolean empty) {
             super.updateItem(type, empty);
-            setText(empty || type == null ? "" : messages.getString("resource." + type.name()));
+            setText(empty || type == null ? "" : resourceName(type));
+        }
+
+        private String resourceName(ResourceCardType type) {
+            String name = messages.getString("resource." + type.name());
+            if (card == DevCardType.YEAR_OF_PLENTY) {
+                return new MessageFormat(messages.getString("dev.available"), messages.getLocale())
+                        .format(new Object[] {name, game.getBankResourceCount(type)});
+            }
+            return name;
         }
     }
 }
