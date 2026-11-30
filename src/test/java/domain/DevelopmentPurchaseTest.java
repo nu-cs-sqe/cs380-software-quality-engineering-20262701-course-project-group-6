@@ -11,6 +11,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class DevelopmentPurchaseTest {
     @Test
+    public void DevelopmentQueries_InvalidTypeOrColor_ThrowsIllegalArgumentException() {
+        GameSession game = new DevelopmentGame(DevCardType.KNIGHT).game();
+        assertThrows(IllegalArgumentException.class, () -> game.getDevCardCount(PlayerColor.WHITE, null));
+        assertThrows(IllegalArgumentException.class, () -> game.getPlayableDevCardCount(null));
+        assertThrows(IllegalArgumentException.class, () -> game.getDevCardCount(null, DevCardType.KNIGHT));
+        assertThrows(IllegalArgumentException.class, () -> game.getDevCardCount(PlayerColor.RED, DevCardType.KNIGHT));
+        assertThrows(IllegalArgumentException.class, () -> game.getKnightsPlayed(PlayerColor.RED));
+        assertThrows(IllegalArgumentException.class, () -> game.getPublicVictoryPointCount(PlayerColor.RED));
+    }
+
+    @Test
     public void BuyDevelopmentCard_EmptyDeck_ThrowsWithoutPaying() {
         DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
         GameSession game = fixture.game();
