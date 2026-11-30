@@ -124,6 +124,7 @@ public class GameSession {
         if (robberStep != RobberStep.NONE) {
             throw new IllegalStateException(getCurrentColor() + " must finish with the robber before ending the turn");
         }
+        players.get(getCurrentColor()).endTurn();
         rolledThisTurn = false;
         currentTurnIndex = (currentTurnIndex + 1) % playerCount;
     }

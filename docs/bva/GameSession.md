@@ -417,7 +417,7 @@ Tests use real board production to fund purchases, with injected deterministic d
 | TC113 | Rolled, 2 ore, 1 wool, 1 grain | Pays exactly the cost; keeps 1 ore; receives top card; other hand/bank piles unchanged | :white_check_mark: |
 | TC114 | Rolled, 1 ore, 2 wool, 1 grain | Pays exactly the cost; keeps 1 wool; receives top card; other hand/bank piles unchanged | :white_check_mark: |
 | TC115 | Rolled, 1 ore, 1 wool, 2 grain | Pays exactly the cost; keeps 1 grain; receives top card; other hand/bank piles unchanged | :white_check_mark: |
-| TC82 | Buy Knight, finish turn, rotate back | Card playable count 1 before rolling next turn | :x: |
+| TC82 | Buy Knight, finish turn, rotate back | Card playable count 1 before rolling next turn | :white_check_mark: |
 | TC83 | Buy Victory Point | Score immediately 2 → 3; playable count stays 0 | :x: |
 
 ### Methods: `playKnight()`, `getKnightsPlayed(color)`, `rollDice()`

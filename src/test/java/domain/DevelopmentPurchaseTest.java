@@ -102,6 +102,14 @@ public class DevelopmentPurchaseTest {
         assertPurchaseCost(game, 0, 0, 1);
     }
 
+    @Test
+    public void EndTurn_BoughtCard_MaturesOnNextTurn() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
+        fixture.buyAndMature();
+        assertFalse(fixture.game().hasRolledThisTurn());
+        assertEquals(1, fixture.game().getPlayableDevCardCount(DevCardType.KNIGHT));
+    }
+
     private static void preparePurchase(DevelopmentGame fixture, int... totals) {
         for (int total : totals) {
             fixture.turn(total);
