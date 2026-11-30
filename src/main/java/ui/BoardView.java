@@ -1,7 +1,9 @@
 package ui;
 
 import domain.GameSession;
+import domain.DevCardType;
 import domain.PlayerColor;
+import domain.ResourceCardType;
 import domain.RobberStep;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -10,6 +12,7 @@ import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
@@ -18,6 +21,7 @@ import javafx.scene.text.FontWeight;
 
 import java.text.MessageFormat;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Set;
@@ -25,6 +29,7 @@ import java.util.Set;
 final class BoardView extends BorderPane implements TurnListener {
     private static final double SCREEN_PADDING = 20;
     private static final double SECTION_SPACING = 14;
+    private static final double TURN_PANEL_WIDTH = 402;
     private static final Color INK = Color.web("#352820");
     private static final Font TITLE_FONT = Font.font("System", FontWeight.BOLD, 23);
 
@@ -45,8 +50,12 @@ final class BoardView extends BorderPane implements TurnListener {
         boardMap = new BoardMap(game.getBoard(), messages);
         setCenter(boardMap);
         turnPanel = new TurnPanel(game, messages, this);
-        setRight(turnPanel);
-        setMargin(turnPanel, new Insets(0, 0, 0, SECTION_SPACING));
+        ScrollPane turnScroll = new ScrollPane(turnPanel);
+        turnScroll.setFitToWidth(true);
+        turnScroll.setPrefWidth(TURN_PANEL_WIDTH);
+        turnScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        setRight(turnScroll);
+        setMargin(turnScroll, new Insets(0, 0, 0, SECTION_SPACING));
 
         Label legend = new Label(messages.getString("board.startingResources"));
         legend.setTextFill(INK);
@@ -59,6 +68,71 @@ final class BoardView extends BorderPane implements TurnListener {
     @Override
     public void turnEnded() {
         boardMap.clearSpots();
+    }
+
+    @Override
+    public void buyDevelopmentCard() {
+        boardMap.clearSpots();
+        try {
+            game.buyDevelopmentCard();
+        } catch (IllegalStateException error) {
+            turnPanel.showMessage(messages.getString("dev.buyFailed"));
+            return;
+        }
+        turnPanel.showMessage(messages.getString("dev.bought"));
+        turnPanel.refresh();
+        viewDevelopmentCards();
+    }
+
+    @Override
+    public void viewDevelopmentCards() {
+        boardMap.clearSpots();
+        DevelopmentCardsDialog hand = new DevelopmentCardsDialog(game, messages, this::playDevelopmentCard);
+        hand.initOwner(getScene().getWindow());
+        hand.showAndWait();
+    }
+
+    private void playDevelopmentCard(DevCardType card) {
+        if (card == DevCardType.KNIGHT) {
+            game.playKnight();
+            turnPanel.refresh();
+            turnPanel.showMessage(messages.getString("dev.knight"));
+            continueRobber();
+        } else if (card == DevCardType.ROAD_BUILDING) {
+            game.playRoadBuilding();
+            continueFreeRoads();
+        } else {
+            ResourceSelectionDialog choice = new ResourceSelectionDialog(game, card, messages,
+                    resources -> playResourceCard(card, resources));
+            choice.initOwner(getScene().getWindow());
+            choice.showAndWait();
+        }
+    }
+
+    private void playResourceCard(DevCardType card, List<ResourceCardType> resources) {
+        if (card == DevCardType.YEAR_OF_PLENTY) {
+            game.playYearOfPlenty(resources.get(0), resources.get(1));
+        } else {
+            game.playMonopoly(resources.get(0));
+        }
+        turnPanel.showMessage(new MessageFormat(messages.getString("dev.played"), messages.getLocale())
+                .format(new Object[] {messages.getString("dev." + card.name())}));
+        turnPanel.refresh();
+    }
+
+    private void continueFreeRoads() {
+        turnPanel.refresh();
+        if (game.getFreeRoadsRemaining() > 0) {
+            turnPanel.showMessage(new MessageFormat(messages.getString("dev.roads"), messages.getLocale())
+                    .format(new Object[] {game.getFreeRoadsRemaining()}));
+            boardMap.showSpots(BuildMode.ROAD, game.getCurrentColor(), edge -> {
+                game.placeFreeRoad(edge);
+                continueFreeRoads();
+            });
+        } else {
+            boardMap.clearSpots();
+            turnPanel.showMessage(messages.getString("dev.roadsDone"));
+        }
     }
 
     @Override
