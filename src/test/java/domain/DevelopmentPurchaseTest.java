@@ -110,6 +110,16 @@ public class DevelopmentPurchaseTest {
         assertEquals(1, fixture.game().getPlayableDevCardCount(DevCardType.KNIGHT));
     }
 
+    @Test
+    public void BuyDevelopmentCard_VictoryPoint_CountsImmediately() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.VICTORY_POINT);
+        fixture.fundPurchase();
+        fixture.roll(2);
+        fixture.game().buyDevelopmentCard();
+        assertEquals(3, fixture.game().getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(0, fixture.game().getPlayableDevCardCount(DevCardType.VICTORY_POINT));
+    }
+
     private static void preparePurchase(DevelopmentGame fixture, int... totals) {
         for (int total : totals) {
             fixture.turn(total);
