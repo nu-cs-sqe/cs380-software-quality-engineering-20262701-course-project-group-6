@@ -121,9 +121,7 @@ public class GameSession {
         if (!rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " must roll before ending the turn");
         }
-        if (robberStep != RobberStep.NONE) {
-            throw new IllegalStateException(getCurrentColor() + " must finish with the robber before ending the turn");
-        }
+        requireNoPendingAction("ending the turn");
         players.get(getCurrentColor()).endTurn();
         rolledThisTurn = false;
         currentTurnIndex = (currentTurnIndex + 1) % playerCount;
@@ -136,6 +134,15 @@ public class GameSession {
         payCost(player, DEVELOPMENT_CARD_COST);
         player.collectDevCard(card);
         return card;
+    }
+
+    public void playKnight() {
+        playerReadyForCard().useDevCard(DevCardType.KNIGHT);
+        robberStep = RobberStep.MOVE;
+    }
+
+    public int getKnightsPlayed(PlayerColor color) {
+        return playerFor(color).getKnightsPlayed();
     }
 
     public int getDevelopmentCardsRemaining() {
@@ -336,10 +343,19 @@ public class GameSession {
         if (!rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " must roll before " + action);
         }
+        requireNoPendingAction(action);
+        return players.get(getCurrentColor());
+    }
+
+    private Player playerReadyForCard() {
+        requireNoPendingAction("playing a development card");
+        return players.get(getCurrentColor());
+    }
+
+    private void requireNoPendingAction(String action) {
         if (robberStep != RobberStep.NONE) {
             throw new IllegalStateException(getCurrentColor() + " must finish with the robber before " + action);
         }
-        return players.get(getCurrentColor());
     }
 
     // Checks the cost, then takes the piece (Player throws if none are left), and only then moves the cards, so a
