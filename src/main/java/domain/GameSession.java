@@ -129,7 +129,7 @@ public class GameSession {
     }
 
     public DevCardType buyDevelopmentCard() {
-        Player player = players.get(getCurrentColor());
+        Player player = playerWhoRolled("buying a development card");
         requireAffordable(player, DEVELOPMENT_CARD_COST, "development card");
         DevCardType card = bank.withdrawDevelopmentCard();
         payCost(player, DEVELOPMENT_CARD_COST);
@@ -149,8 +149,12 @@ public class GameSession {
         return players.get(getCurrentColor()).getPlayableDevCardCount(type);
     }
 
+    public boolean hasRolledThisTurn() {
+        return rolledThisTurn;
+    }
+
     public void buildRoad(int edgeId) {
-        Player player = playerWhoRolled();
+        Player player = playerWhoRolled("building");
         if (!board.getRoadSpots(player.getColor()).contains(edgeId)) {
             throw new IllegalStateException(
                     "Edge " + edgeId + " is not a legal spot for a " + player.getColor() + " road");
@@ -160,7 +164,7 @@ public class GameSession {
     }
 
     public void buildSettlement(int nodeId) {
-        Player player = playerWhoRolled();
+        Player player = playerWhoRolled("building");
         if (!board.getSettlementSpots(player.getColor()).contains(nodeId)) {
             throw new IllegalStateException(
                     "Node " + nodeId + " is not a legal spot for a " + player.getColor() + " settlement");
@@ -170,7 +174,7 @@ public class GameSession {
     }
 
     public void buildCity(int nodeId) {
-        Player player = playerWhoRolled();
+        Player player = playerWhoRolled("building");
         if (!board.getCitySpots(player.getColor()).contains(nodeId)) {
             throw new IllegalStateException(
                     "Node " + nodeId + " is not a legal spot for a " + player.getColor() + " city");
@@ -327,12 +331,12 @@ public class GameSession {
                 .forEach((color, amount) -> players.get(color).collectResource(type, amount)));
     }
 
-    private Player playerWhoRolled() {
+    private Player playerWhoRolled(String action) {
         if (!rolledThisTurn) {
-            throw new IllegalStateException(getCurrentColor() + " must roll before building");
+            throw new IllegalStateException(getCurrentColor() + " must roll before " + action);
         }
         if (robberStep != RobberStep.NONE) {
-            throw new IllegalStateException(getCurrentColor() + " must finish with the robber before building");
+            throw new IllegalStateException(getCurrentColor() + " must finish with the robber before " + action);
         }
         return players.get(getCurrentColor());
     }

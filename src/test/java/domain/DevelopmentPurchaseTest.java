@@ -5,6 +5,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class DevelopmentPurchaseTest {
     @Test
@@ -17,6 +19,15 @@ public class DevelopmentPurchaseTest {
         assertDevelopmentPurchase(game);
 
         assertPurchaseCost(game, 0, 0, 0);
+    }
+
+    @Test
+    public void BuyDevelopmentCard_BeforeRolling_ThrowsAndKeepsDeck() {
+        GameSession game = new DevelopmentGame(DevCardType.KNIGHT).game();
+        assertFalse(game.hasRolledThisTurn());
+        IllegalStateException error = assertThrows(IllegalStateException.class, game::buyDevelopmentCard);
+        assertEquals("WHITE must roll before buying a development card", error.getMessage());
+        assertEquals(25, game.getDevelopmentCardsRemaining());
     }
 
     private static void preparePurchase(DevelopmentGame fixture, int... totals) {
