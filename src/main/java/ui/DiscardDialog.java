@@ -3,6 +3,7 @@ package ui;
 import domain.GameSession;
 import domain.PlayerColor;
 import domain.ResourceCardType;
+import javafx.event.ActionEvent;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
@@ -10,6 +11,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.WindowEvent;
 
 import java.text.MessageFormat;
 import java.util.EnumMap;
@@ -24,6 +26,7 @@ final class DiscardDialog extends Dialog<Map<ResourceCardType, Integer>> {
     private final Map<ResourceCardType, Spinner<Integer>> pickers = new EnumMap<>(ResourceCardType.class);
     private final Label selected = new Label();
     private final ButtonType confirm;
+    private boolean confirmed;
 
     DiscardDialog(GameSession game, PlayerColor color, int owed, ResourceBundle messages) {
         this.messages = messages;
@@ -37,9 +40,23 @@ final class DiscardDialog extends Dialog<Map<ResourceCardType, Integer>> {
         setHeaderText(MessageFormat.format(messages.getString("robber.discard.header"), name, held, owed));
         confirm = new ButtonType(messages.getString("robber.discard.confirm"), ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().setAll(confirm);
-        getDialogPane().setContent(new VBox(GAP, createPickers(game, color), selected));
-        setResultConverter(button -> chosenCards());
+        Label required = new Label(messages.getString("robber.discard.required"));
+        required.setWrapText(true);
+        getDialogPane().setContent(new VBox(GAP, createPickers(game, color), selected, required));
+        configureConfirmation();
         updateSelected();
+    }
+
+    private void configureConfirmation() {
+        setOnShown(event -> getDialogPane().getScene().getWindow()
+                .addEventFilter(WindowEvent.WINDOW_CLOSE_REQUEST, WindowEvent::consume));
+        getDialogPane().lookupButton(confirm).addEventFilter(ActionEvent.ACTION, event -> confirmed = true);
+        setOnCloseRequest(event -> {
+            if (!confirmed) {
+                event.consume();
+            }
+        });
+        setResultConverter(button -> chosenCards());
     }
 
     private GridPane createPickers(GameSession game, PlayerColor color) {
