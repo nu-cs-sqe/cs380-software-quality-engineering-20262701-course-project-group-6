@@ -90,6 +90,18 @@ public class DevelopmentPurchaseTest {
         assertPurchaseCost(game, 0, 1, 0);
     }
 
+    @Test
+    public void BuyDevelopmentCard_OneExtraGrain_KeepsTheExtraGrain() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.KNIGHT);
+        preparePurchase(fixture, 8, 5, 12);
+        GameSession game = fixture.game();
+        assertPurchaseCost(game, 1, 1, 2);
+
+        assertDevelopmentPurchase(game);
+
+        assertPurchaseCost(game, 0, 0, 1);
+    }
+
     private static void preparePurchase(DevelopmentGame fixture, int... totals) {
         for (int total : totals) {
             fixture.turn(total);
