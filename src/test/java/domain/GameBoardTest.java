@@ -531,6 +531,17 @@ class GameBoardTest {
         assertEquals(2, gameBoard.getLongestRoadLength(RED));
     }
 
+    @Test
+    void GetLongestRoadLength_LoopOfSixEdges_CountsEachEdgeOnce() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        int[] loopEdges = {0, 1, 7, 12, 11, 6};
+        for (int edgeId : loopEdges) {
+            gameBoard.getEdges().get(edgeId).setRoadColor(BLUE);
+        }
+
+        assertEquals(6, gameBoard.getLongestRoadLength(BLUE));
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
