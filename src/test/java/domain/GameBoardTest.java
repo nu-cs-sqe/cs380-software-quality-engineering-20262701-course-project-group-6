@@ -505,6 +505,137 @@ class GameBoardTest {
         assertEquals(BuildingType.SETTLEMENT, gameBoard.getNodes().get(13).getBuildingType());
     }
 
+    @Test
+    void MoveRobber_FirstTile_RobberOnTileZero() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        gameBoard.moveRobber(0);
+
+        assertEquals(0, gameBoard.getRobberTileId());
+    }
+
+    @Test
+    void MoveRobber_LastTile_RobberOnTileEighteen() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        gameBoard.moveRobber(18);
+
+        assertEquals(18, gameBoard.getRobberTileId());
+    }
+
+    @Test
+    void MoveRobber_TileBelowRange_ThrowsIllegalArgumentException() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> gameBoard.moveRobber(-1));
+
+        assertEquals("Tile id must be between 0 and 18 (was -1)", exception.getMessage());
+        assertEquals(BEGINNER_ROBBER_TILE, gameBoard.getRobberTileId());
+    }
+
+    @Test
+    void MoveRobber_TileAboveRange_ThrowsIllegalArgumentException() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> gameBoard.moveRobber(19));
+
+        assertEquals("Tile id must be between 0 and 18 (was 19)", exception.getMessage());
+        assertEquals(BEGINNER_ROBBER_TILE, gameBoard.getRobberTileId());
+    }
+
+    @Test
+    void MoveRobber_SameTile_ThrowsIllegalStateException() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> gameBoard.moveRobber(BEGINNER_ROBBER_TILE));
+
+        assertEquals("The robber is already on tile 9", exception.getMessage());
+    }
+
+    @Test
+    void GetColorsNextTo_Desert_ReturnsEmptySet() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        assertEquals(Set.of(), gameBoard.getColorsNextTo(BEGINNER_ROBBER_TILE));
+    }
+
+    @Test
+    void GetColorsNextTo_FirstTile_ReturnsRed() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        assertEquals(Set.of(RED), gameBoard.getColorsNextTo(0));
+    }
+
+    @Test
+    void GetColorsNextTo_LastTile_ReturnsBlue() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        assertEquals(Set.of(BLUE), gameBoard.getColorsNextTo(18));
+    }
+
+    @Test
+    void GetColorsNextTo_BrickHexFour_ReturnsRedAndWhite() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        assertEquals(Set.of(RED, WHITE), gameBoard.getColorsNextTo(4));
+    }
+
+    @Test
+    void GetColorsNextTo_TwoRedSettlements_ReturnsRedOnce() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        gameBoard.getNodes().get(4).placeBuilding(BuildingType.SETTLEMENT, RED);
+
+        assertEquals(Set.of(RED), gameBoard.getColorsNextTo(1));
+    }
+
+    @Test
+    void GetColorsNextTo_TileBelowRange_ThrowsIllegalArgumentException() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> gameBoard.getColorsNextTo(-1));
+
+        assertEquals("Tile id must be between 0 and 18 (was -1)", exception.getMessage());
+    }
+
+    @Test
+    void GetColorsNextTo_TileAboveRange_ThrowsIllegalArgumentException() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> gameBoard.getColorsNextTo(19));
+
+        assertEquals("Tile id must be between 0 and 18 (was 19)", exception.getMessage());
+    }
+
+    @Test
+    void GetColorsNextTo_RedCity_ReturnsRed() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        gameBoard.getNodes().get(10).placeBuilding(BuildingType.CITY, RED);
+
+        assertEquals(Set.of(RED), gameBoard.getColorsNextTo(0));
+    }
+
+    @Test
+    void GetProduction_RobberOnBrickHex_OnlyOtherHexPays() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        gameBoard.moveRobber(4);
+
+        assertEquals(Map.of(GRAIN, Map.of(ORANGE, 1)), gameBoard.getProduction(6));
+    }
+
+    @Test
+    void Constructor_NoDesertInLayout_RobberStartsOnTileZero() {
+        TileLayout noDesert = stubLayoutWithTileCount(EXPECTED_TILES);
+
+        GameBoard gameBoard = new GameBoard(noDesert, BeginnerPlacements.forFourPlayers());
+
+        assertEquals(0, gameBoard.getRobberTileId());
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {

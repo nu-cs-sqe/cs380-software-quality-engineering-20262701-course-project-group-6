@@ -3,6 +3,7 @@ package domain;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,8 @@ public class GameBoard {
     private static final int NUM_EDGES = 72;
     private static final int NUM_TILES = 19;
     private static final int MAX_NODE_ID = 53;
+    private static final int MIN_TILE_ID = 0;
+    private static final int MAX_TILE_ID = NUM_TILES - 1;
     private static final int UNSET_DESERT_ID = -1;
     private static final int MIN_DICE_TOTAL = 2;
     private static final int MAX_DICE_TOTAL = 12;
@@ -136,7 +139,7 @@ public class GameBoard {
         }
         Map<ResourceCardType, Map<PlayerColor, Integer>> owed = new EnumMap<>(ResourceCardType.class);
         for (Tile tile : tiles.values()) {
-            if (tile.getDiceNumber() == diceTotal) {
+            if (tile.getDiceNumber() == diceTotal && tile.getId() != robberTileId) {
                 tile.getResourceProduced().ifPresent(resource -> addOwed(owed, resource, tile));
             }
         }
@@ -196,6 +199,30 @@ public class GameBoard {
             throw new IllegalStateException("Node " + nodeId + " is not a legal spot for a " + color + " city");
         }
         nodes.get(nodeId).placeBuilding(BuildingType.CITY, color);
+    }
+
+    public void moveRobber(int tileId) {
+        requireTileId(tileId);
+        if (tileId == robberTileId) {
+            throw new IllegalStateException("The robber is already on tile " + tileId);
+        }
+        robberTileId = tileId;
+    }
+
+    public Set<PlayerColor> getColorsNextTo(int tileId) {
+        requireTileId(tileId);
+        Set<PlayerColor> colors = EnumSet.noneOf(PlayerColor.class);
+        for (Node corner : tiles.get(tileId).getCornerNodes()) {
+            corner.getBuildingColor().ifPresent(colors::add);
+        }
+        return colors;
+    }
+
+    private static void requireTileId(int tileId) {
+        if (tileId < MIN_TILE_ID || tileId > MAX_TILE_ID) {
+            throw new IllegalArgumentException(
+                    "Tile id must be between " + MIN_TILE_ID + " and " + MAX_TILE_ID + " (was " + tileId + ")");
+        }
     }
 
     private void validateGenerateInputs(TileLayout layout, BeginnerPlacements placements) {

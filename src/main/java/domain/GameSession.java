@@ -6,11 +6,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 public class GameSession {
     private static final int MIN_PLAYERS = 3;
     private static final int MAX_PLAYERS = 4;
+    private static final int ROBBER_ROLL = 7;
+    private static final int SAFE_HAND_SIZE = 7;
     private static final Map<ResourceCardType, Integer> ROAD_COST =
             Map.of(ResourceCardType.BRICK, 1, ResourceCardType.LUMBER, 1);
     private static final Map<ResourceCardType, Integer> SETTLEMENT_COST = Map.of(ResourceCardType.BRICK, 1,
@@ -22,11 +25,15 @@ public class GameSession {
     private final GameBoard board;
     private final StartingRollOff rollOff;
     private final Dice dice;
+    private final Random random;
     private final int playerCount;
     private List<Integer> pickOrder = List.of();
     private final Map<PlayerColor, Player> players = new LinkedHashMap<>();
     private int currentTurnIndex;
     private boolean rolledThisTurn;
+    private RobberStep robberStep = RobberStep.NONE;
+    private final Map<PlayerColor, Integer> discardsOwed = new LinkedHashMap<>();
+    private Set<PlayerColor> stealTargets = Set.of();
 
     public GameSession(int playerCount, Random random) {
         this(playerCount, random, diceFor(random));
@@ -46,6 +53,7 @@ public class GameSession {
         bank = new Bank(random);
         rollOff = new StartingRollOff(random);
         this.dice = dice;
+        this.random = random;
         this.playerCount = playerCount;
         BeginnerPlacements placements = playerCount == MIN_PLAYERS
                 ? BeginnerPlacements.forThreePlayers()
@@ -100,6 +108,9 @@ public class GameSession {
         }
         rolledThisTurn = true;
         DiceRoll roll = dice.roll();
+        if (roll.getTotal() == ROBBER_ROLL) {
+            startRobber();
+        }
         payProduction(roll.getTotal());
         return roll;
     }
@@ -107,6 +118,9 @@ public class GameSession {
     public void endTurn() {
         if (!rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " must roll before ending the turn");
+        }
+        if (robberStep != RobberStep.NONE) {
+            throw new IllegalStateException(getCurrentColor() + " must finish with the robber before ending the turn");
         }
         rolledThisTurn = false;
         currentTurnIndex = (currentTurnIndex + 1) % playerCount;
@@ -140,6 +154,64 @@ public class GameSession {
         }
         takePieceAndPay(player, CITY_COST, "city", player::placeCityPiece);
         board.buildCity(nodeId, player.getColor());
+    }
+
+    public void discard(PlayerColor color, Map<ResourceCardType, Integer> cards) {
+        if (cards == null) {
+            throw new IllegalArgumentException("Cards to discard are required");
+        }
+        Player player = playerFor(color);
+        requireDiscard(player, cards);
+        cards.forEach((type, amount) -> {
+            player.useResource(type, amount);
+            bank.depositResource(type, amount);
+        });
+        discardsOwed.remove(color);
+        if (discardsOwed.isEmpty()) {
+            robberStep = RobberStep.MOVE;
+        }
+    }
+
+    public void moveRobber(int tileId) {
+        if (robberStep == RobberStep.DISCARD) {
+            throw new IllegalStateException("Players must discard before the robber moves");
+        }
+        if (robberStep != RobberStep.MOVE) {
+            throw new IllegalStateException("There is no robber to move");
+        }
+        board.moveRobber(tileId);
+        PlayerColor roller = getCurrentColor();
+        stealTargets = board.getColorsNextTo(tileId).stream()
+                .filter(color -> color != roller)
+                .filter(color -> players.get(color).getTotalResourceCount() > 0)
+                .collect(Collectors.toUnmodifiableSet());
+        robberStep = stealTargets.isEmpty() ? RobberStep.NONE : RobberStep.STEAL;
+    }
+
+    public void steal(PlayerColor color) {
+        requireColor(color);
+        if (robberStep != RobberStep.STEAL) {
+            throw new IllegalStateException("There is nobody to steal from");
+        }
+        if (!stealTargets.contains(color)) {
+            throw new IllegalStateException(color + " cannot be robbed");
+        }
+        ResourceCardType card = players.get(color).loseRandomResource(random);
+        players.get(getCurrentColor()).collectResource(card, 1);
+        stealTargets = Set.of();
+        robberStep = RobberStep.NONE;
+    }
+
+    public Set<PlayerColor> getStealTargets() {
+        return Set.copyOf(stealTargets);
+    }
+
+    public RobberStep getRobberStep() {
+        return robberStep;
+    }
+
+    public Map<PlayerColor, Integer> getDiscardsOwed() {
+        return Map.copyOf(discardsOwed);
     }
 
     public List<PlayerColor> getAvailableColors() {
@@ -194,6 +266,39 @@ public class GameSession {
         }
     }
 
+    private void requireDiscard(Player player, Map<ResourceCardType, Integer> cards) {
+        PlayerColor color = player.getColor();
+        if (!discardsOwed.containsKey(color)) {
+            throw new IllegalStateException(color + " does not need to discard");
+        }
+        int owed = discardsOwed.get(color);
+        int discarded = cards.values().stream().mapToInt(Integer::intValue).sum();
+        if (discarded != owed) {
+            throw new IllegalStateException(color + " must discard " + owed + " cards (was " + discarded + ")");
+        }
+        cards.forEach((type, amount) -> {
+            if (amount < 1) {
+                throw new IllegalArgumentException(
+                        "Discard amounts must be at least 1 (was " + amount + " " + type + ")");
+            }
+            int held = player.getResourceCount(type);
+            if (held < amount) {
+                throw new IllegalStateException(
+                        color + " has " + held + " " + type + " but tried to discard " + amount);
+            }
+        });
+    }
+
+    private void startRobber() {
+        for (Player player : players.values()) {
+            int cards = player.getTotalResourceCount();
+            if (cards > SAFE_HAND_SIZE) {
+                discardsOwed.put(player.getColor(), cards / 2);
+            }
+        }
+        robberStep = discardsOwed.isEmpty() ? RobberStep.MOVE : RobberStep.DISCARD;
+    }
+
     private void payProduction(int diceTotal) {
         board.getProduction(diceTotal).forEach((type, owed) -> bank.payProduction(type, owed)
                 .forEach((color, amount) -> players.get(color).collectResource(type, amount)));
@@ -202,6 +307,9 @@ public class GameSession {
     private Player playerWhoRolled() {
         if (!rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " must roll before building");
+        }
+        if (robberStep != RobberStep.NONE) {
+            throw new IllegalStateException(getCurrentColor() + " must finish with the robber before building");
         }
         return players.get(getCurrentColor());
     }

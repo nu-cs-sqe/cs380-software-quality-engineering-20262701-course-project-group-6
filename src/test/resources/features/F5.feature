@@ -7,7 +7,7 @@ Feature: F5 Build roads, settlements, and cities
   and roads on edges 25 and 37.
 
   Scenario: Building a road pays the bank
-    Given a 3-player game with turn order WHITE, BLUE, ORANGE and dice that roll 3, 4
+    Given a 3-player game with turn order WHITE, BLUE, ORANGE and dice that roll 1, 1
     When WHITE rolls the dice
     And WHITE builds a road on edge 24
     Then edge 24 has a WHITE road
@@ -17,7 +17,7 @@ Feature: F5 Build roads, settlements, and cities
     And the bank has 18 LUMBER and 18 BRICK
 
   Scenario: Building a settlement after collecting its cost scores a point
-    Given a 3-player game with turn order WHITE, BLUE, ORANGE and dice that roll 2, 3, 3, 3, 5, 6, 3, 4
+    Given a 3-player game with turn order WHITE, BLUE, ORANGE and dice that roll 2, 3, 3, 3, 5, 6, 1, 1
     When WHITE rolls the dice
     And WHITE builds a road on edge 24
     And WHITE ends the turn
@@ -49,7 +49,7 @@ Feature: F5 Build roads, settlements, and cities
     Then the build is rejected with the message "WHITE must roll before building"
 
   Scenario: A player cannot build what they cannot afford
-    Given a 3-player game with turn order WHITE, BLUE, ORANGE and dice that roll 3, 4
+    Given a 3-player game with turn order WHITE, BLUE, ORANGE and dice that roll 1, 1
     When WHITE rolls the dice
     And WHITE builds a road on edge 24
     And WHITE tries to build a road on edge 23
