@@ -522,6 +522,15 @@ class GameBoardTest {
         assertEquals(5, gameBoard.getLongestRoadLength(RED));
     }
 
+    @Test
+    void GetLongestRoadLength_BranchingRoads_DoesNotSumBranches() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        gameBoard.getEdges().get(42).setRoadColor(RED);
+        gameBoard.getEdges().get(50).setRoadColor(RED);
+
+        assertEquals(2, gameBoard.getLongestRoadLength(RED));
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
