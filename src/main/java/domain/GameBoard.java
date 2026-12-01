@@ -200,6 +200,7 @@ public class GameBoard {
     }
 
     public int getLongestRoadLength(PlayerColor color) {
+        requireColor(color);
         Set<Integer> visitedEdges = new HashSet<>();
         int bestLength = 0;
         for (Edge edge : edges.values()) {
@@ -339,9 +340,9 @@ public class GameBoard {
     }
 
     private int exploreFromEndpoint(
-            Edge startEdge, Node arrivalNode, PlayerColor color, Set<Integer> visitedEdges) {
+            Edge startEdge, Node startNode, PlayerColor color, Set<Integer> visitedEdges) {
         visitedEdges.add(startEdge.getId());
-        Node nextNode = startEdge.getOppositeNode(arrivalNode);
+        Node nextNode = startEdge.getOppositeNode(startNode);
         int length = 1 + continuePath(nextNode, color, visitedEdges);
         visitedEdges.remove(startEdge.getId());
         return length;

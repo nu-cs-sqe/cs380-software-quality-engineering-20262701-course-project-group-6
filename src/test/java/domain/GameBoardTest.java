@@ -571,6 +571,16 @@ class GameBoardTest {
         assertEquals(15, gameBoard.getLongestRoadLength(WHITE));
     }
 
+    @Test
+    void GetLongestRoadLength_NullColor_ThrowsIllegalArgumentException() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> gameBoard.getLongestRoadLength(null));
+
+        assertEquals("Player color is required", exception.getMessage());
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
