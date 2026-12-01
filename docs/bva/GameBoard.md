@@ -225,5 +225,5 @@ a corner occupied by an opponent's building.
 | TC64 | Color with a branching road (e.g., 3-way junction where longest single chain is 2, total segments 3) | `3` | :white_check_mark: |
 | TC65 | Color with a closed loop of 6 road segments | `6` | :white_check_mark: |
 | TC66 | Color with roads on both sides of a corner occupied by an opponent's building (and no other bypass) | length of longest unbroken side (e.g., `1` or `2`, not combined across opponent building) | :white_check_mark: |
-| TC67 | Color with a continuous simple chain of 15 road segments (max road pieces per player) | `15` | :x: |
+| TC67 | Color with a continuous simple chain of 15 road segments (max road pieces per player) | `15` | :white_check_mark: |
 | TC68 | `color` = `null` | `IllegalArgumentException` with message `"Player color is required"` | :x: |

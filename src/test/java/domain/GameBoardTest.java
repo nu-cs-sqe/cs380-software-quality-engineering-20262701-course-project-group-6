@@ -551,6 +551,26 @@ class GameBoardTest {
         assertEquals(2, gameBoard.getLongestRoadLength(BLUE));
     }
 
+    @Test
+    void GetLongestRoadLength_FifteenConnectedSegments_ReturnsFifteen() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        gameBoard.getEdges().get(31).setRoadColor(WHITE);
+        gameBoard.getEdges().get(22).setRoadColor(WHITE);
+        gameBoard.getEdges().get(17).setRoadColor(WHITE);
+        gameBoard.getEdges().get(9).setRoadColor(WHITE);
+        gameBoard.getEdges().get(5).setRoadColor(WHITE);
+        gameBoard.getEdges().get(4).setRoadColor(WHITE);
+        gameBoard.getEdges().get(3).setRoadColor(WHITE);
+        gameBoard.getEdges().get(2).setRoadColor(WHITE);
+        gameBoard.getEdges().get(1).setRoadColor(WHITE);
+        gameBoard.getEdges().get(0).setRoadColor(WHITE);
+        gameBoard.getEdges().get(6).setRoadColor(WHITE);
+        gameBoard.getEdges().get(10).setRoadColor(WHITE);
+        gameBoard.getEdges().get(18).setRoadColor(WHITE);
+        gameBoard.getEdges().get(23).setRoadColor(WHITE);
+        assertEquals(15, gameBoard.getLongestRoadLength(WHITE));
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
