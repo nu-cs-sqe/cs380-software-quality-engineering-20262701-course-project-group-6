@@ -208,7 +208,7 @@ Passes on `StartingRollOff.getRounds()` (tested in `StartingRollOff.md`) so the 
 `buildRoad(edgeId)`, `buildSettlement(nodeId)` and `buildCity(nodeId)` build for the current player (Story 5 criteria
 1–3 and 6–9). The checks run in this order, and nothing changes unless all of them pass:
 
-1. the player has rolled this turn (Story 4 will add "and the robber is handled");
+1. the player has rolled this turn and finished with the robber (Story 4, TC77);
 2. the spot is legal (`GameBoard.getRoadSpots` and the others, tested in `GameBoard.md`);
 3. the player has every card the piece costs (road: brick, lumber; settlement: brick, lumber, wool, grain;
    city: 3 ore, 2 grain);
@@ -239,14 +239,146 @@ Tests use the 3-player game with turn order `WHITE, BLUE, ORANGE` and stubbed di
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
 | TC36 | white's turn, not rolled, `buildRoad(24)` | `IllegalStateException` with a message saying white must roll before building; edge 24 still empty | :white_check_mark: |
-| TC37 | white rolls 7, `buildRoad(24)` (17–18) | edge 24 has a white road; white has 0 brick and 0 lumber; the bank has 18 brick and 18 lumber; white has 12 roads left | :white_check_mark: |
-| TC38 | white rolls 7, `buildRoad(0)` | `IllegalStateException` with a message saying edge 0 is not a legal spot for a white road; white still has 1 brick and 1 lumber | :white_check_mark: |
-| TC39 | white rolls 7, builds a road on 24, then `buildRoad(23)` | `IllegalStateException` with a message saying white cannot afford a road; edge 23 still empty; white still has 12 roads left | :white_check_mark: |
-| TC40 | white rolls 5 (+1 wool) and builds a road on 24; blue rolls 6 (white +1 brick); orange rolls 11 (white +1 lumber); white rolls 7, `buildSettlement(17)` | corner 17 has a white settlement; white has 0 brick, lumber, wool and grain; white has 3 points and 2 settlements left | :white_check_mark: |
-| TC41 | white rolls 7, `buildSettlement(0)` | `IllegalStateException` with a message saying node 0 is not a legal spot for a white settlement | :white_check_mark: |
+| TC37 | white rolls 2, `buildRoad(24)` (17–18) | edge 24 has a white road; white has 0 brick and 0 lumber; the bank has 18 brick and 18 lumber; white has 12 roads left | :white_check_mark: |
+| TC38 | white rolls 2, `buildRoad(0)` | `IllegalStateException` with a message saying edge 0 is not a legal spot for a white road; white still has 1 brick and 1 lumber | :white_check_mark: |
+| TC39 | white rolls 2, builds a road on 24, then `buildRoad(23)` | `IllegalStateException` with a message saying white cannot afford a road; edge 23 still empty; white still has 12 roads left | :white_check_mark: |
+| TC40 | white rolls 5 (+1 wool) and builds a road on 24; blue rolls 6 (white +1 brick); orange rolls 11 (white +1 lumber); white rolls 2, `buildSettlement(17)` | corner 17 has a white settlement; white has 0 brick, lumber, wool and grain; white has 3 points and 2 settlements left | :white_check_mark: |
+| TC41 | white rolls 2, `buildSettlement(0)` | `IllegalStateException` with a message saying node 0 is not a legal spot for a white settlement | :white_check_mark: |
 | TC42 | white, blue and orange each roll 8 (white +1 ore each time); white rolls 12 (+1 grain), `buildCity(19)` | corner 19 has a white city; white has 0 ore and 0 grain; white has 3 points (city 2 + settlement 1), 3 cities and 4 settlements left; the bank has 17 ore and 17 grain | :white_check_mark: |
-| TC43 | white rolls 7, `buildCity(13)` (orange's settlement) | `IllegalStateException` with a message saying node 13 is not a legal spot for a white city | :white_check_mark: |
+| TC43 | white rolls 2, `buildCity(13)` (orange's settlement) | `IllegalStateException` with a message saying node 13 is not a legal spot for a white city | :white_check_mark: |
 | TC44 | still picking colors, `buildRoad(24)` | `IllegalStateException` with a message saying players are still picking colors | :white_check_mark: |
 
 `getRoadsRemaining`, `getSettlementsRemaining` and `getCitiesRemaining` pass the counts on from `Player` (tested in
 `Player.md`); they are checked in TC37, TC40 and TC42.
+
+## Story 4: Rolling a 7 (#32)
+
+After a 7 nobody collects (Story 3), and the turn goes through the robber steps before the roller can build or end the
+turn (Story 4 criteria 2–8). `getRobberStep()` returns where the turn is:
+
+1. **DISCARD**: every player (the roller too) with more than 7 cards owes half, rounded down (`getDiscardsOwed()`).
+   Each one calls `discard(color, cards)` with exactly that many cards they hold; the cards go back to the bank.
+2. **MOVE**: the roller calls `moveRobber(tileId)` (`GameBoard.moveRobber`, tested in `GameBoard.md`).
+3. **STEAL**: if any opponent next to the new hex has a card, the roller calls `steal(color)` with one of
+   `getStealTargets()`. One random card moves from that player to the roller, without going through the bank
+   (`Player.loseRandomResource`, tested with a stubbed `Random` in `Player.md`). With no targets this step is skipped.
+4. **NONE**: back to a normal turn. This is also the step on any turn without a 7.
+
+When only one opponent can be robbed, the UI steals from them without asking (use case 6b); the domain still takes the
+`steal` call. Building and `endTurn()` throw until the step is NONE (Story 4 criterion 8, Story 5 criterion 1).
+
+Tests use the 3-player game (turn order `WHITE, BLUE, ORANGE`, 3 cards each) with stubbed dice. Each 6 pays white 1
+brick (hex 4, corner 19) and orange 1 grain (hex 17, corner 42), and nobody else, so a run of 6s builds up white's and
+orange's hands. A 2 pays nobody (only red touches hex 1, and red is not in a 3-player game).
+
+The steal takes a random card, so where the victim holds more than one type the tests check that the roller gained
+exactly the card the victim lost (1 more card in total, and the same type).
+
+**Change to Story 3 tests:** the turn-loop tests that rolled real dice and then ended the turn (TC27, TC29, TC30) now roll stubbed 2s, since a random 7 would block ending the turn. The F3 "ending the turn" scenario rolls 1 and 1 for the same reason.
+
+**Change to Story 5 tests:** TC37–TC44 rolled a 7 to get a turn where nobody collects. A 7 now starts the robber, so
+they roll a 2 instead.
+
+### Steps 2–3: Catalog types and boundary values
+
+#### Intervals
+
+| Input / state | Interval | LOW − 1 | LOW | HIGH | HIGH + 1 |
+|---|---|---|---|---|---|
+| cards held when a 7 is rolled (no discard) | [0, 7] | — | 3 → TC45 | 7 → TC46 | 8 → TC47 (owes 4) |
+| cards held (discard half, rounded down) | [8, …] | 7 → TC46 (owes nothing) | 8 → TC47 (owes 4) | — | 9 → TC48 (owes 4, rounded down) |
+| cards in a discard | [owed, owed] | 3 → TC52 (throws) | 4 → TC50 | 4 → TC50 | 5 → TC53 (throws) |
+| amount of one type in a discard | [1, …] | 0 → TC55 (throws) | 1 → TC60 | — | — |
+
+#### Collections
+
+| State | Empty | One | Many |
+|---|---|---|---|
+| players owing a discard | TC45, TC46 | TC50 (after white discards) | TC47, TC48 |
+| types in a discard | — | TC50 | TC60 |
+| steal targets | own hex only → TC63; victim has 0 cards → TC67 | TC65 | TC64 |
+
+#### Cases
+
+| Case | Values tested |
+|---|---|
+| roll | 7 → TC45; not 7 → TC49 |
+| roller owes a discard | yes → TC48; no → TC47 |
+| who discards | owes → TC50; owes nothing → TC56; already discarded → TC57 |
+| cards in a discard | held → TC50; not held → TC54 (throws, nothing changes) |
+| `moveRobber` during | DISCARD → TC61 (throws); MOVE → TC63; NONE → TC62 (throws) |
+| target hex | the robber's hex → TC66 (throws) |
+| `steal` during | STEAL → TC68; MOVE → TC71 (throws) |
+| who is robbed | a target → TC68, TC69; not a target → TC70 (throws) |
+| `endTurn` during | DISCARD → TC73; MOVE → TC74; STEAL → TC75 (all throw); NONE after a steal → TC76 |
+| building during the robber | MOVE → TC77 (throws) |
+| robbed hex's number rolled later | TC78 (pays nothing) |
+
+#### Pointers
+
+| Input | `null` |
+|---|---|
+| `cards` (`discard`) | TC58 (throws) |
+| `color` (`discard`) | TC59 (throws) |
+| `color` (`steal`) | TC72 (throws) |
+
+### Methods under test: `rollDice()` (a 7), `getRobberStep()`, `getDiscardsOwed()`
+
+|      | State of the System | Expected output | Implemented? |
+|------|---------------------|-----------------|--------------|
+| TC45 | white rolls 7 (everyone has 3 cards) | step MOVE; `getDiscardsOwed()` is empty | :white_check_mark: |
+| TC46 | four 6s (white and orange have 7 cards), blue rolls 7 | step MOVE; `getDiscardsOwed()` is empty | :white_check_mark: |
+| TC47 | five 6s (white and orange have 8 cards), orange rolls 7 | step DISCARD; `getDiscardsOwed()` is `{WHITE=4, ORANGE=4}` | :white_check_mark: |
+| TC48 | six 6s (white and orange have 9 cards), white rolls 7 | step DISCARD; `getDiscardsOwed()` is `{WHITE=4, ORANGE=4}` | :white_check_mark: |
+| TC49 | white's turn before rolling, then white rolls 6 | step NONE both times; `getDiscardsOwed()` is empty | :white_check_mark: |
+
+### Method under test: `discard(PlayerColor color, Map<ResourceCardType, Integer> cards)`
+
+All of these start from TC47 (white: 1 grain, 6 brick, 1 lumber; orange: 1 ore, 7 grain; the bank has 12 brick).
+
+|      | State of the System | Expected output | Implemented? |
+|------|---------------------|-----------------|--------------|
+| TC50 | `discard(WHITE, {BRICK=4})` | white has 2 brick; the bank has 16 brick; `getDiscardsOwed()` is `{ORANGE=4}`; step DISCARD | :white_check_mark: |
+| TC51 | white discards 4 brick, then `discard(ORANGE, {GRAIN=4})` | orange has 3 grain; `getDiscardsOwed()` is empty; step MOVE | :white_check_mark: |
+| TC52 | `discard(WHITE, {BRICK=3})` | `IllegalStateException` with a message saying white must discard 4 cards (was 3); white still has 6 brick | :white_check_mark: |
+| TC53 | `discard(WHITE, {BRICK=5})` | `IllegalStateException` with a message saying white must discard 4 cards (was 5); white still has 6 brick | :white_check_mark: |
+| TC54 | `discard(WHITE, {ORE=4})` | `IllegalStateException` with a message saying white has 0 ore but tried to discard 4; nothing changes | :white_check_mark: |
+| TC55 | `discard(WHITE, {BRICK=4, ORE=0})` | `IllegalArgumentException` with a message saying discard amounts must be at least 1 (was 0 ore); nothing changes | :white_check_mark: |
+| TC56 | `discard(BLUE, {LUMBER=1})` | `IllegalStateException` with a message saying blue does not need to discard | :white_check_mark: |
+| TC57 | white discards 4 brick, then `discard(WHITE, {BRICK=1})` | `IllegalStateException` with a message saying white does not need to discard; white still has 2 brick | :white_check_mark: |
+| TC58 | `discard(WHITE, null)` | `IllegalArgumentException` with a message saying the cards to discard are required | :white_check_mark: |
+| TC59 | `discard(null, {BRICK=4})` | `IllegalArgumentException` with a message saying a color is required | :white_check_mark: |
+| TC60 | `discard(WHITE, {GRAIN=1, BRICK=2, LUMBER=1})` | white has 0 grain, 4 brick, 0 lumber; the bank gets back 1 grain, 2 brick, 1 lumber | :white_check_mark: |
+
+### Methods under test: `moveRobber(int tileId)`, `getStealTargets()`
+
+|      | State of the System | Expected output | Implemented? |
+|------|---------------------|-----------------|--------------|
+| TC61 | TC47 (nobody has discarded), `moveRobber(4)` | `IllegalStateException` with a message saying players must discard before the robber moves; robber still on 9 | :white_check_mark: |
+| TC62 | white rolls 6, `moveRobber(4)` | `IllegalStateException` with a message saying there is no robber to move; robber still on 9 | :white_check_mark: |
+| TC63 | white rolls 7, `moveRobber(4)` (only white's own 19 is there) | robber on 4; `getStealTargets()` is empty; step NONE | :white_check_mark: |
+| TC64 | white rolls 7, `moveRobber(13)` (blue's 40, orange's 42) | robber on 13; `getStealTargets()` is `{BLUE, ORANGE}`; step STEAL | :white_check_mark: |
+| TC65 | white rolls 7, `moveRobber(2)` (orange's 13) | robber on 2; `getStealTargets()` is `{ORANGE}`; step STEAL | :white_check_mark: |
+| TC66 | white rolls 7, `moveRobber(9)` | `IllegalStateException` with a message saying the robber is already on tile 9; step still MOVE | :white_check_mark: |
+| TC67 | white and blue roll 2s and blue builds a road (blue keeps 1 ore); orange rolls 7, moves the robber to 16 (blue's 40) and steals blue's ore; then white rolls 7 and calls `moveRobber(12)` (blue's 40, blue has 0 cards) | `getStealTargets()` is empty; step NONE | :white_check_mark: |
+
+### Method under test: `steal(PlayerColor color)`
+
+|      | State of the System | Expected output | Implemented? |
+|------|---------------------|-----------------|--------------|
+| TC68 | TC65, `steal(ORANGE)` (orange: 1 ore, 2 grain) | white has 4 cards and orange 2; the type white gained is the type orange lost; the bank is unchanged; step NONE | :white_check_mark: |
+| TC69 | TC64, `steal(BLUE)` (blue: 1 lumber, 1 ore, 1 brick) | white has 4 cards and blue 2; the type white gained is the type blue lost; step NONE | :white_check_mark: |
+| TC70 | TC65, `steal(BLUE)` | `IllegalStateException` with a message saying blue cannot be robbed; nothing changes; step still STEAL | :white_check_mark: |
+| TC71 | white rolls 7 (step MOVE), `steal(ORANGE)` | `IllegalStateException` with a message saying there is nobody to steal from | :white_check_mark: |
+| TC72 | TC65, `steal(null)` | `IllegalArgumentException` with a message saying a color is required | :white_check_mark: |
+
+### Methods under test: `endTurn()`, `buildRoad(int)`, `rollDice()` after the robber moves
+
+|      | State of the System | Expected output | Implemented? |
+|------|---------------------|-----------------|--------------|
+| TC73 | TC47 (step DISCARD), orange calls `endTurn()` | `IllegalStateException` with a message saying orange must finish with the robber before ending the turn; still orange's turn | :white_check_mark: |
+| TC74 | white rolls 7 (step MOVE), `endTurn()` | `IllegalStateException` with a message saying white must finish with the robber before ending the turn | :white_check_mark: |
+| TC75 | TC65 (step STEAL), `endTurn()` | `IllegalStateException` with a message saying white must finish with the robber before ending the turn | :white_check_mark: |
+| TC76 | TC68 (step NONE), `endTurn()` | blue's turn; step NONE | :white_check_mark: |
+| TC77 | white rolls 7 (step MOVE), `buildRoad(24)` | `IllegalStateException` with a message saying white must finish with the robber before building; edge 24 still empty | :white_check_mark: |
+| TC78 | TC63 (robber on brick hex 4), white ends the turn, blue rolls 6 | white still has 1 brick; orange has 3 grain (hex 17 still pays) | :white_check_mark: |

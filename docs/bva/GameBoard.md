@@ -37,6 +37,7 @@ All collection getters return unmodifiable copies.
 | TC6 | `layout.getTiles()` contains 18 entries (below 19) | `IllegalArgumentException` with message `"Expected 19 tiles, got 18"` | :white_check_mark: |
 | TC7 | `layout.getTiles()` contains 20 entries (above 19) | `IllegalArgumentException` with message `"Expected 19 tiles, got 20"` | :white_check_mark: |
 | TC8 | `layout.getTiles()` has 19 entries but is missing a required tile ID (`0..18`) | `IllegalArgumentException` indicating missing tile setup | :white_check_mark: |
+| TC62 | 19 tiles, none of them a desert | the robber starts on tile 0 (added later; it covers the no-desert branch that JaCoCo reported missed) | :white_check_mark: |
 
 ### Method under test: `getAdjacentResources(int nodeId)`
 
@@ -81,8 +82,7 @@ by resource, then by color, because the bank decides each resource on its own (S
 board only works out what is owed; `GameSession` and `Bank` hand out the cards.
 
 The desert's number is 7 inside `Tile`, and it has no resource, so it never produces. Skipping the hex the robber is on
-needs a way to move the robber, which comes with Story 4; until then the robber stays on the desert, which produces
-nothing anyway.
+is added in Story 4 (TC61).
 
 Expected values come from the beginner board (`docs/design/map_ids_reference.jpg`) with all 4 colors: red on 10 and 29,
 orange on 13 and 42, blue on 40 and 44, white on 19 and 35. Cities and extra settlements are placed in the test with
@@ -193,6 +193,74 @@ package-private `Edge.setRoadColor` and `Node.placeBuilding`.
 | TC46 | 4 players, `buildCity(10, RED)` | corner 10 has a red city | :white_check_mark: |
 | TC47 | 4 players, `buildCity(13, RED)` | `IllegalStateException` with a message saying node 13 is not a legal spot for a red city; still orange's settlement | :white_check_mark: |
 
+## Story 4: The robber (#32)
+
+The robber starts on the desert (tile 9). After a 7, the roller moves it to a different hex; it may go back to the
+desert (Story 4 criterion 4). While it is on a hex, that hex produces nothing (criteria 7 and Story 3 criterion 4).
+The roller may then steal from an opponent with a settlement or city on that hex, so the board answers which colors are
+next to a hex. `GameSession` removes the roller's own color and anyone with no cards.
+
+- `moveRobber(tileId)` moves the robber. Tile ids run from 0 to 18; the hex it is already on is not allowed.
+- `getColorsNextTo(tileId)` returns the colors with a settlement or city on that hex's corners, in `PlayerColor` order,
+  each color once.
+- `getProduction(diceTotal)` now skips the robber's hex.
+
+Expected values come from the beginner board with all 4 colors (red on 10 and 29, orange on 13 and 42, blue on 40 and
+44, white on 19 and 35). Tile 0 (ore 10) touches only red's 10; tile 4 (brick 6) touches red's 10 and white's 19;
+tile 18 (wool 11) touches only blue's 44; the desert touches nobody.
+
+### Steps 2–3: Catalog types and boundary values
+
+#### Intervals
+
+| Input | Interval | LOW − 1 | LOW | HIGH | HIGH + 1 |
+|---|---|---|---|---|---|
+| `tileId` (`moveRobber`) | [0, 18] | -1 → TC50 (throws) | 0 → TC48 | 18 → TC49 | 19 → TC51 (throws) |
+| `tileId` (`getColorsNextTo`) | [0, 18] | -1 → TC58 (throws) | 0 → TC54 | 18 → TC55 | 19 → TC59 (throws) |
+
+#### Collections
+
+| State | Empty | One | Many | Duplicates |
+|---|---|---|---|---|
+| colors next to the hex | desert → TC53 | tile 0 → TC54, tile 18 → TC55 | tile 4 → TC56 | 2 red buildings on tile 1 → TC57 (red once) |
+
+#### Cases
+
+| Case | Values tested | Why |
+|---|---|---|
+| target hex | a different hex → TC48, TC49; the hex it is on → TC52 (throws) | criterion 4 |
+| building on the hex | settlement → TC54; city → TC60 | both let the roller steal |
+| robber on a numbered hex | that number rolled → TC61 (the hex pays nothing, the other hex with the number still pays) | criterion 7 |
+
+### Method under test: `moveRobber(int tileId)`
+
+|      | State of the System | Expected output | Implemented? |
+|------|---------------------|-----------------|--------------|
+| TC48 | 4 players, `moveRobber(0)` | `getRobberTileId()` returns 0 | :white_check_mark: |
+| TC49 | 4 players, `moveRobber(18)` | `getRobberTileId()` returns 18 | :white_check_mark: |
+| TC50 | `moveRobber(-1)` | `IllegalArgumentException` with a message saying the tile id must be between 0 and 18 (was -1); robber still on 9 | :white_check_mark: |
+| TC51 | `moveRobber(19)` | `IllegalArgumentException` with a message saying the tile id must be between 0 and 18 (was 19); robber still on 9 | :white_check_mark: |
+| TC52 | robber on the desert, `moveRobber(9)` | `IllegalStateException` with a message saying the robber is already on tile 9 | :white_check_mark: |
+
+### Method under test: `getColorsNextTo(int tileId)`
+
+|      | State of the System | Expected output | Implemented? |
+|------|---------------------|-----------------|--------------|
+| TC53 | 4 players, `getColorsNextTo(9)` (desert) | empty set | :white_check_mark: |
+| TC54 | 4 players, `getColorsNextTo(0)` | `{RED}` | :white_check_mark: |
+| TC55 | 4 players, `getColorsNextTo(18)` | `{BLUE}` | :white_check_mark: |
+| TC56 | 4 players, `getColorsNextTo(4)` | `{RED, WHITE}` | :white_check_mark: |
+| TC57 | 4 players, extra red settlement on 4, `getColorsNextTo(1)` (red on 4 and 10) | `{RED}` | :white_check_mark: |
+| TC58 | `getColorsNextTo(-1)` | `IllegalArgumentException` with a message saying the tile id must be between 0 and 18 (was -1) | :white_check_mark: |
+| TC59 | `getColorsNextTo(19)` | `IllegalArgumentException` with a message saying the tile id must be between 0 and 18 (was 19) | :white_check_mark: |
+| TC60 | 4 players, red's settlement on 10 upgraded to a city, `getColorsNextTo(0)` | `{RED}` | :white_check_mark: |
+
+### Method under test: `getProduction(int diceTotal)` (robber)
+
+|      | State of the System | Expected output | Implemented? |
+|------|---------------------|-----------------|--------------|
+| TC61 | 4 players, `moveRobber(4)`, `getProduction(6)` (brick hex 4: red, white; grain hex 17: orange) | `{GRAIN={ORANGE=1}}` | :white_check_mark: |
+
 ## Story 7: Longest road calculation
 
 `getLongestRoadLength(PlayerColor color)` computes the length (in road segments) of the longest simple continuous
@@ -205,25 +273,25 @@ a corner occupied by an opponent's building.
 
 | Input / state | Interval | LOW − 1 | LOW | HIGH | HIGH + 1 |
 |---|---|---|---|---|---|
-| continuous road length | [0, 15] | 0 (impossible) | 1 → TC62 | 15 -> TC67 | 16 (impossible) |
+| continuous road length | [0, 15] | 0 (impossible) | 1 → TC63 | 15 -> TC68 | 16 (impossible) |
 
 #### Cases
 
 | Case | Values tested | Why |
 |---|---|---|
-| `color` | `null` → TC68 (throws); valid `PlayerColor` → TC62–TC67 | null argument rejected consistently with other board queries |
-| branching road (Y-shape) | branch attached to main line → TC64 | branches do not add together; only a single continuous chain counts |
-| cyclic / looping roads | closed loop of edges → TC65 | edges cannot be traversed more than once in a path |
+| `color` | `null` → TC69 (throws); valid `PlayerColor` → TC63–TC68 | null argument rejected consistently with other board queries |
+| branching road (Y-shape) | branch attached to main line → TC65 | branches do not add together; only a single continuous chain counts |
+| cyclic / looping roads | closed loop of edges → TC66 | edges cannot be traversed more than once in a path |
 | opponent building on node | opponent settlement/city between two own roads → TC66 | opponent building breaks/blocks continuity through that node |
 
 ### Method under test: `getLongestRoadLength(PlayerColor color)`
 
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
-| TC62 | Color with a single road segment (e.g., 4-player board `RED` with 1 road on edge 13 and 1 on edge 41) | `1` | :white_check_mark: |
-| TC63 | Color with a continuous chain of 5 road segments | `5` | :white_check_mark: |
-| TC64 | Color with a branching road (e.g., 3-way junction where longest single chain is 2, total segments 3) | `3` | :white_check_mark: |
-| TC65 | Color with a closed loop of 6 road segments | `6` | :white_check_mark: |
-| TC66 | Color with roads on both sides of a corner occupied by an opponent's building (and no other bypass) | length of longest unbroken side (e.g., `1` or `2`, not combined across opponent building) | :white_check_mark: |
-| TC67 | Color with a continuous simple chain of 15 road segments (max road pieces per player) | `15` | :white_check_mark: |
-| TC68 | `color` = `null` | `IllegalArgumentException` with message `"Player color is required"` | :white_check_mark: |
+| TC63 | Color with a single road segment (e.g., 4-player board `RED` with 1 road on edge 13 and 1 on edge 41) | `1` | :white_check_mark: |
+| TC64 | Color with a continuous chain of 5 road segments | `5` | :white_check_mark: |
+| TC65 | Color with a branching road (e.g., 3-way junction where longest single chain is 2, total segments 3) | `3` | :white_check_mark: |
+| TC66 | Color with a closed loop of 6 road segments | `6` | :white_check_mark: |
+| TC67 | Color with roads on both sides of a corner occupied by an opponent's building (and no other bypass) | length of longest unbroken side (e.g., `1` or `2`, not combined across opponent building) | :white_check_mark: |
+| TC68 | Color with a continuous simple chain of 15 road segments (max road pieces per player) | `15` | :white_check_mark: |
+| TC69 | `color` = `null` | `IllegalArgumentException` with message `"Player color is required"` | :white_check_mark: |

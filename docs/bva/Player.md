@@ -279,3 +279,31 @@ Also checked in TC38, TC42, TC45, and TC47.
 |------|---------------------|-----------------|--------------|
 | TC49 | new player, collect a `VICTORY_POINT` this turn | 3 (2 settlements + 1 card; counts the turn it is bought) | :white_check_mark: |
 | TC50 | new player, 1 `VICTORY_POINT` from an earlier turn and 1 bought this turn | 4 | :white_check_mark: |
+
+## Story 4: Losing a random card to the robber (#32)
+
+When the robber's roller steals, the victim loses 1 random resource card (Story 4 criteria 5–6).
+`loseRandomResource(random)` removes that card and returns its type, so `GameSession` can give it to the roller. Like
+`DevelopmentDeck.draw()`, remove-and-return counts as one command (professor, 11/04).
+
+The card is picked with `random.nextInt(total)`, where `total` is the player's card count. The index counts through the
+cards in `ResourceCardType` order (lumber, wool, grain, brick, ore), so every card has the same chance. Tests stub
+`Random` with EasyMock to pick the first and the last card.
+
+### Steps 2–3: Catalog types and boundary values (robber)
+
+| Input / state | Catalog type | Values tested |
+|---|---|---|
+| cards held | Counts | 0 → TC51 (throws); 1 → TC52; many → TC53, TC54 |
+| index picked | Collection position | first card → TC53; last card → TC54 |
+| `random` | Pointer | `null` → TC55 (throws) |
+
+### Method under test: `loseRandomResource(Random random)`
+
+|      | State of the System | Expected output | Implemented? |
+|------|---------------------|-----------------|--------------|
+| TC51 | new player, no cards | `IllegalStateException` with a message saying the player has no resource cards to lose | :white_check_mark: |
+| TC52 | 1 ore, `nextInt(1)` returns 0 | returns `ORE`; 0 ore left | :white_check_mark: |
+| TC53 | 1 lumber and 2 ore, `nextInt(3)` returns 0 | returns `LUMBER`; 0 lumber and 2 ore left | :white_check_mark: |
+| TC54 | 1 lumber and 2 ore, `nextInt(3)` returns 2 | returns `ORE`; 1 lumber and 1 ore left | :white_check_mark: |
+| TC55 | 1 ore, `random` = `null` | `IllegalArgumentException` with a message saying a `Random` is required; still 1 ore | :white_check_mark: |

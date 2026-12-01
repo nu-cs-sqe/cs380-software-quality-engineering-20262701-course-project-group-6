@@ -3,6 +3,7 @@ package ui;
 import domain.DiceRoll;
 import domain.GameSession;
 import domain.PlayerColor;
+import domain.RobberStep;
 import domain.ResourceCardType;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -24,7 +25,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
-import java.util.function.Consumer;
 
 final class TurnPanel extends VBox {
     private static final double PANEL_WIDTH = 380;
@@ -51,13 +51,13 @@ final class TurnPanel extends VBox {
     private final Map<BuildMode, Button> buildButtons = new EnumMap<>(BuildMode.class);
     private final Label piecesLabel = new Label();
     private final Label buildMessage = new Label();
-    private final Runnable turnEnded;
+    private final TurnListener listener;
 
-    TurnPanel(GameSession game, ResourceBundle messages, Consumer<BuildMode> chooseBuild, Runnable turnEnded) {
+    TurnPanel(GameSession game, ResourceBundle messages, TurnListener listener) {
         super(SPACING);
         this.game = game;
         this.messages = messages;
-        this.turnEnded = turnEnded;
+        this.listener = listener;
         setPadding(new Insets(PANEL_PADDING));
         setPrefWidth(PANEL_WIDTH);
         setMinWidth(PANEL_WIDTH);
@@ -69,7 +69,7 @@ final class TurnPanel extends VBox {
         turnLabel.setWrapText(true);
         rollLabel.setWrapText(true);
         rollLabel.setTextFill(INK);
-        getChildren().addAll(turnLabel, createDice(), rollLabel, createTurnActions(), createBuildSection(chooseBuild),
+        getChildren().addAll(turnLabel, createDice(), rollLabel, createTurnActions(), createBuildSection(),
                 createCardsSection());
         startTurn();
     }
@@ -90,11 +90,11 @@ final class TurnPanel extends VBox {
         return new HBox(SPACING, roll, endTurn);
     }
 
-    private VBox createBuildSection(Consumer<BuildMode> chooseBuild) {
+    private VBox createBuildSection() {
         HBox buildRow = new HBox(SPACING);
         for (BuildMode mode : BuildMode.values()) {
             Button build = new Button(messages.getString("build." + mode.name()));
-            build.setOnAction(event -> chooseBuild.accept(mode));
+            build.setOnAction(event -> listener.chooseBuild(mode));
             buildButtons.put(mode, build);
             buildRow.getChildren().add(build);
         }
@@ -129,10 +129,18 @@ final class TurnPanel extends VBox {
         rollLabel.setText(MessageFormat.format(messages.getString("turn.rolled"),
                 colorName(game.getCurrentColor()), result.getTotal()));
         roll.setDisable(true);
+        refresh();
+        if (game.getRobberStep() == RobberStep.NONE) {
+            unlockTurn();
+        } else {
+            listener.robberRolled();
+        }
+    }
+
+    void unlockTurn() {
         endTurn.setDisable(false);
         endTurn.setDefaultButton(true);
         buildButtons.values().forEach(button -> button.setDisable(false));
-        refresh();
     }
 
     void showMessage(String text) {
@@ -149,7 +157,7 @@ final class TurnPanel extends VBox {
 
     private void endTurn() {
         game.endTurn();
-        turnEnded.run();
+        listener.turnEnded();
         startTurn();
     }
 

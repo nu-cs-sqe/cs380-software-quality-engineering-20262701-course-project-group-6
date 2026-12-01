@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -323,7 +325,7 @@ public class GameSessionTest {
 
     @Test
     public void RollDice_NextPlayersTurn_CanRollAgain() {
-        GameSession game = startedThreePlayerGame();
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1, 1, 1));
         game.rollDice();
         game.endTurn();
 
@@ -344,7 +346,7 @@ public class GameSessionTest {
 
     @Test
     public void EndTurn_WhiteRolled_BluesTurn() {
-        GameSession game = startedThreePlayerGame();
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1));
         game.rollDice();
 
         game.endTurn();
@@ -354,7 +356,7 @@ public class GameSessionTest {
 
     @Test
     public void EndTurn_LastPlayerEndsTurn_WrapsToFirstPlayer() {
-        GameSession game = startedThreePlayerGame();
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1, 1, 1, 1, 1));
         for (int turn = 0; turn < 3; turn++) {
             game.rollDice();
             game.endTurn();
@@ -416,7 +418,7 @@ public class GameSessionTest {
 
     @Test
     public void BuildRoad_LegalEdgeAndExactCost_PaysBankAndPlacesRoad() {
-        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1));
         game.rollDice();
 
         game.buildRoad(24);
@@ -431,7 +433,7 @@ public class GameSessionTest {
 
     @Test
     public void BuildRoad_IllegalEdge_ThrowsAndKeepsCards() {
-        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1));
         game.rollDice();
 
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.buildRoad(0));
@@ -444,7 +446,7 @@ public class GameSessionTest {
 
     @Test
     public void BuildRoad_OneCardShort_ThrowsAndChangesNothing() {
-        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1));
         game.rollDice();
         game.buildRoad(24);
 
@@ -457,7 +459,7 @@ public class GameSessionTest {
 
     @Test
     public void BuildSettlement_CollectedTheCost_PlacesSettlementAndScoresPoint() {
-        GameSession game = startedThreePlayerGame(diceRolling(2, 3, 3, 3, 5, 6, 3, 4));
+        GameSession game = startedThreePlayerGame(diceRolling(2, 3, 3, 3, 5, 6, 1, 1));
         game.rollDice();
         game.buildRoad(24);
         game.endTurn();
@@ -479,7 +481,7 @@ public class GameSessionTest {
 
     @Test
     public void BuildSettlement_IllegalCorner_ThrowsIllegalStateException() {
-        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1));
         game.rollDice();
 
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.buildSettlement(0));
@@ -512,7 +514,7 @@ public class GameSessionTest {
 
     @Test
     public void BuildCity_OpponentsSettlement_ThrowsIllegalStateException() {
-        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1));
         game.rollDice();
 
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.buildCity(13));
@@ -529,6 +531,451 @@ public class GameSessionTest {
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.buildRoad(24));
 
         assertEquals("Players are still picking colors", exception.getMessage());
+    }
+
+    @Test
+    public void RollDice_SevenWithNobodyOverSeven_GoesStraightToMovingTheRobber() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+
+        game.rollDice();
+
+        assertEquals(RobberStep.MOVE, game.getRobberStep());
+        assertEquals(Map.of(), game.getDiscardsOwed());
+    }
+
+    @Test
+    public void RollDice_SevenWithSevenCards_NobodyDiscards() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(4));
+        rollAndEndTurns(game, 4);
+
+        game.rollDice();
+
+        assertEquals(7, totalResources(game, PlayerColor.WHITE));
+        assertEquals(7, totalResources(game, PlayerColor.ORANGE));
+        assertEquals(RobberStep.MOVE, game.getRobberStep());
+        assertEquals(Map.of(), game.getDiscardsOwed());
+    }
+
+    @Test
+    public void RollDice_SevenWithEightCards_WhiteAndOrangeOweFour() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+
+        game.rollDice();
+
+        assertEquals(RobberStep.DISCARD, game.getRobberStep());
+        assertEquals(Map.of(PlayerColor.WHITE, 4, PlayerColor.ORANGE, 4), game.getDiscardsOwed());
+    }
+
+    @Test
+    public void RollDice_SevenWithNineCards_RollerAlsoOwesHalfRoundedDown() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(6));
+        rollAndEndTurns(game, 6);
+
+        game.rollDice();
+
+        assertEquals(PlayerColor.WHITE, game.getCurrentColor());
+        assertEquals(9, totalResources(game, PlayerColor.WHITE));
+        assertEquals(RobberStep.DISCARD, game.getRobberStep());
+        assertEquals(Map.of(PlayerColor.WHITE, 4, PlayerColor.ORANGE, 4), game.getDiscardsOwed());
+    }
+
+    @Test
+    public void RollDice_NotSeven_NoRobber() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 3));
+        RobberStep beforeRolling = game.getRobberStep();
+
+        game.rollDice();
+
+        assertEquals(RobberStep.NONE, beforeRolling);
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+        assertEquals(Map.of(), game.getDiscardsOwed());
+    }
+
+    @Test
+    public void Discard_WhiteOwesFour_ReturnsBrickToBank() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.BRICK, 4));
+
+        assertEquals(2, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(16, game.getBankResourceCount(ResourceCardType.BRICK));
+        assertEquals(Map.of(PlayerColor.ORANGE, 4), game.getDiscardsOwed());
+        assertEquals(RobberStep.DISCARD, game.getRobberStep());
+    }
+
+    @Test
+    public void Discard_LastPlayerDiscards_MovesOnToTheRobber() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+        game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.BRICK, 4));
+
+        game.discard(PlayerColor.ORANGE, Map.of(ResourceCardType.GRAIN, 4));
+
+        assertEquals(3, game.getResourceCount(PlayerColor.ORANGE, ResourceCardType.GRAIN));
+        assertEquals(Map.of(), game.getDiscardsOwed());
+        assertEquals(RobberStep.MOVE, game.getRobberStep());
+    }
+
+    @Test
+    public void Discard_OneCardTooFew_ThrowsAndKeepsCards() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.BRICK, 3)));
+
+        assertEquals("WHITE must discard 4 cards (was 3)", exception.getMessage());
+        assertEquals(6, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+    }
+
+    @Test
+    public void Discard_OneCardTooMany_ThrowsAndKeepsCards() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.BRICK, 5)));
+
+        assertEquals("WHITE must discard 4 cards (was 5)", exception.getMessage());
+        assertEquals(6, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+    }
+
+    @Test
+    public void Discard_CardsNotHeld_ThrowsAndChangesNothing() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.ORE, 4)));
+
+        assertEquals("WHITE has 0 ORE but tried to discard 4", exception.getMessage());
+        assertEquals(8, totalResources(game, PlayerColor.WHITE));
+        assertEquals(Map.of(PlayerColor.WHITE, 4, PlayerColor.ORANGE, 4), game.getDiscardsOwed());
+    }
+
+    @Test
+    public void Discard_ZeroOfAType_ThrowsAndChangesNothing() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.BRICK, 4, ResourceCardType.ORE, 0)));
+
+        assertEquals("Discard amounts must be at least 1 (was 0 ORE)", exception.getMessage());
+        assertEquals(6, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+    }
+
+    @Test
+    public void Discard_PlayerOwesNothing_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> game.discard(PlayerColor.BLUE, Map.of(ResourceCardType.LUMBER, 1)));
+
+        assertEquals("BLUE does not need to discard", exception.getMessage());
+        assertEquals(1, game.getResourceCount(PlayerColor.BLUE, ResourceCardType.LUMBER));
+    }
+
+    @Test
+    public void Discard_AlreadyDiscarded_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+        game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.BRICK, 4));
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.BRICK, 1)));
+
+        assertEquals("WHITE does not need to discard", exception.getMessage());
+        assertEquals(2, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+    }
+
+    @Test
+    public void Discard_NullCards_ThrowsIllegalArgumentException() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> game.discard(PlayerColor.WHITE, null));
+
+        assertEquals("Cards to discard are required", exception.getMessage());
+    }
+
+    @Test
+    public void Discard_NullColor_ThrowsIllegalArgumentException() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> game.discard(null, Map.of(ResourceCardType.BRICK, 4)));
+
+        assertEquals("Player color is required", exception.getMessage());
+    }
+
+    @Test
+    public void Discard_SeveralTypes_ReturnsEachToBank() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        game.discard(PlayerColor.WHITE,
+                Map.of(ResourceCardType.GRAIN, 1, ResourceCardType.BRICK, 2, ResourceCardType.LUMBER, 1));
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));
+        assertEquals(4, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
+        assertEquals(14, game.getBankResourceCount(ResourceCardType.BRICK));
+    }
+
+    @Test
+    public void MoveRobber_DiscardsPending_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.moveRobber(4));
+
+        assertEquals("Players must discard before the robber moves", exception.getMessage());
+        assertEquals(9, game.getBoard().getRobberTileId());
+    }
+
+    @Test
+    public void MoveRobber_NoSevenRolled_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 3));
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.moveRobber(4));
+
+        assertEquals("There is no robber to move", exception.getMessage());
+        assertEquals(9, game.getBoard().getRobberTileId());
+    }
+
+    @Test
+    public void MoveRobber_OnlyOwnSettlementThere_NobodyToRob() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+
+        game.moveRobber(4);
+
+        assertEquals(4, game.getBoard().getRobberTileId());
+        assertEquals(Set.of(), game.getStealTargets());
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
+    @Test
+    public void MoveRobber_NextToBlueAndOrange_BothCanBeRobbed() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+
+        game.moveRobber(13);
+
+        assertEquals(13, game.getBoard().getRobberTileId());
+        assertEquals(Set.of(PlayerColor.BLUE, PlayerColor.ORANGE), game.getStealTargets());
+        assertEquals(RobberStep.STEAL, game.getRobberStep());
+    }
+
+    @Test
+    public void MoveRobber_NextToOrangeOnly_OrangeCanBeRobbed() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+
+        game.moveRobber(2);
+
+        assertEquals(2, game.getBoard().getRobberTileId());
+        assertEquals(Set.of(PlayerColor.ORANGE), game.getStealTargets());
+        assertEquals(RobberStep.STEAL, game.getRobberStep());
+    }
+
+    @Test
+    public void MoveRobber_SameTile_ThrowsAndStaysOnMove() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.moveRobber(9));
+
+        assertEquals("The robber is already on tile 9", exception.getMessage());
+        assertEquals(RobberStep.MOVE, game.getRobberStep());
+    }
+
+    @Test
+    public void Steal_FromOrange_MovesOneCardToWhite() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+        game.moveRobber(2);
+        Map<ResourceCardType, Integer> whiteBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> orangeBefore = hand(game, PlayerColor.ORANGE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        game.steal(PlayerColor.ORANGE);
+
+        assertEquals(4, totalResources(game, PlayerColor.WHITE));
+        assertEquals(2, totalResources(game, PlayerColor.ORANGE));
+        for (ResourceCardType type : ResourceCardType.values()) {
+            int gained = game.getResourceCount(PlayerColor.WHITE, type) - whiteBefore.get(type);
+            int lost = orangeBefore.get(type) - game.getResourceCount(PlayerColor.ORANGE, type);
+            assertEquals(lost, gained);
+        }
+        assertEquals(bankBefore, bankSupply(game));
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
+    @Test
+    public void Steal_FromBlueWhenBothCanBeRobbed_MovesOneCardToWhite() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+        game.moveRobber(13);
+        Map<ResourceCardType, Integer> whiteBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> blueBefore = hand(game, PlayerColor.BLUE);
+
+        game.steal(PlayerColor.BLUE);
+
+        assertEquals(4, totalResources(game, PlayerColor.WHITE));
+        assertEquals(2, totalResources(game, PlayerColor.BLUE));
+        for (ResourceCardType type : ResourceCardType.values()) {
+            int gained = game.getResourceCount(PlayerColor.WHITE, type) - whiteBefore.get(type);
+            int lost = blueBefore.get(type) - game.getResourceCount(PlayerColor.BLUE, type);
+            assertEquals(lost, gained);
+        }
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
+    @Test
+    public void Steal_PlayerNotNextToRobber_ThrowsAndChangesNothing() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+        game.moveRobber(2);
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> game.steal(PlayerColor.BLUE));
+
+        assertEquals("BLUE cannot be robbed", exception.getMessage());
+        assertEquals(3, totalResources(game, PlayerColor.BLUE));
+        assertEquals(3, totalResources(game, PlayerColor.WHITE));
+        assertEquals(RobberStep.STEAL, game.getRobberStep());
+    }
+
+    @Test
+    public void Steal_RobberNotMovedYet_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class,
+                () -> game.steal(PlayerColor.ORANGE));
+
+        assertEquals("There is nobody to steal from", exception.getMessage());
+    }
+
+    @Test
+    public void Steal_NullColor_ThrowsIllegalArgumentException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+        game.moveRobber(2);
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> game.steal(null));
+
+        assertEquals("Player color is required", exception.getMessage());
+    }
+
+    @Test
+    public void MoveRobber_NextPlayerHasNoCards_NobodyToRob() {
+        GameSession game = startedThreePlayerGame(diceRolling(1, 1, 1, 1, 3, 4, 3, 4));
+        rollAndEndTurns(game, 1);
+        game.rollDice();
+        game.buildRoad(45);
+        game.endTurn();
+        game.rollDice();
+        game.moveRobber(16);
+        game.steal(PlayerColor.BLUE);
+        game.endTurn();
+        game.rollDice();
+
+        game.moveRobber(12);
+
+        assertEquals(0, totalResources(game, PlayerColor.BLUE));
+        assertEquals(Set.of(), game.getStealTargets());
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
+    @Test
+    public void EndTurn_DiscardsPending_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(sixesThenSeven(5));
+        rollAndEndTurns(game, 5);
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, game::endTurn);
+
+        assertEquals("ORANGE must finish with the robber before ending the turn", exception.getMessage());
+        assertEquals(PlayerColor.ORANGE, game.getCurrentColor());
+    }
+
+    @Test
+    public void EndTurn_RobberNotMoved_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, game::endTurn);
+
+        assertEquals("WHITE must finish with the robber before ending the turn", exception.getMessage());
+    }
+
+    @Test
+    public void EndTurn_StealPending_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+        game.moveRobber(2);
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, game::endTurn);
+
+        assertEquals("WHITE must finish with the robber before ending the turn", exception.getMessage());
+    }
+
+    @Test
+    public void EndTurn_AfterStealing_BluesTurn() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+        game.moveRobber(2);
+        game.steal(PlayerColor.ORANGE);
+
+        game.endTurn();
+
+        assertEquals(PlayerColor.BLUE, game.getCurrentColor());
+        assertEquals(RobberStep.NONE, game.getRobberStep());
+    }
+
+    @Test
+    public void BuildRoad_RobberNotMoved_ThrowsAndBuildsNothing() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> game.buildRoad(24));
+
+        assertEquals("WHITE must finish with the robber before building", exception.getMessage());
+        assertEquals(Optional.empty(), game.getBoard().getEdges().get(24).getRoadColor());
+    }
+
+    @Test
+    public void RollDice_RobberOnBrickHex_WhiteGetsNoBrick() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4, 3, 3));
+        game.rollDice();
+        game.moveRobber(4);
+        game.endTurn();
+
+        game.rollDice();
+
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(3, game.getResourceCount(PlayerColor.ORANGE, ResourceCardType.GRAIN));
     }
 
     private static GameSession startedThreePlayerGame() {
@@ -559,5 +1006,35 @@ public class GameSessionTest {
             total += game.getResourceCount(color, type);
         }
         return total;
+    }
+
+    private static Dice sixesThenSeven(int sixes) {
+        int[] dice = new int[sixes * 2 + 2];
+        Arrays.fill(dice, 3);
+        dice[dice.length - 1] = 4;
+        return diceRolling(dice);
+    }
+
+    private static void rollAndEndTurns(GameSession game, int turns) {
+        for (int turn = 0; turn < turns; turn++) {
+            game.rollDice();
+            game.endTurn();
+        }
+    }
+
+    private static Map<ResourceCardType, Integer> hand(GameSession game, PlayerColor color) {
+        Map<ResourceCardType, Integer> hand = new EnumMap<>(ResourceCardType.class);
+        for (ResourceCardType type : ResourceCardType.values()) {
+            hand.put(type, game.getResourceCount(color, type));
+        }
+        return hand;
+    }
+
+    private static Map<ResourceCardType, Integer> bankSupply(GameSession game) {
+        Map<ResourceCardType, Integer> supply = new EnumMap<>(ResourceCardType.class);
+        for (ResourceCardType type : ResourceCardType.values()) {
+            supply.put(type, game.getBankResourceCount(type));
+        }
+        return supply;
     }
 }

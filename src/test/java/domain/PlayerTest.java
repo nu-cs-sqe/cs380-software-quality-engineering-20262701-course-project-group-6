@@ -3,6 +3,8 @@ package domain;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.Random;
+import org.easymock.EasyMock;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -564,5 +566,76 @@ public class PlayerTest {
         int victoryPoints = player.getVictoryPointCount();
 
         assertEquals(4, victoryPoints);
+    }
+
+    @Test
+    public void LoseRandomResource_NoCards_ThrowsIllegalStateException() {
+        Player player = new Player(PlayerColor.RED);
+
+        IllegalStateException error = assertThrows(IllegalStateException.class,
+                () -> player.loseRandomResource(new Random()));
+
+        assertEquals("Player RED has no resource cards to lose", error.getMessage());
+    }
+
+    @Test
+    public void LoseRandomResource_OneOre_ReturnsOreAndLeavesNone() {
+        Player player = new Player(PlayerColor.RED);
+        player.collectResource(ResourceCardType.ORE, 1);
+        Random random = EasyMock.createStrictMock(Random.class);
+        EasyMock.expect(random.nextInt(1)).andReturn(0);
+        EasyMock.replay(random);
+
+        ResourceCardType lost = player.loseRandomResource(random);
+
+        assertEquals(ResourceCardType.ORE, lost);
+        assertEquals(0, player.getResourceCount(ResourceCardType.ORE));
+        EasyMock.verify(random);
+    }
+
+    @Test
+    public void LoseRandomResource_FirstCardPicked_ReturnsLumber() {
+        Player player = new Player(PlayerColor.RED);
+        player.collectResource(ResourceCardType.LUMBER, 1);
+        player.collectResource(ResourceCardType.ORE, 2);
+        Random random = EasyMock.createStrictMock(Random.class);
+        EasyMock.expect(random.nextInt(3)).andReturn(0);
+        EasyMock.replay(random);
+
+        ResourceCardType lost = player.loseRandomResource(random);
+
+        assertEquals(ResourceCardType.LUMBER, lost);
+        assertEquals(0, player.getResourceCount(ResourceCardType.LUMBER));
+        assertEquals(2, player.getResourceCount(ResourceCardType.ORE));
+        EasyMock.verify(random);
+    }
+
+    @Test
+    public void LoseRandomResource_LastCardPicked_ReturnsOre() {
+        Player player = new Player(PlayerColor.RED);
+        player.collectResource(ResourceCardType.LUMBER, 1);
+        player.collectResource(ResourceCardType.ORE, 2);
+        Random random = EasyMock.createStrictMock(Random.class);
+        EasyMock.expect(random.nextInt(3)).andReturn(2);
+        EasyMock.replay(random);
+
+        ResourceCardType lost = player.loseRandomResource(random);
+
+        assertEquals(ResourceCardType.ORE, lost);
+        assertEquals(1, player.getResourceCount(ResourceCardType.LUMBER));
+        assertEquals(1, player.getResourceCount(ResourceCardType.ORE));
+        EasyMock.verify(random);
+    }
+
+    @Test
+    public void LoseRandomResource_NullRandom_ThrowsIllegalArgumentException() {
+        Player player = new Player(PlayerColor.RED);
+        player.collectResource(ResourceCardType.ORE, 1);
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> player.loseRandomResource(null));
+
+        assertEquals("Random is required to pick a card", error.getMessage());
+        assertEquals(1, player.getResourceCount(ResourceCardType.ORE));
     }
 }

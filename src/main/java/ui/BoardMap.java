@@ -63,6 +63,9 @@ final class BoardMap extends StackPane {
     private static final double SPOT_RADIUS = 11;
     private static final double SPOT_ROAD_WIDTH = 12;
     private static final Color SPOT = Color.web("#ffe066", 0.85);
+    private static final Color HEX_SPOT = Color.web("#ffe066", 0.3);
+    private static final double HEX_SPOT_RADIUS = 34;
+    private static final double HEX_SPOT_OUTLINE_WIDTH = 4;
     private static final double[] ROBBER_POINTS = {-11, 12, -8, -5, -4, -10, 4, -10, 8, -5, 11, 12};
     private static final Color SAND = Color.web("#ecd7a6");
     private static final Color TOKEN_FILL = Color.web("#ffedbe");
@@ -85,6 +88,7 @@ final class BoardMap extends StackPane {
     private BuildMode spotMode;
     private PlayerColor spotColor;
     private IntConsumer pickSpot;
+    private boolean pickingRobberHex;
 
     BoardMap(GameBoard board, ResourceBundle messages) {
         this.board = board;
@@ -108,8 +112,16 @@ final class BoardMap extends StackPane {
         return true;
     }
 
+    void showRobberSpots(IntConsumer onPick) {
+        spotMode = null;
+        pickingRobberHex = true;
+        pickSpot = onPick;
+        redraw();
+    }
+
     void clearSpots() {
         spotMode = null;
+        pickingRobberHex = false;
         redraw();
     }
 
@@ -147,6 +159,9 @@ final class BoardMap extends StackPane {
         map.getChildren().add(createRobber(geometry.getTileCenter(board.getRobberTileId())));
         if (spotMode != null) {
             addSpots(map, nodePositions);
+        }
+        if (pickingRobberHex) {
+            addRobberSpots(map, geometry);
         }
         return map;
     }
@@ -249,6 +264,18 @@ final class BoardMap extends StackPane {
             Circle spot = new Circle(position.getX(), position.getY(), SPOT_RADIUS, SPOT);
             spot.setStroke(INK);
             map.getChildren().add(clickable(spot, nodeId));
+        }
+    }
+
+    private void addRobberSpots(Group map, BoardGeometry geometry) {
+        for (Tile tile : board.getTiles()) {
+            if (tile.getId() != board.getRobberTileId()) {
+                Point2D center = geometry.getTileCenter(tile.getId());
+                Circle spot = new Circle(center.getX(), center.getY(), HEX_SPOT_RADIUS, HEX_SPOT);
+                spot.setStroke(SPOT);
+                spot.setStrokeWidth(HEX_SPOT_OUTLINE_WIDTH);
+                map.getChildren().add(clickable(spot, tile.getId()));
+            }
         }
     }
 

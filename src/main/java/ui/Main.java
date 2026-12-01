@@ -2,8 +2,10 @@ package ui;
 
 import domain.GameSession;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -45,6 +47,7 @@ public class Main extends Application {
     private static final String MESSAGES_BUNDLE = "messages";
 
     private List<Locale> locales;
+    private ResourceBundle messages;
 
     @Override
     public void start(Stage stage) {
@@ -53,6 +56,15 @@ public class Main extends Application {
         stage.setMinWidth(MIN_WINDOW_WIDTH);
         stage.setMinHeight(WINDOW_HEIGHT);
         stage.setScene(new Scene(new VBox(), WINDOW_WIDTH, WINDOW_HEIGHT));
+        stage.setOnCloseRequest(event -> {
+            Parent screen = stage.getScene().getRoot();
+            if (screen instanceof StartingOrderView || screen instanceof BoardView) {
+                event.consume();
+                if (QuitPrompt.confirm(messages, stage)) {
+                    Platform.exit();
+                }
+            }
+        });
         showHome(stage, locales.get(0));
         stage.show();
     }
@@ -69,7 +81,7 @@ public class Main extends Application {
     }
 
     private void showHome(Stage stage, Locale locale) {
-        ResourceBundle messages = ResourceBundle.getBundle(MESSAGES_BUNDLE, locale,
+        messages = ResourceBundle.getBundle(MESSAGES_BUNDLE, locale,
                 ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
 
         VBox root = new VBox(SECTION_SPACING, createCover(messages), createLanguagePicker(stage, messages, locale),
