@@ -97,6 +97,22 @@
 20. [not started] Omar: Implement Story 7 (Longest Road, Largest Army, and winning at 10 points) (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/35)
 21. [not started] Omar: Ask the professor about null in private fields, whether every development card effect is required, and the final deadline (no PR, questions for professor)
 
+# Week 9 (11/23/2026-11/29/2026)
+**Planning and Progress Tracking**:
+1. [done] Omar: Wrote the week 8 report and merged it after Ryan approved it (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/44)
+2. [done] Ryan: Reviewed and approved the week 8 report (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/44)
+3. [done] Omar: Merged resource payouts for Story 3 and the F3 integration test after Ryan approved them (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/41, closes https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/31)
+4. [done] Ryan: Reviewed and approved Omar's resource payouts PR (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/41)
+5. [done] Omar: Merged the game UI (starting order, colors, turns, and private cards) after Ryan approved it (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/42)
+6. [done] Ryan: Reviewed and approved Omar's game UI PR (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/42)
+7. [done] Omar: Merged building roads, settlements, and cities for Story 5, the F5 integration test, and building from the UI after Ryan approved them (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/43, closes https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/33)
+8. [done] Ryan: Reviewed and approved Omar's building PR (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/43)
+9. [done] Omar: Updated the project board and the project tracker after Stories 3 and 5 were merged (no PR, board and tracker updates)
+10. [done] Omar: Wrote the BVA for Story 4 in Player, GameBoard, and GameSession (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/45)
+11. [90% done] Omar: Implemented Story 4 (roll a 7: players with more than 7 cards discard half, the roller moves the robber and steals a card, and the robber's hex produces nothing) with BVA and TDD, plus the F4 integration test and the robber on the game screen, waiting on review (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/45)
+12. [in progress] Daniel: Implement Story 6 (buy and play development cards) (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/34)
+13. [in progress] Ryan: Implement Story 7 (Longest Road, Largest Army, and winning at 10 points) (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/35)
+
 # One section per week until the last week of class (the week before the Finals week)
 
 
