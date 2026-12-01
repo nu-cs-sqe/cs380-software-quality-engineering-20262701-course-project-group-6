@@ -25,7 +25,6 @@ class GameBoardTest {
     private static final int EXPECTED_NODES = 54;
     private static final int EXPECTED_EDGES = 72;
     private static final int EXPECTED_HARBOR_NODES = 18;
-    private static final int EXPECTED_CORNERS_PER_TILE = 6;
     private static final int BEGINNER_ROBBER_TILE = 9;
     private static final int TOP_LEFT_NODE = 0;
     private static final int TOP_LEFT_INCIDENT_EDGE_1 = 0;
@@ -503,6 +502,13 @@ class GameBoardTest {
         assertEquals("Node 13 is not a legal spot for a RED city", exception.getMessage());
         assertEquals(Optional.of(ORANGE), gameBoard.getNodes().get(13).getBuildingColor());
         assertEquals(BuildingType.SETTLEMENT, gameBoard.getNodes().get(13).getBuildingType());
+    }
+
+    @Test
+    void GetLongestRoadLength_TwoDisconnectedSingleRoads_ReturnsOne() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        assertEquals(1, gameBoard.getLongestRoadLength(RED));
     }
 
     private TileLayout stubLayoutWithTileCount(int count) {

@@ -220,7 +220,7 @@ a corner occupied by an opponent's building.
 
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
-| TC62 | Color with a single road segment (e.g., 4-player board `RED` with 1 road on edge 13 and 1 on edge 41) | `1` | :x: |
+| TC62 | Color with a single road segment (e.g., 4-player board `RED` with 1 road on edge 13 and 1 on edge 41) | `1` | :white_check_mark: |
 | TC63 | Color with a continuous chain of 5 road segments | `5` | :x: |
 | TC64 | Color with a branching road (e.g., 3-way junction where longest single chain is 3, total segments 4) | `3` | :x: |
 | TC65 | Color with a closed loop of 6 road segments | `6` | :x: |
