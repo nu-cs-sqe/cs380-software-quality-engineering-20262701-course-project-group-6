@@ -542,6 +542,15 @@ class GameBoardTest {
         assertEquals(6, gameBoard.getLongestRoadLength(BLUE));
     }
 
+    @Test
+    void GetLongestRoadLength_OpponentBuildingOnIntermediateNode_BlocksContinuationThroughNode() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        gameBoard.getEdges().get(57).setRoadColor(BLUE);
+        gameBoard.getEdges().get(51).setRoadColor(BLUE);
+
+        assertEquals(2, gameBoard.getLongestRoadLength(BLUE));
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {

@@ -348,6 +348,9 @@ public class GameBoard {
     }
 
     private int continuePath(Node currentNode, PlayerColor color, Set<Integer> visitedEdges) {
+        if (isBlockedByOpponent(currentNode, color)) {
+            return 0;
+        }
         int maxExtension = 0;
         for (Edge incident : currentNode.getIncidentEdges()) {
             if (!visitedEdges.contains(incident.getId()) && hasRoadColor(incident, color)) {
@@ -359,6 +362,12 @@ public class GameBoard {
             }
         }
         return maxExtension;
+    }
+
+    private boolean isBlockedByOpponent(Node node, PlayerColor color) {
+        return node.isOccupied()
+                && node.getBuildingColor().isPresent()
+                && !node.getBuildingColor().equals(Optional.of(color));
     }
 
     private boolean hasRoadColor(Edge edge, PlayerColor color) {
