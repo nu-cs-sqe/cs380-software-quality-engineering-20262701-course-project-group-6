@@ -1054,6 +1054,28 @@ public class GameSessionTest {
         assertEquals(4, game.getVictoryPointCount(PlayerColor.WHITE));
     }
 
+    @Test
+    public void EndTurn_TieThenMoreKnights_HolderKeepsOnTieAndLosesOnMore() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 3, 3, 3, 3, 3));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        Player blue = playerByColor(game, PlayerColor.BLUE);
+        playKnights(white, 3);
+        game.endTurn();
+
+        game.rollDice();
+        playKnights(blue, 3);
+        game.endTurn();
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLargestArmyHolder());
+
+        game.rollDice();
+        playKnights(blue, 1);
+        game.endTurn();
+        assertEquals(Optional.of(PlayerColor.BLUE), game.getLargestArmyHolder());
+        assertEquals(4, game.getVictoryPointCount(PlayerColor.BLUE));
+        assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
