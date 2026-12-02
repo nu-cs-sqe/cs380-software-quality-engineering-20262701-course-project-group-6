@@ -123,6 +123,7 @@ public class GameSession {
 
     public DiceRoll rollDice() {
         requirePlaying();
+        requireGameNotOver();
         if (rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " already rolled this turn");
         }
@@ -136,6 +137,7 @@ public class GameSession {
     }
 
     public void endTurn() {
+        requireGameNotOver();
         if (!rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " must roll before ending the turn");
         }
@@ -150,6 +152,7 @@ public class GameSession {
     }
 
     public void buildRoad(int edgeId) {
+        requireGameNotOver();
         Player player = playerWhoRolled();
         if (!board.getRoadSpots(player.getColor()).contains(edgeId)) {
             throw new IllegalStateException(
@@ -162,6 +165,7 @@ public class GameSession {
     }
 
     public void buildSettlement(int nodeId) {
+        requireGameNotOver();
         Player player = playerWhoRolled();
         if (!board.getSettlementSpots(player.getColor()).contains(nodeId)) {
             throw new IllegalStateException(
@@ -174,6 +178,7 @@ public class GameSession {
     }
 
     public void buildCity(int nodeId) {
+        requireGameNotOver();
         Player player = playerWhoRolled();
         if (!board.getCitySpots(player.getColor()).contains(nodeId)) {
             throw new IllegalStateException(
@@ -446,4 +451,11 @@ public class GameSession {
             winner = candidate;
         }
     }
+
+    private void requireGameNotOver() {
+        if (winner != null) {
+            throw new IllegalStateException("Game is over; " + winner + " has already won");
+        }
+    }
+
 }

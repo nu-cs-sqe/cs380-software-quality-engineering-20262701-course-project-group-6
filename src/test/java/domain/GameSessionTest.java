@@ -1112,6 +1112,31 @@ public class GameSessionTest {
         assertEquals(Optional.of(PlayerColor.BLUE), game.getWinner());
     }
 
+    @Test
+    public void PlayerMoves_AfterWinnerSet_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 1));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 6; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        game.getBoard().buildRoad(30, PlayerColor.WHITE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(29, PlayerColor.WHITE);
+        game.getBoard().buildRoad(36, PlayerColor.WHITE);
+        giveResourcesAndBuildRoad(game, 44); // build road through GameSession to trigger longest road calculation
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, game::endTurn);
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, game::rollDice);
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.buildRoad(30));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.buildSettlement(18));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.buildCity(29));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
