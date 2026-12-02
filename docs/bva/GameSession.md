@@ -419,7 +419,7 @@ turn waits until the start of that player's own turn. Once a winner is set, furt
 | TC79 | Player reaches a continuous road of 4 vs 5 segments | At 4: holder is empty, +0 VP; at 5: holder is that player, +2 VP | :white_check_mark: |
 | TC80 | Current holder has road length 5; opponent ties at 5, then reaches 6 | Tie at 5: holder keeps card; at 6: opponent takes card (+2 VP each) | :white_check_mark: |
 | TC81 | Opponent places a settlement breaking holder's road (still tied vs sole 5+ vs no 5+) | Still tied: holder keeps; sole 5+: moves to leader; tied/none 5+: `Optional.empty()` | :white_check_mark: |
-| TC82 | Player plays 2 vs. 3 Knight cards | At 2: holder is empty, +0 VP; at 3: holder is that player, +2 VP | :x: |
+| TC82 | Player plays 2 vs. 3 Knight cards | At 2: holder is empty, +0 VP; at 3: holder is that player, +2 VP | :white_check_mark: |
 | TC83 | Current holder has 3 knights; opponent ties at 3, then reaches 4 | Tie at 3: holder keeps card; at 4: opponent takes card (+2 VP each) | :x: |
 | TC84 | Current player reaches 9 VP vs 10 VP on their own turn | At 9: no winner; at 10: `winner` is current player | :x: |
 | TC85 | Another player reaches 10 VP on current player's turn, then turn passes to that player | Not winner during other player's turn; becomes `winner` at start of own turn if still ≥ 10 | :x: |

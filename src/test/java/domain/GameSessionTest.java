@@ -1037,6 +1037,23 @@ public class GameSessionTest {
         assertEquals(Optional.empty(), game.getLongestRoadHolder());
     }
 
+    @Test
+    public void EndTurn_TwoVsThreeKnights_AwardsLargestArmyAtThree() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 3, 3, 3));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        playKnights(white, 2);
+        game.endTurn();
+        assertEquals(Optional.empty(), game.getLargestArmyHolder());
+
+        game.rollDice();
+        playKnights(white, 1);
+        game.endTurn();
+
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLargestArmyHolder());
+        assertEquals(4, game.getVictoryPointCount(PlayerColor.WHITE));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
@@ -1102,6 +1119,14 @@ public class GameSessionTest {
         current.collectResource(ResourceCardType.BRICK, 1);
         current.collectResource(ResourceCardType.LUMBER, 1);
         game.buildRoad(edgeId);
+    }
+
+    private static void playKnights(Player player, int count) {
+        for (int i = 0; i < count; i++) {
+            player.collectDevCard(DevCardType.KNIGHT);
+            player.endTurn();
+            player.useDevCard(DevCardType.KNIGHT);
+        }
     }
 
     private static Player playerByColor(GameSession game, PlayerColor color) {

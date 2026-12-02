@@ -16,6 +16,7 @@ public class GameSession {
     private static final int ROBBER_ROLL = 7;
     private static final int SAFE_HAND_SIZE = 7;
     private static final int MIN_LONGEST_ROAD = 5;
+    private static final int MIN_LARGEST_ARMY = 3;
     private static final int SPECIAL_CARD_POINTS = 2;
     private static final Map<ResourceCardType, Integer> ROAD_COST =
             Map.of(ResourceCardType.BRICK, 1, ResourceCardType.LUMBER, 1);
@@ -38,6 +39,7 @@ public class GameSession {
     private final Map<PlayerColor, Integer> discardsOwed = new LinkedHashMap<>();
     private Set<PlayerColor> stealTargets = Set.of();
     private PlayerColor longestRoadHolder;
+    private PlayerColor largestArmyHolder;
 
     public GameSession(int playerCount, Random random) {
         this(playerCount, random, diceFor(random));
@@ -109,6 +111,10 @@ public class GameSession {
         return Optional.ofNullable(longestRoadHolder);
     }
 
+    public Optional<PlayerColor> getLargestArmyHolder() {
+        return Optional.ofNullable(largestArmyHolder);
+    }
+
     public DiceRoll rollDice() {
         requirePlaying();
         if (rolledThisTurn) {
@@ -130,7 +136,9 @@ public class GameSession {
         if (robberStep != RobberStep.NONE) {
             throw new IllegalStateException(getCurrentColor() + " must finish with the robber before ending the turn");
         }
+        recalculateLargestArmy();
         rolledThisTurn = false;
+        playerFor(getCurrentColor()).endTurn();
         currentTurnIndex = (currentTurnIndex + 1) % playerCount;
     }
 
@@ -142,7 +150,7 @@ public class GameSession {
         }
         takePieceAndPay(player, ROAD_COST, "road", player::placeRoadPiece);
         board.buildRoad(edgeId, player.getColor());
-        recalculateLongestRoadHolder();
+        recalculateLongestRoad();
     }
 
     public void buildSettlement(int nodeId) {
@@ -153,7 +161,7 @@ public class GameSession {
         }
         takePieceAndPay(player, SETTLEMENT_COST, "settlement", player::placeSettlementPiece);
         board.buildSettlement(nodeId, player.getColor());
-        recalculateLongestRoadHolder();
+        recalculateLongestRoad();
     }
 
     public void buildCity(int nodeId) {
@@ -250,6 +258,9 @@ public class GameSession {
     public int getVictoryPointCount(PlayerColor color) {
         int points = playerFor(color).getVictoryPointCount();
         if (color == longestRoadHolder) {
+            points += SPECIAL_CARD_POINTS;
+        }
+        if (color == largestArmyHolder) {
             points += SPECIAL_CARD_POINTS;
         }
         return points;
@@ -370,7 +381,15 @@ public class GameSession {
         }
     }
 
-    private void recalculateLongestRoadHolder() {
+    private void recalculateLargestArmy() {
+        Map<PlayerColor, Integer> knightsByColor = new EnumMap<>(PlayerColor.class);
+        for (Map.Entry<PlayerColor, Player> entry : players.entrySet()) {
+            knightsByColor.put(entry.getKey(), entry.getValue().getKnightsPlayed());
+        }
+        largestArmyHolder = resolveHolder(largestArmyHolder, knightsByColor, MIN_LARGEST_ARMY);
+    }
+
+    private void recalculateLongestRoad() {
         Map<PlayerColor, Integer> roadLengths = new EnumMap<>(PlayerColor.class);
         for (PlayerColor color : players.keySet()) {
             roadLengths.put(color, board.getLongestRoadLength(color));
