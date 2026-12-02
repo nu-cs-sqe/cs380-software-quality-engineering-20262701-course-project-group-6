@@ -1055,7 +1055,7 @@ public class GameSessionTest {
         white.collectDevCard(DevCardType.KNIGHT);
         playKnights(white, 1);
         game.playKnight();
-        game.moveRobber(10);
+        game.moveRobber(0);
         assertEquals(Optional.empty(), game.getLargestArmyHolder());
         white.endTurn();
 
@@ -1068,21 +1068,33 @@ public class GameSessionTest {
 
     @Test
     public void EndTurn_TieThenMoreKnights_HolderKeepsOnTieAndLosesOnMore() {
-        GameSession game = startedThreePlayerGame(diceRolling(3, 3, 3, 3, 3, 3));
+        GameSession game = startedThreePlayerGame(diceRolling(3, 3, 3, 3));
         game.rollDice();
         Player white = playerByColor(game, PlayerColor.WHITE);
         Player blue = playerByColor(game, PlayerColor.BLUE);
-        playKnights(white, 3);
+
+        white.collectDevCard(DevCardType.KNIGHT);
+        white.collectDevCard(DevCardType.KNIGHT);
+        white.collectDevCard(DevCardType.KNIGHT);
+        playKnights(white, 2);
+        game.playKnight();
+        game.moveRobber(0);
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLargestArmyHolder());
         game.endTurn();
 
         game.rollDice();
-        playKnights(blue, 3);
-        game.endTurn();
+        blue.collectDevCard(DevCardType.KNIGHT);
+        blue.collectDevCard(DevCardType.KNIGHT);
+        blue.collectDevCard(DevCardType.KNIGHT);
+        playKnights(blue, 2);
+        game.playKnight();
+        game.moveRobber(9);
         assertEquals(Optional.of(PlayerColor.WHITE), game.getLargestArmyHolder());
 
-        game.rollDice();
-        playKnights(blue, 1);
-        game.endTurn();
+        blue.endTurn();
+        blue.collectDevCard(DevCardType.KNIGHT);
+        game.playKnight();
+        game.moveRobber(0);
         assertEquals(Optional.of(PlayerColor.BLUE), game.getLargestArmyHolder());
         assertEquals(4, game.getVictoryPointCount(PlayerColor.BLUE));
         assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
