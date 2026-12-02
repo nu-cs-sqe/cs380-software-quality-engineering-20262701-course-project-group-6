@@ -165,6 +165,7 @@ public class GameSession {
     public void playKnight() {
         playerReadyForCard().useDevCard(DevCardType.KNIGHT);
         robberStep = RobberStep.MOVE;
+        recalculateLargestArmy();
     }
 
     public void playRoadBuilding() {

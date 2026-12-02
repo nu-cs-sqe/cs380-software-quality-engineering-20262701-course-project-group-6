@@ -1048,17 +1048,20 @@ public class GameSessionTest {
 
     @Test
     public void EndTurn_TwoVsThreeKnights_AwardsLargestArmyAtThree() {
-        GameSession game = startedThreePlayerGame(diceRolling(3, 3, 3, 3));
+        GameSession game = startedThreePlayerGame(diceRolling(3, 2));
         game.rollDice();
         Player white = playerByColor(game, PlayerColor.WHITE);
-        playKnights(white, 2);
-        game.endTurn();
-        assertEquals(Optional.empty(), game.getLargestArmyHolder());
-
-        game.rollDice();
+        white.collectDevCard(DevCardType.KNIGHT);
+        white.collectDevCard(DevCardType.KNIGHT);
         playKnights(white, 1);
-        game.endTurn();
+        game.playKnight();
+        game.moveRobber(10);
+        assertEquals(Optional.empty(), game.getLargestArmyHolder());
+        white.endTurn();
 
+        white.collectDevCard(DevCardType.KNIGHT);
+        game.playKnight();
+        game.moveRobber(9);
         assertEquals(Optional.of(PlayerColor.WHITE), game.getLargestArmyHolder());
         assertEquals(4, game.getVictoryPointCount(PlayerColor.WHITE));
     }
@@ -1218,6 +1221,7 @@ public class GameSessionTest {
             player.collectDevCard(DevCardType.KNIGHT);
             player.endTurn();
             player.useDevCard(DevCardType.KNIGHT);
+            player.endTurn();
         }
     }
 
