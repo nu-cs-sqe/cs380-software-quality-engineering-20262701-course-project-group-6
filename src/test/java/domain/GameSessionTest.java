@@ -1076,6 +1076,25 @@ public class GameSessionTest {
         assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
     }
 
+    @Test
+    public void BuildCity_ReachesTenPointsOnOwnTurn_SetsWinnerImmediately() {
+        GameSession game = startedThreePlayerGame(diceRolling(4, 4));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 7; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        assertEquals(9, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.empty(), game.getWinner());
+
+        white.collectResource(ResourceCardType.ORE, 2);
+        white.collectResource(ResourceCardType.GRAIN, 1);
+        game.buildCity(19);
+
+        assertEquals(10, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getWinner());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

@@ -18,6 +18,7 @@ public class GameSession {
     private static final int MIN_LONGEST_ROAD = 5;
     private static final int MIN_LARGEST_ARMY = 3;
     private static final int SPECIAL_CARD_POINTS = 2;
+    private static final int WINNING_VICTORY_POINTS = 10;
     private static final Map<ResourceCardType, Integer> ROAD_COST =
             Map.of(ResourceCardType.BRICK, 1, ResourceCardType.LUMBER, 1);
     private static final Map<ResourceCardType, Integer> SETTLEMENT_COST = Map.of(ResourceCardType.BRICK, 1,
@@ -40,6 +41,7 @@ public class GameSession {
     private Set<PlayerColor> stealTargets = Set.of();
     private PlayerColor longestRoadHolder;
     private PlayerColor largestArmyHolder;
+    private PlayerColor winner;
 
     public GameSession(int playerCount, Random random) {
         this(playerCount, random, diceFor(random));
@@ -115,6 +117,10 @@ public class GameSession {
         return Optional.ofNullable(largestArmyHolder);
     }
 
+    public Optional<PlayerColor> getWinner() {
+        return Optional.ofNullable(winner);
+    }
+
     public DiceRoll rollDice() {
         requirePlaying();
         if (rolledThisTurn) {
@@ -151,6 +157,7 @@ public class GameSession {
         takePieceAndPay(player, ROAD_COST, "road", player::placeRoadPiece);
         board.buildRoad(edgeId, player.getColor());
         recalculateLongestRoad();
+        checkWinner(getCurrentColor());
     }
 
     public void buildSettlement(int nodeId) {
@@ -162,6 +169,7 @@ public class GameSession {
         takePieceAndPay(player, SETTLEMENT_COST, "settlement", player::placeSettlementPiece);
         board.buildSettlement(nodeId, player.getColor());
         recalculateLongestRoad();
+        checkWinner(getCurrentColor());
     }
 
     public void buildCity(int nodeId) {
@@ -172,6 +180,7 @@ public class GameSession {
         }
         takePieceAndPay(player, CITY_COST, "city", player::placeCityPiece);
         board.buildCity(nodeId, player.getColor());
+        checkWinner(getCurrentColor());
     }
 
     public void discard(PlayerColor color, Map<ResourceCardType, Integer> cards) {
@@ -429,5 +438,11 @@ public class GameSession {
                 .filter(entry -> entry.getValue() == targetScore)
                 .map(Map.Entry::getKey)
                 .collect(Collectors.toList());
+    }
+
+    private void checkWinner(PlayerColor candidate) {
+        if (winner == null && getVictoryPointCount(candidate) >= WINNING_VICTORY_POINTS) {
+            winner = candidate;
+        }
     }
 }
