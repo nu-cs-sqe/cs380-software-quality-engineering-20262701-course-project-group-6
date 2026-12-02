@@ -994,6 +994,30 @@ public class GameSessionTest {
         assertEquals(4, game.getVictoryPointCount(PlayerColor.WHITE));
     }
 
+    @Test
+    public void BuildRoad_TieThenStrictlyLonger_HolderKeepsOnTieAndLosesOnLonger() {
+        GameSession game = startedThreePlayerGame(diceRolling(4, 4, 4, 1));
+        game.rollDice();
+        game.getBoard().buildRoad(24, PlayerColor.WHITE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(18, PlayerColor.WHITE);
+        game.getBoard().buildRoad(10, PlayerColor.WHITE);
+        giveResourcesAndBuildRoad(game, 6);
+        game.endTurn();
+
+        game.rollDice();
+        game.getBoard().buildRoad(63, PlayerColor.BLUE);
+        game.getBoard().buildRoad(68, PlayerColor.BLUE);
+        game.getBoard().buildRoad(69, PlayerColor.BLUE);
+        giveResourcesAndBuildRoad(game, 70);
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLongestRoadHolder());
+
+        // Extend BLUE to 6 segments to take Longest Road
+        giveResourcesAndBuildRoad(game, 71);
+        assertEquals(Optional.of(PlayerColor.BLUE), game.getLongestRoadHolder());
+        assertEquals(4, game.getVictoryPointCount(PlayerColor.BLUE));
+        assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
