@@ -10,6 +10,53 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 public class PlayerTest {
+    @Test
+    public void GetPublicVictoryPointCount_HiddenCardsAndCity_OnlyBuildingsArePublic() {
+        Player player = new Player(PlayerColor.WHITE);
+        assertEquals(2, player.getPublicVictoryPointCount());
+        player.collectDevCard(DevCardType.VICTORY_POINT);
+        player.collectDevCard(DevCardType.VICTORY_POINT);
+        player.placeCityPiece();
+        assertEquals(3, player.getPublicVictoryPointCount());
+        assertEquals(5, player.getVictoryPointCount());
+    }
+
+    @Test
+    public void GetPlayableDevCardCount_NewThenMatureCards_OnlyOldCopiesArePlayable() {
+        Player player = new Player(PlayerColor.WHITE);
+        assertEquals(0, player.getPlayableDevCardCount(DevCardType.KNIGHT));
+        player.collectDevCard(DevCardType.KNIGHT);
+        assertEquals(0, player.getPlayableDevCardCount(DevCardType.KNIGHT));
+        player.endTurn();
+        player.collectDevCard(DevCardType.KNIGHT);
+        assertEquals(1, player.getPlayableDevCardCount(DevCardType.KNIGHT));
+        player.endTurn();
+        assertEquals(2, player.getPlayableDevCardCount(DevCardType.KNIGHT));
+        player.useDevCard(DevCardType.KNIGHT);
+        assertEquals(0, player.getPlayableDevCardCount(DevCardType.KNIGHT));
+        player.endTurn();
+        assertEquals(1, player.getPlayableDevCardCount(DevCardType.KNIGHT));
+    }
+
+    @Test
+    public void GetPlayableDevCardCount_VictoryPoint_NeverPlayable() {
+        Player player = new Player(PlayerColor.WHITE);
+        player.collectDevCard(DevCardType.VICTORY_POINT);
+        player.endTurn();
+
+        assertEquals(0, player.getPlayableDevCardCount(DevCardType.VICTORY_POINT));
+        assertEquals(1, player.getDevCardCount(DevCardType.VICTORY_POINT));
+    }
+
+    @Test
+    public void GetPlayableDevCardCount_NullType_ThrowsIllegalArgumentException() {
+        Player player = new Player(PlayerColor.WHITE);
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> player.getPlayableDevCardCount(null));
+
+        assertEquals("Development card type is required", error.getMessage());
+    }
 
     @Test
     public void Constructor_BlueColor_StartsWithBeginnerPieces() {

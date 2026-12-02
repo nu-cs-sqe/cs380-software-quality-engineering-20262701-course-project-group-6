@@ -1,6 +1,7 @@
 package domain;
 
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,13 +9,15 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.EnumMap;
 
 public class GameSession {
     private static final int MIN_PLAYERS = 3;
     private static final int MAX_PLAYERS = 4;
     private static final int ROBBER_ROLL = 7;
     private static final int SAFE_HAND_SIZE = 7;
+    private static final int ROAD_BUILDING_ROADS = 2;
+    private static final Map<ResourceCardType, Integer> DEVELOPMENT_CARD_COST =
+            Map.of(ResourceCardType.ORE, 1, ResourceCardType.WOOL, 1, ResourceCardType.GRAIN, 1);
     private static final int MIN_LONGEST_ROAD = 5;
     private static final int MIN_LARGEST_ARMY = 3;
     private static final int SPECIAL_CARD_POINTS = 2;
@@ -39,6 +42,7 @@ public class GameSession {
     private RobberStep robberStep = RobberStep.NONE;
     private final Map<PlayerColor, Integer> discardsOwed = new LinkedHashMap<>();
     private Set<PlayerColor> stealTargets = Set.of();
+    private int freeRoadsRemaining;
     private PlayerColor longestRoadHolder;
     private PlayerColor largestArmyHolder;
     private PlayerColor winner;
@@ -127,6 +131,7 @@ public class GameSession {
         if (rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " already rolled this turn");
         }
+        requireNoPendingAction("rolling");
         rolledThisTurn = true;
         DiceRoll roll = dice.roll();
         if (roll.getTotal() == ROBBER_ROLL) {
@@ -141,18 +146,119 @@ public class GameSession {
         if (!rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " must roll before ending the turn");
         }
-        if (robberStep != RobberStep.NONE) {
-            throw new IllegalStateException(getCurrentColor() + " must finish with the robber before ending the turn");
-        }
-        recalculateLargestArmy();
+        requireNoPendingAction("ending the turn");
+        players.get(getCurrentColor()).endTurn();
         rolledThisTurn = false;
         currentTurnIndex = (currentTurnIndex + 1) % playerCount;
         checkWinner(getCurrentColor());
     }
 
+    public DevCardType buyDevelopmentCard() {
+        Player player = playerWhoRolled("buying a development card");
+        requireAffordable(player, DEVELOPMENT_CARD_COST, "development card");
+        DevCardType card = bank.withdrawDevelopmentCard();
+        payCost(player, DEVELOPMENT_CARD_COST);
+        player.collectDevCard(card);
+        return card;
+    }
+
+    public void playKnight() {
+        playerReadyForCard().useDevCard(DevCardType.KNIGHT);
+        robberStep = RobberStep.MOVE;
+    }
+
+    public void playRoadBuilding() {
+        Player player = playerReadyForCard();
+        player.useDevCard(DevCardType.ROAD_BUILDING);
+        freeRoadsRemaining = Math.min(ROAD_BUILDING_ROADS, player.getRoadsRemaining());
+        finishFreeRoadsIfBlocked();
+    }
+
+    public void placeFreeRoad(int edgeId) {
+        if (freeRoadsRemaining == 0) {
+            throw new IllegalStateException("There are no free roads left to place");
+        }
+        Player player = players.get(getCurrentColor());
+        if (!board.getRoadSpots(player.getColor()).contains(edgeId)) {
+            throw new IllegalStateException("Edge " + edgeId + " is not a legal free road spot");
+        }
+        player.placeRoadPiece();
+        board.buildRoad(edgeId, player.getColor());
+        freeRoadsRemaining--;
+        finishFreeRoadsIfBlocked();
+    }
+
+    public int getFreeRoadsRemaining() {
+        return freeRoadsRemaining;
+    }
+
+    private void finishFreeRoadsIfBlocked() {
+        if (board.getRoadSpots(getCurrentColor()).isEmpty()) {
+            freeRoadsRemaining = 0;
+        }
+    }
+
+    public int getKnightsPlayed(PlayerColor color) {
+        return playerFor(color).getKnightsPlayed();
+    }
+
+    public void playYearOfPlenty(ResourceCardType first, ResourceCardType second) {
+        Player player = playerReadyForCard();
+        ResourceArguments.requireType(first);
+        ResourceArguments.requireType(second);
+        Map<ResourceCardType, Integer> requested = new EnumMap<>(ResourceCardType.class);
+        requested.merge(first, 1, Integer::sum);
+        requested.merge(second, 1, Integer::sum);
+        requested.forEach((type, amount) -> {
+            if (bank.getResourceCount(type) < amount) {
+                throw new IllegalStateException("The bank cannot supply " + amount + " " + type);
+            }
+        });
+        player.useDevCard(DevCardType.YEAR_OF_PLENTY);
+        requested.forEach((type, amount) -> {
+            bank.withdrawResource(type, amount);
+            player.collectResource(type, amount);
+        });
+    }
+
+    public void playMonopoly(ResourceCardType type) {
+        Player player = playerReadyForCard();
+        ResourceArguments.requireType(type);
+        player.useDevCard(DevCardType.MONOPOLY);
+        for (Player opponent : players.values()) {
+            if (opponent != player) {
+                transferAll(opponent, player, type);
+            }
+        }
+    }
+
+    private void transferAll(Player from, Player to, ResourceCardType type) {
+        int amount = from.getResourceCount(type);
+        if (amount > 0) {
+            from.useResource(type, amount);
+            to.collectResource(type, amount);
+        }
+    }
+
+    public int getDevelopmentCardsRemaining() {
+        return bank.getDevelopmentCardsRemaining();
+    }
+
+    public int getDevCardCount(PlayerColor color, DevCardType type) {
+        return playerFor(color).getDevCardCount(type);
+    }
+
+    public int getPlayableDevCardCount(DevCardType type) {
+        return players.get(getCurrentColor()).getPlayableDevCardCount(type);
+    }
+
+    public boolean hasRolledThisTurn() {
+        return rolledThisTurn;
+    }
+
     public void buildRoad(int edgeId) {
         requireGameNotOver();
-        Player player = playerWhoRolled();
+        Player player = playerWhoRolled("building");
         if (!board.getRoadSpots(player.getColor()).contains(edgeId)) {
             throw new IllegalStateException(
                     "Edge " + edgeId + " is not a legal spot for a " + player.getColor() + " road");
@@ -165,7 +271,7 @@ public class GameSession {
 
     public void buildSettlement(int nodeId) {
         requireGameNotOver();
-        Player player = playerWhoRolled();
+        Player player = playerWhoRolled("building");
         if (!board.getSettlementSpots(player.getColor()).contains(nodeId)) {
             throw new IllegalStateException(
                     "Node " + nodeId + " is not a legal spot for a " + player.getColor() + " settlement");
@@ -178,7 +284,7 @@ public class GameSession {
 
     public void buildCity(int nodeId) {
         requireGameNotOver();
-        Player player = playerWhoRolled();
+        Player player = playerWhoRolled("building");
         if (!board.getCitySpots(player.getColor()).contains(nodeId)) {
             throw new IllegalStateException(
                     "Node " + nodeId + " is not a legal spot for a " + player.getColor() + " city");
@@ -280,6 +386,17 @@ public class GameSession {
         return points;
     }
 
+    public int getPublicVictoryPointCount(PlayerColor color) {
+        int points = playerFor(color).getPublicVictoryPointCount();
+        if (color == longestRoadHolder) {
+            points += SPECIAL_CARD_POINTS;
+        }
+        if (color == largestArmyHolder) {
+            points += SPECIAL_CARD_POINTS;
+        }
+        return points;
+    }
+
     public int getBankResourceCount(ResourceCardType type) {
         return bank.getResourceCount(type);
     }
@@ -343,25 +460,45 @@ public class GameSession {
                 .forEach((color, amount) -> players.get(color).collectResource(type, amount)));
     }
 
-    private Player playerWhoRolled() {
+    private Player playerWhoRolled(String action) {
         if (!rolledThisTurn) {
-            throw new IllegalStateException(getCurrentColor() + " must roll before building");
+            throw new IllegalStateException(getCurrentColor() + " must roll before " + action);
         }
-        if (robberStep != RobberStep.NONE) {
-            throw new IllegalStateException(getCurrentColor() + " must finish with the robber before building");
-        }
+        requireNoPendingAction(action);
         return players.get(getCurrentColor());
+    }
+
+    private Player playerReadyForCard() {
+        requireNoPendingAction("playing a development card");
+        return players.get(getCurrentColor());
+    }
+
+    private void requireNoPendingAction(String action) {
+        if (robberStep != RobberStep.NONE) {
+            throw new IllegalStateException(getCurrentColor() + " must finish with the robber before " + action);
+        }
+        if (freeRoadsRemaining > 0) {
+            throw new IllegalStateException(getCurrentColor() + " must place the free roads before " + action);
+        }
     }
 
     // Checks the cost, then takes the piece (Player throws if none are left), and only then moves the cards, so a
     // failed build changes nothing.
     private void takePieceAndPay(Player player, Map<ResourceCardType, Integer> cost, String piece, Runnable takePiece) {
+        requireAffordable(player, cost, piece);
+        takePiece.run();
+        payCost(player, cost);
+    }
+
+    private void requireAffordable(Player player, Map<ResourceCardType, Integer> cost, String purchase) {
         boolean affordable = cost.entrySet().stream()
                 .allMatch(entry -> player.getResourceCount(entry.getKey()) >= entry.getValue());
         if (!affordable) {
-            throw new IllegalStateException(player.getColor() + " cannot afford a " + piece);
+            throw new IllegalStateException(player.getColor() + " cannot afford a " + purchase);
         }
-        takePiece.run();
+    }
+
+    private void payCost(Player player, Map<ResourceCardType, Integer> cost) {
         cost.forEach((type, amount) -> {
             player.useResource(type, amount);
             bank.depositResource(type, amount);

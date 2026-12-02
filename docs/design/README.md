@@ -48,8 +48,8 @@ v               v              v                            v
 
 ### 3.1 GameSession (Orchestrator & Turn Controller)
 Runs one game: sets up the bank and the beginner board (Story 1), lets the players roll for starting order and pick
-colors (Story 2), and then runs the turns: rolling the dice and ending the turn (Story 3, #31). Paying out resources,
-building, buying and playing development cards, the robber, and winning (Stories 3–7) are added once `GameBoard` exists.
+colors (Story 2), and then runs turns, resource production, building, and the robber (Stories 3–5).
+Story 6 adds development-card purchases and effects. Awards and winning remain Story 7.
 
 * **Responsibilities:**
   * Accept only 3 or 4 players. Create the `Bank` and the `GameBoard` from `BeginnerLayout` and `BeginnerPlacements` (without red for 3 players).
@@ -92,6 +92,25 @@ building, buying and playing development cards, the robber, and winning (Stories
     Paying out resources on the roll is added once `GameBoard` exists; a 7 never pays out (robber, Story 4).
   * `public void endTurn()` (Story 3): only after rolling; passes the turn to the next color in turn order, wrapping
     after the last one. `IllegalStateException` while players are still picking or if this player has not rolled.
+    Story 6 also calls `Player.endTurn()` to mature new cards and reset the play limit. Pending robber or free-road
+    actions must finish before ending the turn.
+  * `public DevCardType buyDevelopmentCard()` (Story 6): after rolling and resolving pending actions, pay one ore,
+    wool, and grain to the bank and receive the deck's top card. Unaffordable/empty-deck purchases change nothing.
+  * `public void playKnight()`: consume a playable Knight and enter the robber's MOVE step directly, without
+    discards. Uses the existing move/steal rules and increments the player's army count.
+  * `public void playRoadBuilding()`, `placeFreeRoad(int edgeId)`, `getFreeRoadsRemaining()`: consume the card and
+    place up to two legal roads without resource payment. Cap placements at the player's remaining pieces; expire
+    unused placements when no legal edge remains. Roll, end, paid building/purchase, and other cards are blocked
+    while placements remain. Zero pieces or legal spots completes the effect immediately.
+  * `public void playYearOfPlenty(ResourceCardType first, ResourceCardType second)`: validate the entire bank
+    request before consuming the card or transferring resources. Equal choices require two cards of that type.
+  * `public void playMonopoly(ResourceCardType type)`: consume the card and transfer all opponents' cards of that
+    type to the current player. The bank and the current player's existing cards are unchanged.
+  * `getDevelopmentCardsRemaining()`, `getDevCardCount(color, type)`, `getPlayableDevCardCount(type)`,
+    `getKnightsPlayed(color)`, and `hasRolledThisTurn()` supply UI state. Card effects work before or after rolling;
+    `Player` enforces card age and one play per turn. Played cards never return to the deck.
+  * `getPublicVictoryPointCount(color)` excludes hidden Victory Point cards. `getVictoryPointCount(color)`
+    includes them immediately, for the private hand and the later win check.
 
 * **`StartingRollOff`:** rolls for starting order with an injected `Random`, through `Dice`.
   * `public StartingRollOff(Random random)`: `IllegalArgumentException` if `random` is `null`.
@@ -153,9 +172,12 @@ for each color in play during setup (Story 1); in Story 2, picking a color means
     `IllegalStateException` if the player has no playable copy (none, or only one bought this turn) or has already
     played a card this turn, and `IllegalArgumentException` for `VICTORY_POINT` (never played).
   * `public int getDevCardCount(DevCardType type)`: Every copy held, including ones bought this turn.
+  * `public int getPlayableDevCardCount(DevCardType type)`: Old copies available this turn; zero for Victory Points
+    or once a card has been played. Kept separate from the total so a newly bought copy cannot hide an old copy.
   * `public int getKnightsPlayed()`: For Largest Army.
   * `public void endTurn()`: Makes cards bought this turn playable and resets the one-card-per-turn limit.
   * `getVictoryPointCount()` also adds 1 for each Victory Point card held.
+  * `getPublicVictoryPointCount()` counts buildings alone, preserving hidden development points in the UI.
   * The development card methods throw `IllegalArgumentException` for a `null` type.
 
 ---
@@ -247,6 +269,23 @@ Handles game card reserves and initial resource payouts.
 
 
 ---
+
+#### Story 6: Development-card UI
+
+`TurnPanel` offers **Buy development card** after rolling and **View / play development cards** before or after
+rolling. `BoardView` handles the actions and highlights legal free roads or robber destinations through `BoardMap`.
+Pending effects disable competing actions; resolving a before-roll effect restores Roll rather than allowing an
+early end. The turn panel scrolls to keep every control reachable on smaller windows.
+
+`DevelopmentCardsDialog` shows only the current player's private card types, held/playable counts, total points,
+army count, and rules. New cards are disabled and Victory Points have no Play button. A purchase opens this hand
+without revealing the card type in the shared status message. Public scores exclude hidden development points.
+
+`ResourceSelectionDialog` supports Monopoly and Year of Plenty. The latter shows nonempty bank piles and counts,
+and requires two available cards for duplicate choices. Confirm performs the effect; Cancel, Escape, and window
+close do not consume a card. All new text comes from the English/Spanish bundles with locale-specific formatting.
+Desktop validation steps, including the shared mandatory-discard regression, are in
+[`docs/testing/development-cards.md`](../testing/development-cards.md).
 
 ### 3.5 Language support (i18n)
 The player picks a language on the home screen. Adding a language needs no Java changes (issue #15).

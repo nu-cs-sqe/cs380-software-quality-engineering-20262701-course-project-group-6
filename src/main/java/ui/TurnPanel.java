@@ -51,6 +51,9 @@ final class TurnPanel extends VBox {
     private final Map<BuildMode, Button> buildButtons = new EnumMap<>(BuildMode.class);
     private final Label piecesLabel = new Label();
     private final Label buildMessage = new Label();
+    private final Button buyCard = new Button();
+    private final Button viewCards = new Button();
+    private final Label deckCount = new Label();
     private final TurnListener listener;
 
     TurnPanel(GameSession game, ResourceBundle messages, TurnListener listener) {
@@ -70,7 +73,7 @@ final class TurnPanel extends VBox {
         rollLabel.setWrapText(true);
         rollLabel.setTextFill(INK);
         getChildren().addAll(turnLabel, createDice(), rollLabel, createTurnActions(), createBuildSection(),
-                createCardsSection());
+                createDevelopmentSection(), createCardsSection());
         startTurn();
     }
 
@@ -122,6 +125,18 @@ final class TurnPanel extends VBox {
         return new VBox(SPACING, cardsTitle, cards, peekHint);
     }
 
+    private VBox createDevelopmentSection() {
+        Label title = new Label(messages.getString("dev.title"));
+        title.setFont(HEADER_FONT);
+        Label cost = new Label(messages.getString("dev.cost"));
+        cost.setWrapText(true);
+        buyCard.setText(messages.getString("dev.buy"));
+        buyCard.setOnAction(event -> listener.buyDevelopmentCard());
+        viewCards.setText(messages.getString("dev.hand"));
+        viewCards.setOnAction(event -> listener.viewDevelopmentCards());
+        return new VBox(GRID_GAP, title, cost, deckCount, buyCard, viewCards);
+    }
+
     private void rollDice() {
         DiceRoll result = game.rollDice();
         firstDie.show(result.getFirstDie());
@@ -138,9 +153,19 @@ final class TurnPanel extends VBox {
     }
 
     void unlockTurn() {
-        endTurn.setDisable(false);
-        endTurn.setDefaultButton(true);
-        buildButtons.values().forEach(button -> button.setDisable(false));
+        refreshControls();
+    }
+
+    private void refreshControls() {
+        boolean pending = game.getRobberStep() != RobberStep.NONE || game.getFreeRoadsRemaining() > 0;
+        boolean canSpend = game.hasRolledThisTurn() && !pending;
+        roll.setDisable(game.hasRolledThisTurn() || pending);
+        roll.setDefaultButton(!roll.isDisabled());
+        endTurn.setDisable(!canSpend);
+        endTurn.setDefaultButton(canSpend);
+        buildButtons.values().forEach(button -> button.setDisable(!canSpend));
+        buyCard.setDisable(!canSpend);
+        viewCards.setDisable(pending);
     }
 
     void showMessage(String text) {
@@ -153,6 +178,9 @@ final class TurnPanel extends VBox {
                 game.getRoadsRemaining(current), game.getSettlementsRemaining(current),
                 game.getCitiesRemaining(current)));
         showCards();
+        deckCount.setText(new MessageFormat(messages.getString("dev.deck"), messages.getLocale())
+                .format(new Object[] {game.getDevelopmentCardsRemaining()}));
+        refreshControls();
     }
 
     private void endTurn() {
@@ -207,7 +235,7 @@ final class TurnPanel extends VBox {
             total += game.getResourceCount(color, types[column]);
         }
         cards.add(count(total), types.length + 1, row);
-        cards.add(count(game.getVictoryPointCount(color)), types.length + 2, row);
+        cards.add(count(game.getPublicVictoryPointCount(color)), types.length + 2, row);
         if (color == game.getCurrentColor()) {
             cards.add(peekArea(color, hidden), 0, row, GridPane.REMAINING, 1);
         }

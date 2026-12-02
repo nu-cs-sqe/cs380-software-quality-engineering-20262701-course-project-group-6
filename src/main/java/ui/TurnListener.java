@@ -6,4 +6,8 @@ interface TurnListener {
     void robberRolled();
 
     void turnEnded();
+
+    void buyDevelopmentCard();
+
+    void viewDevelopmentCards();
 }
