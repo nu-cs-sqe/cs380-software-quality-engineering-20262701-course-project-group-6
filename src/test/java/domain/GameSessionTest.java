@@ -987,11 +987,13 @@ public class GameSessionTest {
         giveResourcesAndBuildRoad(game, 10); // build road through GameSession to trigger longest road calculation
         assertEquals(Optional.empty(), game.getLongestRoadHolder());
         assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(2, game.getPublicVictoryPointCount(PlayerColor.WHITE));
 
         giveResourcesAndBuildRoad(game, 6);
 
         assertEquals(Optional.of(PlayerColor.WHITE), game.getLongestRoadHolder());
         assertEquals(4, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(4, game.getPublicVictoryPointCount(PlayerColor.WHITE));
     }
 
     @Test
@@ -1064,6 +1066,7 @@ public class GameSessionTest {
         game.moveRobber(9);
         assertEquals(Optional.of(PlayerColor.WHITE), game.getLargestArmyHolder());
         assertEquals(4, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(4, game.getPublicVictoryPointCount(PlayerColor.WHITE));
     }
 
     @Test
@@ -1116,6 +1119,7 @@ public class GameSessionTest {
         game.buildCity(19);
 
         assertEquals(10, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(3, game.getPublicVictoryPointCount(PlayerColor.WHITE));
         assertEquals(Optional.of(PlayerColor.WHITE), game.getWinner());
     }
 
