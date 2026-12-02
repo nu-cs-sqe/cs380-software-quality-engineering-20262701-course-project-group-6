@@ -142,7 +142,7 @@ public class GameSession {
         }
         takePieceAndPay(player, ROAD_COST, "road", player::placeRoadPiece);
         board.buildRoad(edgeId, player.getColor());
-        afterBoardOrSpecialChange();
+        recalculateLongestRoadHolder();
     }
 
     public void buildSettlement(int nodeId) {
@@ -153,6 +153,7 @@ public class GameSession {
         }
         takePieceAndPay(player, SETTLEMENT_COST, "settlement", player::placeSettlementPiece);
         board.buildSettlement(nodeId, player.getColor());
+        recalculateLongestRoadHolder();
     }
 
     public void buildCity(int nodeId) {
@@ -369,16 +370,12 @@ public class GameSession {
         }
     }
 
-    private void afterBoardOrSpecialChange() {
-        longestRoadHolder = resolveLongestRoadHolder();
-    }
-
-    private PlayerColor resolveLongestRoadHolder() {
+    private void recalculateLongestRoadHolder() {
         Map<PlayerColor, Integer> roadLengths = new EnumMap<>(PlayerColor.class);
         for (PlayerColor color : players.keySet()) {
             roadLengths.put(color, board.getLongestRoadLength(color));
         }
-        return resolveHolder(longestRoadHolder, roadLengths, MIN_LONGEST_ROAD);
+        longestRoadHolder = resolveHolder(longestRoadHolder, roadLengths, MIN_LONGEST_ROAD);
     }
 
     private PlayerColor resolveHolder(

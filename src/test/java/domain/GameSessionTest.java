@@ -984,7 +984,7 @@ public class GameSessionTest {
         game.rollDice();
         game.getBoard().buildRoad(24, PlayerColor.WHITE); // bypass GameSession to build without needing resources
         game.getBoard().buildRoad(18, PlayerColor.WHITE);
-        giveResourcesAndBuildRoad(game, 10); // build road through GameSession to trigger longest road recalculation
+        giveResourcesAndBuildRoad(game, 10); // build road through GameSession to trigger longest road calculation
         assertEquals(Optional.empty(), game.getLongestRoadHolder());
         assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
 
@@ -1001,7 +1001,7 @@ public class GameSessionTest {
         game.getBoard().buildRoad(24, PlayerColor.WHITE); // bypass GameSession to build without needing resources
         game.getBoard().buildRoad(18, PlayerColor.WHITE);
         game.getBoard().buildRoad(10, PlayerColor.WHITE);
-        giveResourcesAndBuildRoad(game, 6);
+        giveResourcesAndBuildRoad(game, 6); // build road through GameSession to trigger longest road calculation
         game.endTurn();
 
         game.rollDice();
@@ -1016,6 +1016,25 @@ public class GameSessionTest {
         assertEquals(Optional.of(PlayerColor.BLUE), game.getLongestRoadHolder());
         assertEquals(4, game.getVictoryPointCount(PlayerColor.BLUE));
         assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
+    }
+
+    @Test
+    public void BuildSettlement_BreaksHolderRoad_UpdatesHolderAccordingToTieAndFiveRule() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 1, 3, 2));
+        game.rollDice();
+        game.getBoard().buildRoad(30, PlayerColor.WHITE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(29, PlayerColor.WHITE);
+        game.getBoard().buildRoad(36, PlayerColor.WHITE);
+        giveResourcesAndBuildRoad(game, 44); // build road through GameSession to trigger longest road calculation
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLongestRoadHolder());
+        game.endTurn();
+
+        // Place an opponent settlement on node 33 to split WHITE's chain into 3 and 2
+        game.rollDice();
+        game.getBoard().buildRoad(45, PlayerColor.BLUE);
+        game.buildSettlement(33);
+
+        assertEquals(Optional.empty(), game.getLongestRoadHolder());
     }
 
     private static GameSession startedThreePlayerGame() {
