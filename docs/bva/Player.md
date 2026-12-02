@@ -307,3 +307,17 @@ cards in `ResourceCardType` order (lumber, wool, grain, brick, ore), so every ca
 | TC53 | 1 lumber and 2 ore, `nextInt(3)` returns 0 | returns `LUMBER`; 0 lumber and 2 ore left | :white_check_mark: |
 | TC54 | 1 lumber and 2 ore, `nextInt(3)` returns 2 | returns `ORE`; 1 lumber and 1 ore left | :white_check_mark: |
 | TC55 | 1 ore, `random` = `null` | `IllegalArgumentException` with a message saying a `Random` is required; still 1 ore | :white_check_mark: |
+
+### Method under test: `getPlayableDevCardCount(DevCardType type)`
+
+| ID | State | Expected output | Implemented? |
+|---|---|---|---|
+| TC56 | No knights, buy one, end turn, buy another, end turn | Playable count is 0, 0, 1, then 2; using one makes count 0 until next turn, then 1 | :white_check_mark: |
+| TC57 | Mature Victory Point card | Playable count is 0; held count stays 1 | :white_check_mark: |
+| TC59 | `getPlayableDevCardCount(null)` | `IllegalArgumentException` saying a development card type is required | :white_check_mark: |
+
+### Method under test: `getPublicVictoryPointCount()`
+
+| ID | State | Expected output | Implemented? |
+|---|---|---|---|
+| TC58 | 2 settlements; then 2 hidden VP cards and a city upgrade | Public score 2 → 3; total score 5 | :white_check_mark: |

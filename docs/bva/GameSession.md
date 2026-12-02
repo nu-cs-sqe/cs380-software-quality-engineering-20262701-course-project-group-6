@@ -382,3 +382,102 @@ All of these start from TC47 (white: 1 grain, 6 brick, 1 lumber; orange: 1 ore, 
 | TC76 | TC68 (step NONE), `endTurn()` | blue's turn; step NONE | :white_check_mark: |
 | TC77 | white rolls 7 (step MOVE), `buildRoad(24)` | `IllegalStateException` with a message saying white must finish with the robber before building; edge 24 still empty | :white_check_mark: |
 | TC78 | TC63 (robber on brick hex 4), white ends the turn, blue rolls 6 | white still has 1 brick; orange has 3 grain (hex 17 still pays) | :white_check_mark: |
+
+## Story 6: development cards
+
+The session delegates card age and the one-card limit to `Player`. Buying removes and returns the top card.
+Costs return to the bank; an unsuccessful purchase never draws a card or pays a partial cost.
+Tests use real board production to fund purchases, with injected deterministic dice and a seeded deck.
+
+### Catalog types and boundaries
+
+| Input / state | Catalog type | Values tested |
+|---|---|---|
+| Purchase resources | Counts | Vary ore, wool, and grain independently over 0, 1, 2 while the other two stay at 1: TC79, TC81, TC111–TC115; failures preserve the entire hand, bank, held development cards, deck, and turn state |
+| Deck size | Counts | 25 → 24; all cards through 1 → 0; affordable attempt at 0 |
+| Card age | Ordered states | Just bought; next turn; old and new copies together |
+| Plays per turn | Counts | 0 → 1; rejected second play; reset next turn |
+| Action timing | Ordered states | Before roll; after roll; pending robber/free-road effect; after resolution |
+| Free roads / pieces | Counts | 2, 1, 0; occupied spot; enclosed network with 1 or 0 legal edges |
+| Bank supply for Plenty | Counts | 0, 1, exactly 2, more than 2; same and different types |
+| Monopoly opponents' supply | Counts | 0, 1, multiple; all resource types; own hand/bank unchanged |
+| Query arguments | Pointer / enumeration | Valid type and color; null; unpicked color |
+| Victory Points / Knights | Counts | Public vs private score; army 0 → 1 → 2; played card removed permanently |
+
+### Methods: `buyDevelopmentCard()`, `getDevelopmentCardsRemaining()`, `getDevCardCount(color, type)`,
+`getPlayableDevCardCount(type)`, `hasRolledThisTurn()`, `endTurn()`
+
+| ID | State | Expected output | Implemented? |
+|---|---|---|---|
+| TC79 | Rolled, exactly 1 ore, 1 wool, 1 grain; top card Knight | All three cost resources become 0; bank gains 1 of each; gains top card; deck 25 → 24; playable count 0 | :white_check_mark: |
+| TC80 | Before rolling | Rolled flag false; purchase throws, deck stays 25 | :white_check_mark: |
+| TC81 | Rolled, 0 ore, 1 wool, 1 grain | Throws; entire hand, bank, held development cards, deck, and turn state unchanged | :white_check_mark: |
+| TC111 | Rolled, 1 ore, 0 wool, 1 grain | Throws; entire hand, bank, held development cards, deck, and turn state unchanged | :white_check_mark: |
+| TC112 | After an earlier purchase, rolled with 1 ore, 1 wool, 0 grain | Throws; entire hand, bank, held development cards, deck, and turn state unchanged | :white_check_mark: |
+| TC113 | Rolled, 2 ore, 1 wool, 1 grain | Pays exactly the cost; keeps 1 ore; receives top card; other hand/bank piles unchanged | :white_check_mark: |
+| TC114 | Rolled, 1 ore, 2 wool, 1 grain | Pays exactly the cost; keeps 1 wool; receives top card; other hand/bank piles unchanged | :white_check_mark: |
+| TC115 | Rolled, 1 ore, 1 wool, 2 grain | Pays exactly the cost; keeps 1 grain; receives top card; other hand/bank piles unchanged | :white_check_mark: |
+| TC82 | Buy Knight, finish turn, rotate back | Card playable count 1 before rolling next turn | :white_check_mark: |
+| TC83 | Buy Victory Point | Score immediately 2 → 3; playable count stays 0 | :white_check_mark: |
+
+### Methods: `playKnight()`, `getKnightsPlayed(color)`, `rollDice()`
+
+| ID | State | Expected output | Implemented? |
+|---|---|---|---|
+| TC84 | Mature Knight, before or after roll | Consumed permanently; army 0 → 1; MOVE then STEAL; roll flag unchanged | :white_check_mark: |
+| TC85 | Mature Knight, over 7 resources | No discards; hand unchanged until stealing | :white_check_mark: |
+| TC86 | Knight before roll, movement pending | Rolling throws without setting rolled flag; after movement normal roll and end work | :white_check_mark: |
+| TC87 | Knight bought this turn | Play throws; count 1, army 0, robber NONE | :white_check_mark: |
+| TC88 | No Knight held | Play throws; robber NONE | :white_check_mark: |
+| TC89 | Rolled 7, still resolving robber, mature Knight held | Play and buy throw; Knight count and army unchanged | :white_check_mark: |
+| TC90 | Colors not picked | Play throws `IllegalStateException` | :white_check_mark: |
+
+### Method: `playYearOfPlenty(first, second)`
+
+| ID | State | Expected output | Implemented? |
+|---|---|---|---|
+| TC91 | Mature card, bank has ore/wool; choose different or same type | Exactly 2 cards transfer from bank, card consumed, deck unchanged | :white_check_mark: |
+| TC92 | Already played Year of Plenty this turn | Throws; no wool transferred | :white_check_mark: |
+| TC93 | Bank has 0 or 1 brick, request 2 brick | Throws atomically; card retained; retry ore/ore succeeds | :white_check_mark: |
+| TC94 | Wool available, brick unavailable; choose wool/brick | Throws before any transfer; card retained | :white_check_mark: |
+| TC95 | First or second choice null | `IllegalArgumentException`; card retained | :white_check_mark: |
+
+### Method: `playMonopoly(type)`
+
+| ID | State | Expected output | Implemented? |
+|---|---|---|---|
+| TC96 | Each of the 5 types; opponents hold 0, 1 or multiple cards | All opponents' chosen cards transfer, own cards retained; bank/deck unchanged; card consumed | :white_check_mark: |
+| TC97 | Null type | `IllegalArgumentException`; Monopoly retained | :white_check_mark: |
+
+### Methods: `playRoadBuilding()`, `placeFreeRoad(edgeId)`, `getFreeRoadsRemaining()`
+
+| ID | State | Expected output | Implemented? |
+|---|---|---|---|
+| TC98 | Mature card, before or after rolling, 13 pieces left | Card consumed; 2 → 1 → 0 free placements; legal roads placed, no resources spent, deck unchanged | :white_check_mark: |
+| TC99 | Free roads pending, occupied edge 25 | Throws; no reserve or free placement used | :white_check_mark: |
+| TC100 | No free roads pending | Placement throws; pending count 0 | :white_check_mark: |
+| TC101 | 0 or 1 road pieces left | Consume card; place only remaining pieces; can roll and end afterward | :white_check_mark: |
+| TC102 | 2 then 1 free roads pending before roll | Rolling or playing another card throws until both placed | :white_check_mark: |
+| TC103 | Free roads pending after roll | End, purchase, and paid building throw; pending count unchanged | :white_check_mark: |
+
+### Method: `getPublicVictoryPointCount(color)`
+
+| ID | State | Expected output | Implemented? |
+|---|---|---|---|
+| TC104 | White buys Victory Point, buildings unchanged | Public score remains 2; private total is 3 | :white_check_mark: |
+
+### Additional placement and supply boundaries
+
+| ID | Method / state | Expected output | Implemented? |
+|---|---|---|---|
+| TC105 | `playYearOfPlenty`: bank has exactly 1 brick (mixed request) or 2 brick (same-type request) | Choice succeeds and empties brick pile | :white_check_mark: |
+| TC106 | `playRoadBuilding` / `placeFreeRoad`: network enclosed by opponents, 0 or 1 legal edges left | Completes immediately or after last edge; unused placements expire; turn can proceed | :white_check_mark: |
+
+TC106 uses package-private edge placement to arrange the enclosed board boundary without a long preceding game.
+
+| ID | Method / state | Expected output | Implemented? |
+|---|---|---|---|
+| TC107 | `buyDevelopmentCard`: buy all 25 cards through normal production and payments, then try an affordable purchase | Throws; all resources, held development cards, and bank piles unchanged; deck stays 0 | :white_check_mark: |
+| TC108 | `playKnight`: one old and one just-bought Knight | Old copy plays; new copy waits; next turn new copy becomes playable | :white_check_mark: |
+| TC109 | `playKnight`: two mature Knights | Only one plays this turn; second retained and playable on next turn | :white_check_mark: |
+| TC110 | Development-card queries with null type/color or unpicked RED | `IllegalArgumentException`; no state changes | :white_check_mark: |
