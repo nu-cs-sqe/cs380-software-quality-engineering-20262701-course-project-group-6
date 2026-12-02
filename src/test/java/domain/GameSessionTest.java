@@ -978,6 +978,22 @@ public class GameSessionTest {
         assertEquals(3, game.getResourceCount(PlayerColor.ORANGE, ResourceCardType.GRAIN));
     }
 
+    @Test
+    public void BuildRoad_FourVsFiveSegments_AwardsLongestRoadAtFive() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 3));
+        game.rollDice();
+        game.getBoard().buildRoad(24, PlayerColor.WHITE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(18, PlayerColor.WHITE);
+        giveResourcesAndBuildRoad(game, 10); // build road through GameSession to trigger longest road recalculation
+        assertEquals(Optional.empty(), game.getLongestRoadHolder());
+        assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
+
+        giveResourcesAndBuildRoad(game, 6);
+
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLongestRoadHolder());
+        assertEquals(4, game.getVictoryPointCount(PlayerColor.WHITE));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
@@ -1036,5 +1052,24 @@ public class GameSessionTest {
             supply.put(type, game.getBankResourceCount(type));
         }
         return supply;
+    }
+
+    private static void giveResourcesAndBuildRoad(GameSession game, int edgeId) {
+        Player current = playerByColor(game, game.getCurrentColor());
+        current.collectResource(ResourceCardType.BRICK, 1);
+        current.collectResource(ResourceCardType.LUMBER, 1);
+        game.buildRoad(edgeId);
+    }
+
+    private static Player playerByColor(GameSession game, PlayerColor color) {
+        try {
+            var field = GameSession.class.getDeclaredField("players");
+            field.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            Map<PlayerColor, Player> map = (Map<PlayerColor, Player>) field.get(game);
+            return map.get(color);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
     }
 }

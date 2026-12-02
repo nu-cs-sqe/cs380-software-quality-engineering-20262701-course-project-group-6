@@ -8,12 +8,15 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.EnumMap;
 
 public class GameSession {
     private static final int MIN_PLAYERS = 3;
     private static final int MAX_PLAYERS = 4;
     private static final int ROBBER_ROLL = 7;
     private static final int SAFE_HAND_SIZE = 7;
+    private static final int MIN_LONGEST_ROAD = 5;
+    private static final int SPECIAL_CARD_POINTS = 2;
     private static final Map<ResourceCardType, Integer> ROAD_COST =
             Map.of(ResourceCardType.BRICK, 1, ResourceCardType.LUMBER, 1);
     private static final Map<ResourceCardType, Integer> SETTLEMENT_COST = Map.of(ResourceCardType.BRICK, 1,
@@ -34,6 +37,7 @@ public class GameSession {
     private RobberStep robberStep = RobberStep.NONE;
     private final Map<PlayerColor, Integer> discardsOwed = new LinkedHashMap<>();
     private Set<PlayerColor> stealTargets = Set.of();
+    private PlayerColor longestRoadHolder;
 
     public GameSession(int playerCount, Random random) {
         this(playerCount, random, diceFor(random));
@@ -101,6 +105,10 @@ public class GameSession {
         return getTurnOrder().get(currentTurnIndex);
     }
 
+    public Optional<PlayerColor> getLongestRoadHolder() {
+        return Optional.ofNullable(longestRoadHolder);
+    }
+
     public DiceRoll rollDice() {
         requirePlaying();
         if (rolledThisTurn) {
@@ -134,6 +142,7 @@ public class GameSession {
         }
         takePieceAndPay(player, ROAD_COST, "road", player::placeRoadPiece);
         board.buildRoad(edgeId, player.getColor());
+        afterBoardOrSpecialChange();
     }
 
     public void buildSettlement(int nodeId) {
@@ -238,7 +247,11 @@ public class GameSession {
     }
 
     public int getVictoryPointCount(PlayerColor color) {
-        return playerFor(color).getVictoryPointCount();
+        int points = playerFor(color).getVictoryPointCount();
+        if (color == longestRoadHolder) {
+            points += SPECIAL_CARD_POINTS;
+        }
+        return points;
     }
 
     public int getBankResourceCount(ResourceCardType type) {
@@ -354,5 +367,51 @@ public class GameSession {
         if (pickOrder.isEmpty() || players.size() == playerCount) {
             throw new IllegalStateException("Players are not picking colors");
         }
+    }
+
+    private void afterBoardOrSpecialChange() {
+        longestRoadHolder = resolveLongestRoadHolder();
+    }
+
+    private PlayerColor resolveLongestRoadHolder() {
+        Map<PlayerColor, Integer> roadLengths = new EnumMap<>(PlayerColor.class);
+        for (PlayerColor color : players.keySet()) {
+            roadLengths.put(color, board.getLongestRoadLength(color));
+        }
+        return resolveHolder(longestRoadHolder, roadLengths, MIN_LONGEST_ROAD);
+    }
+
+    private PlayerColor resolveHolder(
+            PlayerColor currentHolder, Map<PlayerColor, Integer> scores, int minimum) {
+        int maxScore = maxScore(scores);
+        if (maxScore < minimum) {
+            return null;
+        }
+        List<PlayerColor> leaders = topScorers(scores, maxScore);
+        if (currentHolder == null) {
+            return leaders.size() == 1 ? leaders.get(0) : null;
+        }
+        int holderScore = scores.getOrDefault(currentHolder, 0);
+        if (maxScore > holderScore) {
+            return leaders.size() == 1 ? leaders.get(0) : currentHolder;
+        }
+        return currentHolder;
+    }
+
+    private int maxScore(Map<PlayerColor, Integer> scores) {
+        int max = 0;
+        for (int score : scores.values()) {
+            if (score > max) {
+                max = score;
+            }
+        }
+        return max;
+    }
+
+    private List<PlayerColor> topScorers(Map<PlayerColor, Integer> scores, int targetScore) {
+        return scores.entrySet().stream()
+                .filter(entry -> entry.getValue() == targetScore)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
     }
 }
