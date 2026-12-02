@@ -146,7 +146,6 @@ public class GameSession {
         }
         recalculateLargestArmy();
         rolledThisTurn = false;
-        playerFor(getCurrentColor()).endTurn();
         currentTurnIndex = (currentTurnIndex + 1) % playerCount;
         checkWinner(getCurrentColor());
     }
@@ -422,9 +421,8 @@ public class GameSession {
         if (currentHolder == null) {
             return leaders.size() == 1 ? leaders.get(0) : null;
         }
-        int holderScore = scores.getOrDefault(currentHolder, 0);
-        if (maxScore > holderScore) {
-            return leaders.size() == 1 ? leaders.get(0) : currentHolder;
+        if (!leaders.contains(currentHolder)) {
+            return leaders.size() == 1 ? leaders.get(0) : null;
         }
         return currentHolder;
     }
@@ -432,9 +430,7 @@ public class GameSession {
     private int maxScore(Map<PlayerColor, Integer> scores) {
         int max = 0;
         for (int score : scores.values()) {
-            if (score > max) {
-                max = score;
-            }
+            max = Math.max(max, score);
         }
         return max;
     }

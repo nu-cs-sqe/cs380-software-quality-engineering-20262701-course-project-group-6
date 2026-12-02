@@ -1029,12 +1029,21 @@ public class GameSessionTest {
         assertEquals(Optional.of(PlayerColor.WHITE), game.getLongestRoadHolder());
         game.endTurn();
 
-        // Place an opponent settlement on node 33 to split WHITE's chain into 3 and 2
+        // Place an opponent settlement on node 33 to split WHITE's chain into 3 and 2, take longest road and win
         game.rollDice();
+        Player blue = playerByColor(game, PlayerColor.BLUE);
+        for (int i = 0; i < 5; i++) {
+            blue.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        game.getBoard().buildRoad(59, PlayerColor.BLUE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(64, PlayerColor.BLUE);
+        game.getBoard().buildRoad(70, PlayerColor.BLUE);
         game.getBoard().buildRoad(45, PlayerColor.BLUE);
         game.buildSettlement(33);
 
-        assertEquals(Optional.empty(), game.getLongestRoadHolder());
+        assertEquals(Optional.of(PlayerColor.BLUE), game.getLongestRoadHolder());
+        assertEquals(10, game.getVictoryPointCount(PlayerColor.BLUE));
+        assertEquals(Optional.of(PlayerColor.BLUE), game.getWinner());
     }
 
     @Test
