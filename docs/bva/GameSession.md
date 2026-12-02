@@ -515,11 +515,11 @@ turn waits until the start of that player's own turn. Once a winner is set, furt
 
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
-| TC79 111 | Player reaches a continuous road of 4 vs 5 segments | At 4: holder is empty, +0 VP; at 5: holder is that player, +2 VP | :white_check_mark: |
-| TC80 112| Current holder has road length 5; opponent ties at 5, then reaches 6 | Tie at 5: holder keeps card; at 6: opponent takes card (+2 VP each) | :white_check_mark: |
-| TC81 113| Opponent places a settlement breaking holder's road | Longest road is given to opponent and wins | :white_check_mark: |
-| TC82 114| Player plays 2 vs. 3 Knight cards | At 2: holder is empty, +0 VP; at 3: holder is that player, +2 VP | :white_check_mark: |
-| TC83 115| Current holder has 3 knights; opponent ties at 3, then reaches 4 | Tie at 3: holder keeps card; at 4: opponent takes card (+2 VP each) | :white_check_mark: |
-| TC84 116| Current player reaches 9 VP vs 10 VP on their own turn | At 9: no winner; at 10: `winner` is current player | :white_check_mark: |
-| TC85 117| Another player reaches 10 VP on current player's turn, then turn passes to that player | Not winner during other player's turn; becomes `winner` at start of own turn if still ≥ 10 | :white_check_mark: |
-| TC86 118| Game already has a winner; `rollDice()`, `buildRoad(...)`, or `endTurn()` called | Throws `IllegalStateException` and state does not advance | :white_check_mark: |
+| TC111 | Player reaches a continuous road of 4 vs 5 segments | At 4: holder is empty, +0 VP; at 5: holder is that player, +2 VP | :white_check_mark: |
+| TC112 | Current holder has road length 5; opponent ties at 5, then reaches 6 | Tie at 5: holder keeps card; at 6: opponent takes card (+2 VP each) | :white_check_mark: |
+| TC113 | Opponent places a settlement breaking holder's road | Longest road is given to opponent and wins | :white_check_mark: |
+| TC114 | Player plays 2 vs. 3 Knight cards | At 2: holder is empty, +0 VP; at 3: holder is that player, +2 VP | :white_check_mark: |
+| TC115 | Current holder has 3 knights; opponent ties at 3, then reaches 4 | Tie at 3: holder keeps card; at 4: opponent takes card (+2 VP each) | :white_check_mark: |
+| TC116 | Current player reaches 9 VP vs 10 VP on their own turn | At 9: no winner; at 10: `winner` is current player | :white_check_mark: |
+| TC117 | Another player reaches 10 VP on current player's turn, then turn passes to that player | Not winner during other player's turn; becomes `winner` at start of own turn if still ≥ 10 | :white_check_mark: |
+| TC118 | Game already has a winner; `rollDice()`, `buildRoad(...)`, or `endTurn()` called | Throws `IllegalStateException` and state does not advance | :white_check_mark: |
