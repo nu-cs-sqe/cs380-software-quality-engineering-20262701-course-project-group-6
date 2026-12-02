@@ -154,7 +154,9 @@ final class BoardView extends BorderPane implements TurnListener {
         } else {
             boardMap.clearSpots();
             turnPanel.refresh();
-            turnPanel.unlockTurn();
+            if (game.getWinner().isEmpty()) {
+                turnPanel.unlockTurn();
+            }
         }
     }
 

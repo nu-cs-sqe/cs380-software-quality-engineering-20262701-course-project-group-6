@@ -50,6 +50,8 @@ final class TurnPanel extends VBox {
     private final GridPane cards = new GridPane();
     private final Map<BuildMode, Button> buildButtons = new EnumMap<>(BuildMode.class);
     private final Label piecesLabel = new Label();
+    private final Label longestRoadLabel = new Label();
+    private final Label largestArmyLabel = new Label();
     private final Label buildMessage = new Label();
     private final Button buyCard = new Button();
     private final Button viewCards = new Button();
@@ -72,8 +74,12 @@ final class TurnPanel extends VBox {
         turnLabel.setWrapText(true);
         rollLabel.setWrapText(true);
         rollLabel.setTextFill(INK);
+        longestRoadLabel.setTextFill(INK);
+        longestRoadLabel.setWrapText(true);
+        largestArmyLabel.setTextFill(INK);
+        largestArmyLabel.setWrapText(true);
         getChildren().addAll(turnLabel, createDice(), rollLabel, createTurnActions(), createBuildSection(),
-                createDevelopmentSection(), createCardsSection());
+                createDevelopmentSection(), createCardsSection(), longestRoadLabel, largestArmyLabel);
         startTurn();
     }
 
@@ -180,7 +186,9 @@ final class TurnPanel extends VBox {
         showCards();
         deckCount.setText(new MessageFormat(messages.getString("dev.deck"), messages.getLocale())
                 .format(new Object[] {game.getDevelopmentCardsRemaining()}));
+        updateSpecialCards();
         refreshControls();
+        applyWinnerState();
     }
 
     private void endTurn() {
@@ -289,5 +297,32 @@ final class TurnPanel extends VBox {
 
     private String colorName(PlayerColor color) {
         return messages.getString("color." + color.name());
+    }
+
+    private void updateSpecialCards() {
+        String roadHolder = game.getLongestRoadHolder()
+                .map(this::colorName)
+                .orElseGet(() -> messages.getString("special.none"));
+        longestRoadLabel.setText(MessageFormat.format(messages.getString("special.longestRoad"), roadHolder));
+
+        String armyHolder = game.getLargestArmyHolder()
+                .map(this::colorName)
+                .orElseGet(() -> messages.getString("special.none"));
+        largestArmyLabel.setText(MessageFormat.format(messages.getString("special.largestArmy"), armyHolder));
+    }
+
+    private void applyWinnerState() {
+        game.getWinner().ifPresent(winner -> {
+            String announcement = MessageFormat.format(messages.getString("game.winner"), colorName(winner));
+            turnLabel.setText(announcement);
+            buildMessage.setText(announcement);
+            rollLabel.setText("");
+            roll.setDisable(true);
+            endTurn.setDisable(true);
+            endTurn.setDefaultButton(false);
+            buildButtons.values().forEach(button -> button.setDisable(true));
+            buyCard.setDisable(true);
+            viewCards.setDisable(true);
+        });
     }
 }
