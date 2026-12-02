@@ -1095,6 +1095,23 @@ public class GameSessionTest {
         assertEquals(Optional.of(PlayerColor.WHITE), game.getWinner());
     }
 
+    @Test
+    public void EndTurn_OtherPlayerHasTenPoints_WinsWhenOwnTurnStarts() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 3));
+        game.rollDice();
+        Player blue = playerByColor(game, PlayerColor.BLUE);
+        for (int i = 0; i < 8; i++) {
+            blue.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        assertEquals(10, game.getVictoryPointCount(PlayerColor.BLUE));
+        assertEquals(Optional.empty(), game.getWinner());
+
+        game.endTurn();
+
+        assertEquals(PlayerColor.BLUE, game.getCurrentColor());
+        assertEquals(Optional.of(PlayerColor.BLUE), game.getWinner());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

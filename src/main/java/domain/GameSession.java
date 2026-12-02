@@ -146,6 +146,7 @@ public class GameSession {
         rolledThisTurn = false;
         playerFor(getCurrentColor()).endTurn();
         currentTurnIndex = (currentTurnIndex + 1) % playerCount;
+        checkWinner(getCurrentColor());
     }
 
     public void buildRoad(int edgeId) {
