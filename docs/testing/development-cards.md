@@ -19,7 +19,10 @@ Repeat the checks in English and Spanish. The turn panel and private hand scroll
 1. Roll seven when at least one player holds more than seven resource cards.
 2. With zero or too few selected, try the discard window's close control and Escape. The dialog must remain open.
 3. Select exactly the required count and try closing again. Explicit **Discard** confirmation is still required.
-4. Confirm each player's discard, move the robber, and resolve any steal. **End turn** must become available.
+4. While the discard dialog is open, close the main board window and choose **Keep playing**. Repeat and close
+   the quit prompt instead. The same discard selection must remain open, with no resource or turn-state changes.
+5. Confirm each player's discard, move the robber, and resolve any steal. The board must become enabled and
+   **End turn** must become available.
 
 The discard dialog blocks native window close requests as well as dialog close requests until confirmation.
 Consuming only a dialog close event is insufficient: the native window can still close independently.

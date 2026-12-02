@@ -18,6 +18,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.stage.Modality;
 
 import java.text.MessageFormat;
 import java.util.LinkedHashMap;
@@ -160,8 +161,12 @@ final class BoardView extends BorderPane implements TurnListener {
     private void discardNext() {
         Map<PlayerColor, Integer> owed = game.getDiscardsOwed();
         PlayerColor color = game.getTurnOrder().stream().filter(owed::containsKey).findFirst().orElseThrow();
-        new DiscardDialog(game, color, owed.get(color), messages).showAndWait()
-                .ifPresent(cards -> game.discard(color, cards));
+        DiscardDialog dialog = new DiscardDialog(game, color, owed.get(color), messages);
+        dialog.initOwner(getScene().getWindow());
+        dialog.initModality(Modality.NONE);
+        setDisable(true);
+        dialog.showAndWait().ifPresent(cards -> game.discard(color, cards));
+        setDisable(false);
         turnPanel.refresh();
         continueRobber();
     }
