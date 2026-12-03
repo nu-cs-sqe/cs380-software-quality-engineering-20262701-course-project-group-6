@@ -147,6 +147,11 @@ class ManualBoardTest {
         assertEquals(Optional.of(PlayerColor.WHITE), board.getEdges().get(71).getRoadColor());
     }
 
+    @Test
+    void PlaceSetupRoad_OccupiedEdge_LeavesRoadsUnchanged() {
+        assertRoadRejected(0, 0);
+    }
+
     private static void assertSettlementRejected(int nodeId) {
         GameBoard board = new GameBoard(new BeginnerLayout());
         board.placeSetupSettlement(0, PlayerColor.BLUE);
@@ -156,5 +161,16 @@ class ManualBoardTest {
         assertEquals(1, board.getNodes().stream().filter(Node::isOccupied).count());
         assertTrue(board.getStartingResourceNodes().isEmpty());
         assertTrue(board.getSetupSettlementSpots().contains(53));
+    }
+
+    private static void assertRoadRejected(int nodeId, int edgeId) {
+        GameBoard board = new GameBoard(new BeginnerLayout());
+        board.placeSetupSettlement(0, PlayerColor.WHITE);
+        board.placeSetupSettlement(6, PlayerColor.BLUE);
+        board.placeSetupRoad(0, 0, PlayerColor.WHITE);
+
+        assertThrows(IllegalStateException.class, () -> board.placeSetupRoad(edgeId, nodeId, PlayerColor.WHITE));
+
+        assertEquals(1, board.getEdges().stream().filter(Edge::isOccupied).count());
     }
 }
