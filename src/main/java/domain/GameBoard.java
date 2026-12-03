@@ -190,6 +190,24 @@ public class GameBoard {
         return spots;
     }
 
+    public Set<Integer> getSetupSettlementSpots() {
+        Set<Integer> spots = new TreeSet<>();
+        for (Node corner : nodes.values()) {
+            if (!corner.isOccupied() && !isNextToBuilding(corner)) {
+                spots.add(corner.getId());
+            }
+        }
+        return spots;
+    }
+
+    public void placeSetupSettlement(int nodeId, PlayerColor color) {
+        requireColor(color);
+        if (!getSetupSettlementSpots().contains(nodeId)) {
+            throw new IllegalStateException("Node " + nodeId + " is not a legal setup settlement for " + color);
+        }
+        nodes.get(nodeId).placeBuilding(BuildingType.SETTLEMENT, color);
+    }
+
     public void buildRoad(int edgeId, PlayerColor color) {
         if (!getRoadSpots(color).contains(edgeId)) {
             throw new IllegalStateException("Edge " + edgeId + " is not a legal spot for a " + color + " road");

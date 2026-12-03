@@ -1,6 +1,7 @@
 package domain;
 
 import org.junit.jupiter.api.Test;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,5 +28,21 @@ class ManualBoardTest {
                 () -> new GameBoard(null));
 
         assertEquals("layout cannot be null", error.getMessage());
+    }
+
+    @Test
+    void GetSetupSettlementSpots_EmptyThenOccupied_EnforcesDistanceWithoutRoads() {
+        GameBoard board = new GameBoard(new BeginnerLayout());
+        Set<Integer> original = board.getSetupSettlementSpots();
+        assertEquals(54, original.size());
+        board.placeSetupSettlement(0, PlayerColor.WHITE);
+
+        Set<Integer> spots = board.getSetupSettlementSpots();
+        assertEquals(51, spots.size());
+        assertTrue(spots.contains(53));
+        assertTrue(spots.stream().noneMatch(Set.of(0, 1, 8)::contains));
+        spots.clear();
+        assertEquals(51, board.getSetupSettlementSpots().size());
+        assertEquals(54, original.size());
     }
 }
