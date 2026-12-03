@@ -154,6 +154,7 @@ public class GameSession {
     }
 
     public DevCardType buyDevelopmentCard() {
+        requireGameNotOver();
         Player player = playerWhoRolled("buying a development card");
         requireAffordable(player, DEVELOPMENT_CARD_COST, "development card");
         DevCardType card = bank.withdrawDevelopmentCard();
@@ -163,12 +164,14 @@ public class GameSession {
     }
 
     public void playKnight() {
+        requireGameNotOver();
         playerReadyForCard().useDevCard(DevCardType.KNIGHT);
         robberStep = RobberStep.MOVE;
         recalculateLargestArmy();
     }
 
     public void playRoadBuilding() {
+        requireGameNotOver();
         Player player = playerReadyForCard();
         player.useDevCard(DevCardType.ROAD_BUILDING);
         freeRoadsRemaining = Math.min(ROAD_BUILDING_ROADS, player.getRoadsRemaining());
@@ -204,6 +207,7 @@ public class GameSession {
     }
 
     public void playYearOfPlenty(ResourceCardType first, ResourceCardType second) {
+        requireGameNotOver();
         Player player = playerReadyForCard();
         ResourceArguments.requireType(first);
         ResourceArguments.requireType(second);
@@ -223,6 +227,7 @@ public class GameSession {
     }
 
     public void playMonopoly(ResourceCardType type) {
+        requireGameNotOver();
         Player player = playerReadyForCard();
         ResourceArguments.requireType(type);
         player.useDevCard(DevCardType.MONOPOLY);

@@ -1152,6 +1152,7 @@ public class GameSessionTest {
         game.getBoard().buildRoad(29, PlayerColor.WHITE);
         game.getBoard().buildRoad(36, PlayerColor.WHITE);
         giveResourcesAndBuildRoad(game, 44); // build road through GameSession to trigger longest road calculation
+        int deckBefore = game.getDevelopmentCardsRemaining();
 
         IllegalStateException exception = assertThrows(IllegalStateException.class, game::endTurn);
         assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
@@ -1163,6 +1164,17 @@ public class GameSessionTest {
         assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
         exception = assertThrows(IllegalStateException.class, () -> game.buildCity(29));
         assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, game::buyDevelopmentCard);
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, game::playKnight);
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, game::playRoadBuilding);
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.playYearOfPlenty(ResourceCardType.BRICK, ResourceCardType.BRICK));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.playMonopoly(ResourceCardType.BRICK));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        assertEquals(deckBefore, game.getDevelopmentCardsRemaining());
     }
 
     private static GameSession startedThreePlayerGame() {
