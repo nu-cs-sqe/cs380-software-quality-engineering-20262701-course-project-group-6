@@ -184,6 +184,17 @@ class ManualBoardTest {
         assertTrue(board.getEdges().stream().noneMatch(Edge::isOccupied));
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 54})
+    void PlaceSetupRoad_InvalidNodeId_LeavesRoadsUnchanged(int nodeId) {
+        GameBoard board = new GameBoard(new BeginnerLayout());
+        board.placeSetupSettlement(0, PlayerColor.WHITE);
+
+        assertThrows(IllegalArgumentException.class, () -> board.placeSetupRoad(0, nodeId, PlayerColor.WHITE));
+
+        assertTrue(board.getEdges().stream().noneMatch(Edge::isOccupied));
+    }
+
     private static void assertSettlementRejected(int nodeId) {
         GameBoard board = new GameBoard(new BeginnerLayout());
         board.placeSetupSettlement(0, PlayerColor.BLUE);

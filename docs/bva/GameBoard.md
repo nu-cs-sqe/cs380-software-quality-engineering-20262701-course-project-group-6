@@ -343,4 +343,4 @@ own settlement. The second settlement becomes the resource star; a third initial
 | TC86 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects an intersection without a settlement | Setup road rejects an intersection without a settlement | :white_check_mark: |
 | TC87 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects edge IDs -1 and 72 without mutation | Setup road rejects edge IDs -1 and 72 without mutation | :white_check_mark: |
 | TC88 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects a null color without mutation | Setup road rejects a null color without mutation | :white_check_mark: |
-| TC89 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects settlement IDs -1 and 54 without mutation | Setup road rejects settlement IDs -1 and 54 without mutation | :x: |
+| TC89 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects settlement IDs -1 and 54 without mutation | Setup road rejects settlement IDs -1 and 54 without mutation | :white_check_mark: |
