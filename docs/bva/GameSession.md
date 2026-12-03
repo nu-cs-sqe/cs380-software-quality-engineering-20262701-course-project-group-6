@@ -529,3 +529,4 @@ turn waits until the start of that player's own turn. Once a winner is set, furt
 | TC120 | Current player has 8 VP and plays 3rd Knight to earn Largest Army on their own turn | Largest Army awarded (+2 VP); total becomes 10 VP; `winner` is current player | :white_check_mark: |
 | TC121 | `placeFreeRoad` extends player's continuous road from 4 to 5 segments (below 10 VP) | Longest Road awarded to player (+2 VP); no winner yet | :white_check_mark: |
 | TC122 | `placeFreeRoad` extends player's continuous road from 4 to 5 segments and brings total to 10 VP | Longest Road awarded (+2 VP); total becomes 10 VP; `winner` is current player | :white_check_mark: |
+| TC123 | Game already has a winner; buying or playing dev cards | Throws `IllegalStateException`; deck and game state do not change | :white_check_mark: |

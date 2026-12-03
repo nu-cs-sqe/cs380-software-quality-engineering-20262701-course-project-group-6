@@ -1152,7 +1152,6 @@ public class GameSessionTest {
         game.getBoard().buildRoad(29, PlayerColor.WHITE);
         game.getBoard().buildRoad(36, PlayerColor.WHITE);
         giveResourcesAndBuildRoad(game, 44); // build road through GameSession to trigger longest road calculation
-        int deckBefore = game.getDevelopmentCardsRemaining();
 
         IllegalStateException exception = assertThrows(IllegalStateException.class, game::endTurn);
         assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
@@ -1164,17 +1163,6 @@ public class GameSessionTest {
         assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
         exception = assertThrows(IllegalStateException.class, () -> game.buildCity(29));
         assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
-        exception = assertThrows(IllegalStateException.class, game::buyDevelopmentCard);
-        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
-        exception = assertThrows(IllegalStateException.class, game::playKnight);
-        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
-        exception = assertThrows(IllegalStateException.class, game::playRoadBuilding);
-        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
-        exception = assertThrows(IllegalStateException.class, () -> game.playYearOfPlenty(ResourceCardType.BRICK, ResourceCardType.BRICK));
-        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
-        exception = assertThrows(IllegalStateException.class, () -> game.playMonopoly(ResourceCardType.BRICK));
-        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
-        assertEquals(deckBefore, game.getDevelopmentCardsRemaining());
     }
 
     @Test
@@ -1274,6 +1262,35 @@ public class GameSessionTest {
         assertEquals(Optional.of(PlayerColor.WHITE), game.getLongestRoadHolder());
         assertEquals(10, game.getVictoryPointCount(PlayerColor.WHITE));
         assertEquals(Optional.of(PlayerColor.WHITE), game.getWinner());
+    }
+
+    @Test
+    public void DevCardActions_AfterWinnerSet_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 1));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 6; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        game.getBoard().buildRoad(30, PlayerColor.WHITE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(29, PlayerColor.WHITE);
+        game.getBoard().buildRoad(36, PlayerColor.WHITE);
+        giveResourcesAndBuildRoad(game, 44); // build road through GameSession to trigger longest road calculation
+        int deckBefore = game.getDevelopmentCardsRemaining();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, game::buyDevelopmentCard);
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, game::playKnight);
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, game::playRoadBuilding);
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> {
+            game.playYearOfPlenty(ResourceCardType.BRICK, ResourceCardType.BRICK);
+        });
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.playMonopoly(ResourceCardType.BRICK));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        assertEquals(deckBefore, game.getDevelopmentCardsRemaining());
     }
 
     private static GameSession startedThreePlayerGame() {
