@@ -65,6 +65,11 @@ class ManualBoardTest {
         assertSettlementRejected(nodeId);
     }
 
+    @Test
+    void PlaceSetupSettlement_OccupiedNode_LeavesBoardUnchanged() {
+        assertSettlementRejected(0);
+    }
+
     private static void assertSettlementRejected(int nodeId) {
         GameBoard board = new GameBoard(new BeginnerLayout());
         board.placeSetupSettlement(0, PlayerColor.BLUE);
