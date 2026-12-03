@@ -193,6 +193,7 @@ public class GameSession {
         freeRoadsRemaining--;
         finishFreeRoadsIfBlocked();
         recalculateLongestRoad();
+        checkWinner(getCurrentColor());
     }
 
     public int getFreeRoadsRemaining() {
