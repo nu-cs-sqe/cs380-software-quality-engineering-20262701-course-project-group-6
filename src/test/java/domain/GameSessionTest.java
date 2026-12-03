@@ -1206,6 +1206,29 @@ public class GameSessionTest {
         assertTrue(game.getDevelopmentCardsRemaining() < deckBefore);
     }
 
+    @Test
+    public void PlayKnight_ThirdKnightReachesTenPointsViaLargestArmy_SetsWinnerImmediately() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 2));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 6; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        white.collectDevCard(DevCardType.KNIGHT);
+        white.collectDevCard(DevCardType.KNIGHT);
+        white.collectDevCard(DevCardType.KNIGHT);
+        playKnights(white, 2);
+        assertEquals(8, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.empty(), game.getWinner());
+
+        game.playKnight();
+        game.moveRobber(0);
+
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLargestArmyHolder());
+        assertEquals(10, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getWinner());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

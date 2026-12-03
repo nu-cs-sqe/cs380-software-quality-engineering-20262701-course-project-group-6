@@ -169,6 +169,7 @@ public class GameSession {
         playerReadyForCard().useDevCard(DevCardType.KNIGHT);
         robberStep = RobberStep.MOVE;
         recalculateLargestArmy();
+        checkWinner(getCurrentColor());
     }
 
     public void playRoadBuilding() {
