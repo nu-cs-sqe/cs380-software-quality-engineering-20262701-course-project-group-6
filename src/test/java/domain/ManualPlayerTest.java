@@ -45,4 +45,15 @@ class ManualPlayerTest {
             assertEquals(pairs, player.getVictoryPointCount());
         }
     }
+
+    @Test
+    void PlaceCityPiece_NoStartingSettlement_ThrowsWithoutUsingPieces() {
+        Player player = Player.forManualSetup(PlayerColor.WHITE);
+
+        assertThrows(IllegalStateException.class, player::placeCityPiece);
+
+        assertEquals(5, player.getSettlementsRemaining());
+        assertEquals(4, player.getCitiesRemaining());
+        assertEquals(0, player.getVictoryPointCount());
+    }
 }
