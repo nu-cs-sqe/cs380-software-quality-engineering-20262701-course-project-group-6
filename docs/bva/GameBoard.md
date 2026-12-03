@@ -328,7 +328,7 @@ own settlement. The second settlement becomes the resource star; a third initial
 | TC71 | `GameBoard(...)`: Null layout throws IllegalArgumentException | Null layout throws IllegalArgumentException | :white_check_mark: |
 | TC72 | `getSetupSettlementSpots()`: Initial settlement spots obey distance without roads and returned sets are independent | Initial settlement spots obey distance without roads and returned sets are independent | :white_check_mark: |
 | TC73 | `placeSetupSettlement(nodeId, color)`: Null setup-settlement color throws with the required-color message and leaves the board unchanged | Null setup-settlement color throws with the required-color message and leaves the board unchanged | :white_check_mark: |
-| TC74 | `placeSetupSettlement(nodeId, color)`: Setup settlement rejects node IDs -1 and 54 without mutation | Setup settlement rejects node IDs -1 and 54 without mutation | :x: |
+| TC74 | `placeSetupSettlement(nodeId, color)`: Setup settlement rejects node IDs -1 and 54 without mutation | Setup settlement rejects node IDs -1 and 54 without mutation | :white_check_mark: |
 | TC75 | `placeSetupSettlement(nodeId, color)`: Setup settlement rejects an occupied node without mutation | Setup settlement rejects an occupied node without mutation | :x: |
 | TC76 | `placeSetupSettlement(nodeId, color)`: Setup settlement rejects both neighbors of an opponent settlement | Setup settlement rejects both neighbors of an opponent settlement | :x: |
 | TC77 | `placeSetupSettlement(nodeId, color)`: First setup settlement at node 0 is placed without a road or resource star | First setup settlement at node 0 is placed without a road or resource star | :x: |

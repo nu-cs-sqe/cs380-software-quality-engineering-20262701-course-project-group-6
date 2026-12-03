@@ -1,6 +1,8 @@
 package domain;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -55,5 +57,22 @@ class ManualBoardTest {
 
         assertEquals("Player color is required", error.getMessage());
         assertEquals(54, board.getSetupSettlementSpots().size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 54})
+    void PlaceSetupSettlement_InvalidNodeId_LeavesBoardUnchanged(int nodeId) {
+        assertSettlementRejected(nodeId);
+    }
+
+    private static void assertSettlementRejected(int nodeId) {
+        GameBoard board = new GameBoard(new BeginnerLayout());
+        board.placeSetupSettlement(0, PlayerColor.BLUE);
+
+        assertThrows(IllegalStateException.class, () -> board.placeSetupSettlement(nodeId, PlayerColor.WHITE));
+
+        assertEquals(1, board.getNodes().stream().filter(Node::isOccupied).count());
+        assertTrue(board.getStartingResourceNodes().isEmpty());
+        assertTrue(board.getSetupSettlementSpots().contains(53));
     }
 }
