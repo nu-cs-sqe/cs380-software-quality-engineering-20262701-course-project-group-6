@@ -174,6 +174,16 @@ class ManualBoardTest {
         assertRoadRejected(0, edgeId);
     }
 
+    @Test
+    void PlaceSetupRoad_NullColor_LeavesRoadsUnchanged() {
+        GameBoard board = new GameBoard(new BeginnerLayout());
+        board.placeSetupSettlement(0, PlayerColor.WHITE);
+
+        assertThrows(IllegalArgumentException.class, () -> board.placeSetupRoad(0, 0, null));
+
+        assertTrue(board.getEdges().stream().noneMatch(Edge::isOccupied));
+    }
+
     private static void assertSettlementRejected(int nodeId) {
         GameBoard board = new GameBoard(new BeginnerLayout());
         board.placeSetupSettlement(0, PlayerColor.BLUE);
