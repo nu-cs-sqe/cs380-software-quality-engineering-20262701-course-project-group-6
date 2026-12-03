@@ -31,4 +31,18 @@ class ManualPlayerTest {
 
         assertEquals("Player color is required", error.getMessage());
     }
+
+    @Test
+    void PlaceStartingPieces_ZeroOneTwoPairs_UsesPiecesAndEarnsPoints() {
+        Player player = Player.forManualSetup(PlayerColor.WHITE);
+
+        for (int pairs = 1; pairs <= 2; pairs++) {
+            player.placeSettlementPiece();
+            player.placeRoadPiece();
+
+            assertEquals(5 - pairs, player.getSettlementsRemaining());
+            assertEquals(15 - pairs, player.getRoadsRemaining());
+            assertEquals(pairs, player.getVictoryPointCount());
+        }
+    }
 }
