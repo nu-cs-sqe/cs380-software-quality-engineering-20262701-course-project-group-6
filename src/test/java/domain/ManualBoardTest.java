@@ -126,6 +126,14 @@ class ManualBoardTest {
         assertEquals(Set.of(6), board.getSetupRoadSpots(0));
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 54})
+    void GetSetupRoadSpots_InvalidNodeId_ThrowsIllegalArgumentException(int nodeId) {
+        GameBoard board = new GameBoard(new BeginnerLayout());
+
+        assertThrows(IllegalArgumentException.class, () -> board.getSetupRoadSpots(nodeId));
+    }
+
     private static void assertSettlementRejected(int nodeId) {
         GameBoard board = new GameBoard(new BeginnerLayout());
         board.placeSetupSettlement(0, PlayerColor.BLUE);
