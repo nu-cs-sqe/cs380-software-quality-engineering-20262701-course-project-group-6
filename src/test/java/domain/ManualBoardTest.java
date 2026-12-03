@@ -3,6 +3,7 @@ package domain;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ManualBoardTest {
@@ -18,5 +19,13 @@ class ManualBoardTest {
         assertTrue(board.getNodes().stream().noneMatch(Node::isOccupied));
         assertTrue(board.getEdges().stream().noneMatch(Edge::isOccupied));
         assertTrue(board.getStartingResourceNodes().isEmpty());
+    }
+
+    @Test
+    void Constructor_NullLayout_ThrowsIllegalArgumentException() {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> new GameBoard(null));
+
+        assertEquals("layout cannot be null", error.getMessage());
     }
 }
