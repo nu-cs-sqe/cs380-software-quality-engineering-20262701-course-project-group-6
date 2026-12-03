@@ -134,6 +134,19 @@ class ManualBoardTest {
         assertThrows(IllegalArgumentException.class, () -> board.getSetupRoadSpots(nodeId));
     }
 
+    @Test
+    void PlaceSetupRoad_FirstAndLastEdge_BelongToTheirSettlementsOwner() {
+        GameBoard board = new GameBoard(new BeginnerLayout());
+        board.placeSetupSettlement(0, PlayerColor.WHITE);
+        board.placeSetupSettlement(53, PlayerColor.WHITE);
+
+        board.placeSetupRoad(0, 0, PlayerColor.WHITE);
+        board.placeSetupRoad(71, 53, PlayerColor.WHITE);
+
+        assertEquals(Optional.of(PlayerColor.WHITE), board.getEdges().get(0).getRoadColor());
+        assertEquals(Optional.of(PlayerColor.WHITE), board.getEdges().get(71).getRoadColor());
+    }
+
     private static void assertSettlementRejected(int nodeId) {
         GameBoard board = new GameBoard(new BeginnerLayout());
         board.placeSetupSettlement(0, PlayerColor.BLUE);
