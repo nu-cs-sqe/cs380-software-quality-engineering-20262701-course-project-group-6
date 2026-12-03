@@ -83,11 +83,20 @@ public class GameBoard {
     private final Map<PlayerColor, Integer> startingResourceNodes = new LinkedHashMap<>();
     private int robberTileId;
 
-    public GameBoard(TileLayout layout, BeginnerPlacements placements) {
-        validateGenerateInputs(layout, placements);
+    public GameBoard(TileLayout layout) {
+        if (layout == null) {
+            throw new IllegalArgumentException("layout cannot be null");
+        }
         createNodes();
         createEdges();
         createTiles(layout.getTiles());
+    }
+
+    public GameBoard(TileLayout layout, BeginnerPlacements placements) {
+        this(layout);
+        if (placements == null) {
+            throw new IllegalArgumentException("placements cannot be null");
+        }
         applyBeginnerPlacements(placements);
     }
 
@@ -236,15 +245,6 @@ public class GameBoard {
         if (tileId < MIN_TILE_ID || tileId > MAX_TILE_ID) {
             throw new IllegalArgumentException(
                     "Tile id must be between " + MIN_TILE_ID + " and " + MAX_TILE_ID + " (was " + tileId + ")");
-        }
-    }
-
-    private void validateGenerateInputs(TileLayout layout, BeginnerPlacements placements) {
-        if (layout == null) {
-            throw new IllegalArgumentException("layout cannot be null");
-        }
-        if (placements == null) {
-            throw new IllegalArgumentException("placements cannot be null");
         }
     }
 

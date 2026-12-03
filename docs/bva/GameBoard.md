@@ -324,7 +324,7 @@ own settlement. The second settlement becomes the resource star; a third initial
 
 | ID | Method / state | Expected output | Implemented? |
 |---|---|---|---|
-| TC70 | `GameBoard(...)`: Layout-only board has 54 empty nodes, 72 empty edges, 19 tiles, fixed harbors and robber, and no resource stars | Layout-only board has 54 empty nodes, 72 empty edges, 19 tiles, fixed harbors and robber, and no resource stars | :x: |
+| TC70 | `GameBoard(...)`: Layout-only board has 54 empty nodes, 72 empty edges, 19 tiles, fixed harbors and robber, and no resource stars | Layout-only board has 54 empty nodes, 72 empty edges, 19 tiles, fixed harbors and robber, and no resource stars | :white_check_mark: |
 | TC71 | `GameBoard(...)`: Null layout throws IllegalArgumentException | Null layout throws IllegalArgumentException | :x: |
 | TC72 | `getSetupSettlementSpots()`: Initial settlement spots obey distance without roads and returned sets are independent | Initial settlement spots obey distance without roads and returned sets are independent | :x: |
 | TC73 | `placeSetupSettlement(nodeId, color)`: Null setup-settlement color throws with the required-color message and leaves the board unchanged | Null setup-settlement color throws with the required-color message and leaves the board unchanged | :x: |
