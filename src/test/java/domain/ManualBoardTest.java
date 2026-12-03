@@ -100,6 +100,18 @@ class ManualBoardTest {
         assertEquals(board.getAdjacentResources(53), board.getStartingResources(PlayerColor.WHITE));
     }
 
+    @Test
+    void PlaceSetupSettlement_ThirdSettlement_ThrowsWithoutChangingStar() {
+        GameBoard board = new GameBoard(new BeginnerLayout());
+        board.placeSetupSettlement(0, PlayerColor.WHITE);
+        board.placeSetupSettlement(53, PlayerColor.WHITE);
+
+        assertThrows(IllegalStateException.class, () -> board.placeSetupSettlement(6, PlayerColor.WHITE));
+
+        assertEquals(2, board.getNodes().stream().filter(Node::isOccupied).count());
+        assertEquals(Map.of(PlayerColor.WHITE, 53), board.getStartingResourceNodes());
+    }
+
     private static void assertSettlementRejected(int nodeId) {
         GameBoard board = new GameBoard(new BeginnerLayout());
         board.placeSetupSettlement(0, PlayerColor.BLUE);

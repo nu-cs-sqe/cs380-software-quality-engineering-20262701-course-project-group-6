@@ -203,7 +203,7 @@ public class GameBoard {
 
     public void placeSetupSettlement(int nodeId, PlayerColor color) {
         requireColor(color);
-        if (!getSetupSettlementSpots().contains(nodeId)) {
+        if (startingResourceNodes.containsKey(color) || !getSetupSettlementSpots().contains(nodeId)) {
             throw new IllegalStateException("Node " + nodeId + " is not a legal setup settlement for " + color);
         }
         nodes.get(nodeId).placeBuilding(BuildingType.SETTLEMENT, color);
