@@ -338,7 +338,7 @@ own settlement. The second settlement becomes the resource star; a third initial
 | TC81 | `getSetupRoadSpots(nodeId)`: Setup-road query rejects node IDs -1 and 54 | Setup-road query rejects node IDs -1 and 54 | :white_check_mark: |
 | TC82 | `placeSetupRoad(edgeId, settlementId, color)`: First and last setup-road edges belong to the owner of their attached settlement | First and last setup-road edges belong to the owner of their attached settlement | :white_check_mark: |
 | TC83 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects an occupied edge without mutation | Setup road rejects an occupied edge without mutation | :white_check_mark: |
-| TC84 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects empty edges disconnected from the specified settlement | Setup road rejects empty edges disconnected from the specified settlement | :x: |
+| TC84 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects empty edges disconnected from the specified settlement | Setup road rejects empty edges disconnected from the specified settlement | :white_check_mark: |
 | TC85 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects a settlement owned by another color | Setup road rejects a settlement owned by another color | :x: |
 | TC86 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects an intersection without a settlement | Setup road rejects an intersection without a settlement | :x: |
 | TC87 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects edge IDs -1 and 72 without mutation | Setup road rejects edge IDs -1 and 72 without mutation | :x: |

@@ -152,6 +152,12 @@ class ManualBoardTest {
         assertRoadRejected(0, 0);
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {1, 71})
+    void PlaceSetupRoad_DisconnectedEdge_LeavesRoadsUnchanged(int edgeId) {
+        assertRoadRejected(0, edgeId);
+    }
+
     private static void assertSettlementRejected(int nodeId) {
         GameBoard board = new GameBoard(new BeginnerLayout());
         board.placeSetupSettlement(0, PlayerColor.BLUE);
