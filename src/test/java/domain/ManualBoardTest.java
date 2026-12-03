@@ -3,6 +3,7 @@ package domain;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -86,6 +87,17 @@ class ManualBoardTest {
         assertEquals(Optional.of(PlayerColor.WHITE), board.getNodes().get(0).getBuildingColor());
         assertEquals(BuildingType.SETTLEMENT, board.getNodes().get(0).getBuildingType());
         assertTrue(board.getStartingResourceNodes().isEmpty());
+    }
+
+    @Test
+    void PlaceSetupSettlement_SecondAtLastNode_RecordsResourceStar() {
+        GameBoard board = new GameBoard(new BeginnerLayout());
+        board.placeSetupSettlement(0, PlayerColor.WHITE);
+
+        board.placeSetupSettlement(53, PlayerColor.WHITE);
+
+        assertEquals(Map.of(PlayerColor.WHITE, 53), board.getStartingResourceNodes());
+        assertEquals(board.getAdjacentResources(53), board.getStartingResources(PlayerColor.WHITE));
     }
 
     private static void assertSettlementRejected(int nodeId) {

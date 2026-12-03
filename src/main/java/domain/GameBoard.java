@@ -24,6 +24,7 @@ public class GameBoard {
     private static final int MAX_DICE_TOTAL = 12;
     private static final int SETTLEMENT_YIELD = 1;
     private static final int CITY_YIELD = 2;
+    private static final int STARTING_SETTLEMENTS = 2;
     private static final int CORNER_0 = 0;
     private static final int CORNER_1 = 1;
     private static final int CORNER_2 = 2;
@@ -206,6 +207,11 @@ public class GameBoard {
             throw new IllegalStateException("Node " + nodeId + " is not a legal setup settlement for " + color);
         }
         nodes.get(nodeId).placeBuilding(BuildingType.SETTLEMENT, color);
+        long placed = nodes.values().stream()
+                .filter(node -> node.getBuildingColor().equals(Optional.of(color))).count();
+        if (placed == STARTING_SETTLEMENTS) {
+            startingResourceNodes.put(color, nodeId);
+        }
     }
 
     public void buildRoad(int edgeId, PlayerColor color) {
