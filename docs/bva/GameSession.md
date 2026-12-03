@@ -525,7 +525,7 @@ turn waits until the start of that player's own turn. Once a winner is set, furt
 | TC116 | Current player reaches 9 VP vs 10 VP on their own turn | At 9: no winner; at 10: `winner` is current player | :white_check_mark: |
 | TC117 | Another player reaches 10 VP on current player's turn, then turn passes to that player | Not winner during other player's turn; becomes `winner` at start of own turn if still ≥ 10 | :white_check_mark: |
 | TC118 | Game already has a winner; `rollDice()`, `buildRoad(...)`, or `endTurn()` called | Throws `IllegalStateException` and state does not advance | :white_check_mark: |
-| TC119 | Current player has 9 VP and buys a Victory Point dev card on their own turn | Total becomes 10 VP; `winner` is current player; deck decreases by 1 | :x: |
+| TC119 | Current player has 9 VP and buys a Victory Point dev card on their own turn | Total becomes 10 VP; `winner` is current player; deck decreases by 1 | :white_check_mark: |
 | TC120 | Current player has 8 VP and plays 3rd Knight to earn Largest Army on their own turn | Largest Army awarded (+2 VP); total becomes 10 VP; `winner` is current player | :x: |
 | TC121 | `placeFreeRoad` extends player's continuous road from 4 to 5 segments (below 10 VP) | Longest Road awarded to player (+2 VP); no winner yet | :x: |
 | TC122 | `placeFreeRoad` extends player's continuous road from 4 to 5 segments and brings total to 10 VP | Longest Road awarded (+2 VP); total becomes 10 VP; `winner` is current player | :x: |

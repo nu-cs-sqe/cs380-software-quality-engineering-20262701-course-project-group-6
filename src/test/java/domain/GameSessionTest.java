@@ -1177,6 +1177,35 @@ public class GameSessionTest {
         assertEquals(deckBefore, game.getDevelopmentCardsRemaining());
     }
 
+    @Test
+    public void BuyDevelopmentCard_VictoryPointReachesTenPoints_SetsWinnerImmediately() {
+        GameSession game = startedThreePlayerGame(diceRolling(4, 4));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 7; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        assertEquals(9, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.empty(), game.getWinner());
+
+        int deckBefore = game.getDevelopmentCardsRemaining();
+        DevCardType drawn = null;
+        while (game.getDevelopmentCardsRemaining() > 0) {
+            giveCardFromBank(game, white, ResourceCardType.ORE, 1);
+            giveCardFromBank(game, white, ResourceCardType.WOOL, 1);
+            giveCardFromBank(game, white, ResourceCardType.GRAIN, 1);
+            drawn = game.buyDevelopmentCard();
+            if (drawn == DevCardType.VICTORY_POINT) {
+                break;
+            }
+        }
+
+        assertEquals(DevCardType.VICTORY_POINT, drawn);
+        assertEquals(10, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getWinner());
+        assertTrue(game.getDevelopmentCardsRemaining() < deckBefore);
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
@@ -1263,5 +1292,10 @@ public class GameSessionTest {
         } catch (ReflectiveOperationException e) {
             throw new AssertionError(e);
         }
+    }
+
+    private static void giveCardFromBank(GameSession game, Player player, ResourceCardType type, int amount) {
+        game.getBank().withdrawResource(type, amount);
+        player.collectResource(type, amount);
     }
 }

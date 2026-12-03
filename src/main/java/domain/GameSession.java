@@ -160,6 +160,7 @@ public class GameSession {
         DevCardType card = bank.withdrawDevelopmentCard();
         payCost(player, DEVELOPMENT_CARD_COST);
         player.collectDevCard(card);
+        checkWinner(getCurrentColor());
         return card;
     }
 
@@ -409,6 +410,10 @@ public class GameSession {
 
     public GameBoard getBoard() {
         return board;
+    }
+
+    Bank getBank() {
+        return bank;
     }
 
     private static Dice diceFor(Random random) {
