@@ -321,3 +321,28 @@ cards in `ResourceCardType` order (lumber, wool, grain, brick, ore), so every ca
 | ID | State | Expected output | Implemented? |
 |---|---|---|---|
 | TC58 | 2 settlements; then 2 hidden VP cards and a city upgrade | Public score 2 → 3; total score 5 | :white_check_mark: |
+
+## Story 8: Manual starting supplies
+
+### Step 1: Methods and state
+
+`forManualSetup(color)` starts with zero placed pieces and no cards. The existing constructor retains beginner
+pieces. Normal piece methods must handle the newly reachable zero-settlement and zero-road states.
+
+### Steps 2–3: Catalog types and boundaries
+
+| Input/state | Catalog | Values |
+|---|---|---|
+| color | Enumeration/pointer | All four colors; null |
+| starting pairs placed | Count | 0, 1, 2 |
+| remaining pieces | Count | Settlements 5/4/3; roads 15/14/13; cities 4 |
+| city upgrade | State | Zero settlements versus at least one |
+
+### Step 4: Cases
+
+| ID | Method / state | Expected output | Implemented? |
+|---|---|---|---|
+| TC60 | `forManualSetup(color)`: Manual player starts with full supplies, its chosen color, and no points or cards | Manual player starts with full supplies, its chosen color, and no points or cards | :x: |
+| TC61 | `forManualSetup(color)`: Null manual-player color throws IllegalArgumentException | Null manual-player color throws IllegalArgumentException | :x: |
+| TC62 | `placeSettlementPiece(), placeRoadPiece() and supply queries`: Placing the first and second starting pairs uses one piece of each type and earns one point each | Placing the first and second starting pairs uses one piece of each type and earns one point each | :x: |
+| TC63 | `placeCityPiece()`: City placement with no starting settlement throws without using pieces | City placement with no starting settlement throws without using pieces | :x: |

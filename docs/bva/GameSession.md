@@ -534,3 +534,74 @@ already uses TC79–TC115.
 | TC122 | `placeFreeRoad` extends player's continuous road from 4 to 5 segments and brings total to 10 VP | Longest Road awarded (+2 VP); total becomes 10 VP; `winner` is current player | :white_check_mark: |
 | TC123 | Game already has a winner; buying or playing dev cards | Throws `IllegalStateException`; deck and game state do not change | :white_check_mark: |
 | TC124 | WHITE holds Longest Road (5); BLUE's settlement breaks it to 4 while BLUE and ORANGE are tied at 5 | Nobody holds Longest Road; WHITE drops from 4 to 2 VP; no winner | :white_check_mark: |
+
+## Story 8: Manual placement (#48)
+
+### Step 1: Methods and state
+
+Manual mode uses the existing roll/color order and an empty board. A turn consists of a settlement and its
+attached road. Pair order is A,B,C,C,B,A or A,B,C,D,D,C,B,A. Only second settlements pay starting resources,
+immediately and once. Normal actions wait until the final setup road, then resume with the first player.
+
+### Steps 2–3: Catalog types and boundaries
+
+| Input/state | Catalog | Values |
+|---|---|---|
+| player count | Interval [3,4] | 2, 3, 4, 5 |
+| mode | Enumeration | BEGINNER, MANUAL |
+| mode/random/dice/color | Pointer | Null versus valid |
+| colors picked | Count | 0, N-1, N |
+| completed setup pairs | Count | 0, N-1, N, N+1, 2N-1, 2N |
+| setup step | State | COLORS, SETTLEMENT, ROAD, COMPLETE |
+| actor | State | Active, other picked color, unpicked color |
+| placement location | Interval/state | Invalid bounds, occupied, adjacent, disconnected, earlier own settlement |
+| adjacent resources | Collection | First versus second settlement; duplicate types; desert; one-hex corner |
+| rejected action | State | Before setup, wrong step/player/location, after completion; retry preserves state |
+| normal actions | State | Both pending setup steps versus completed setup |
+
+### Step 4: Cases
+
+| ID | Method / state | Expected output | Implemented? |
+|---|---|---|---|
+| TC133 | `GameSession(...)`: Manual mode for 3 and 4 players starts with an empty board and full bank and development deck | Manual mode for 3 and 4 players starts with an empty board and full bank and development deck | :x: |
+| TC134 | `GameSession(...)`: Manual mode rejects player counts 2 and 5 | Manual mode rejects player counts 2 and 5 | :x: |
+| TC135 | `GameSession(...)`: Session rejects a null setup mode | Session rejects a null setup mode | :x: |
+| TC136 | `GameSession(...)`: Manual session rejects a null Random | Manual session rejects a null Random | :x: |
+| TC137 | `GameSession(...)`: Manual session rejects null injected dice | Manual session rejects null injected dice | :x: |
+| TC138 | `GameSession(...)`: Explicit and legacy beginner constructors preserve the original board and resource stars | Explicit and legacy beginner constructors preserve the original board and resource stars | :x: |
+| TC139 | `pickColor(color), getAvailableColors()`: Manual color selection creates full player supplies without placing pieces or paying cards | Manual color selection creates full player supplies without placing pieces or paying cards | :x: |
+| TC140 | `pickColor(color), getAvailableColors()`: Three-player manual setup rejects red without changing the available colors | Three-player manual setup rejects red without changing the available colors | :x: |
+| TC141 | `getSetupStep(), getSetupRound() and setup-spot queries`: Before the starting roll, manual setup reports COLORS, round 0 and no legal placements | Before the starting roll, manual setup reports COLORS, round 0 and no legal placements | :x: |
+| TC142 | `getSetupStep(), getSetupRound() and setup-spot queries`: While one color remains to be picked, setup stays in COLORS with no legal placements | While one color remains to be picked, setup stays in COLORS with no legal placements | :x: |
+| TC143 | `getSetupStep(), getSetupRound() and setup-spot queries`: After the final color is picked, the first player receives round-one settlement spots | After the final color is picked, the first player receives round-one settlement spots | :x: |
+| TC144 | `placeSetupSettlement(color, nodeId)`: First settlement uses one piece, earns one point and keeps the same player waiting for its attached road | First settlement uses one piece, earns one point and keeps the same player waiting for its attached road | :x: |
+| TC145 | `getSetupStep(), getSetupRound() and setup-spot queries`: Beginner color selection completes setup without requiring manual placements | Beginner color selection completes setup without requiring manual placements | :x: |
+| TC146 | `placeSetupRoad(color, edgeId)`: Three-player placement follows A B C C B A through both round boundaries and returns normal play to A | Three-player placement follows A B C C B A through both round boundaries and returns normal play to A | :x: |
+| TC147 | `placeSetupRoad(color, edgeId)`: Four-player placement follows A B C D D C B A through both round boundaries and returns normal play to A | Four-player placement follows A B C D D C B A through both round boundaries and returns normal play to A | :x: |
+| TC148 | `placeSetupSettlement(color, nodeId)`: Second settlement pays duplicate resources immediately and does not pay again on retry or road placement | Second settlement pays duplicate resources immediately and does not pay again on retry or road placement | :x: |
+| TC149 | `placeSetupSettlement(color, nodeId)`: Second settlement beside the desert pays only the two producing adjacent hexes | Second settlement beside the desert pays only the two producing adjacent hexes | :x: |
+| TC150 | `placeSetupSettlement(color, nodeId)`: Second settlement at an outer corner pays exactly one adjacent resource | Second settlement at an outer corner pays exactly one adjacent resource | :x: |
+| TC151 | `pickColor(color), getAvailableColors()`: Null color before the starting roll is rejected before state validation | Null color before the starting roll is rejected before state validation | :x: |
+| TC152 | `pickColor(color), getAvailableColors()`: Null color while colors are being picked preserves all setup state | Null color while colors are being picked preserves all setup state | :x: |
+| TC153 | `pickColor(color), getAvailableColors()`: Null color after color selection is rejected before state validation | Null color after color selection is rejected before state validation | :x: |
+| TC154 | `placeSetupSettlement(color, nodeId)`: Null setup-settlement player is rejected without mutation | Null setup-settlement player is rejected without mutation | :x: |
+| TC155 | `placeSetupSettlement(color, nodeId)`: Out-of-turn setup settlement is rejected without mutation | Out-of-turn setup settlement is rejected without mutation | :x: |
+| TC156 | `placeSetupSettlement(color, nodeId)`: Unpicked red cannot place a settlement in a three-player setup | Unpicked red cannot place a settlement in a three-player setup | :x: |
+| TC157 | `placeSetupSettlement(color, nodeId)`: Settlement placement before color selection is rejected without mutation | Settlement placement before color selection is rejected without mutation | :x: |
+| TC158 | `placeSetupSettlement(color, nodeId)`: Second settlement attempt while a road is pending preserves the first settlement | Second settlement attempt while a road is pending preserves the first settlement | :x: |
+| TC159 | `placeSetupSettlement(color, nodeId)`: Completed manual setup rejects further initial settlement placement | Completed manual setup rejects further initial settlement placement | :x: |
+| TC160 | `placeSetupSettlement(color, nodeId)`: Beginner mode rejects manual settlement placement | Beginner mode rejects manual settlement placement | :x: |
+| TC161 | `placeSetupRoad(color, edgeId)`: Completed manual setup rejects further initial road placement | Completed manual setup rejects further initial road placement | :x: |
+| TC162 | `placeSetupRoad(color, edgeId)`: Beginner mode rejects manual road placement | Beginner mode rejects manual road placement | :x: |
+| TC163 | `placeSetupSettlement(color, nodeId)`: Invalid settlement IDs -1 and 54 preserve state and allow a legal retry | Invalid settlement IDs -1 and 54 preserve state and allow a legal retry | :x: |
+| TC164 | `placeSetupSettlement(color, nodeId)`: Occupied settlement node preserves state and allows a legal retry | Occupied settlement node preserves state and allows a legal retry | :x: |
+| TC165 | `placeSetupSettlement(color, nodeId)`: Adjacent settlement nodes preserve state and allow a legal retry | Adjacent settlement nodes preserve state and allow a legal retry | :x: |
+| TC166 | `placeSetupRoad(color, edgeId)`: Road placement before a settlement is rejected without mutation | Road placement before a settlement is rejected without mutation | :x: |
+| TC167 | `placeSetupRoad(color, edgeId)`: Null setup-road player is rejected without losing the pending settlement | Null setup-road player is rejected without losing the pending settlement | :x: |
+| TC168 | `placeSetupRoad(color, edgeId)`: Out-of-turn setup road is rejected without losing the pending settlement | Out-of-turn setup road is rejected without losing the pending settlement | :x: |
+| TC169 | `placeSetupRoad(color, edgeId)`: Invalid road IDs -1 and 72 preserve the second-settlement payout and allow retry | Invalid road IDs -1 and 72 preserve the second-settlement payout and allow retry | :x: |
+| TC170 | `placeSetupRoad(color, edgeId)`: Occupied setup road preserves the second-settlement payout and allows retry | Occupied setup road preserves the second-settlement payout and allows retry | :x: |
+| TC171 | `placeSetupRoad(color, edgeId)`: Disconnected empty setup road preserves the second-settlement payout and allows retry | Disconnected empty setup road preserves the second-settlement payout and allows retry | :x: |
+| TC172 | `placeSetupRoad(color, edgeId)`: Road touching an earlier own settlement is rejected without losing the current settlement or payout | Road touching an earlier own settlement is rejected without losing the current settlement or payout | :x: |
+| TC173 | `normal roll, build, card, robber and end-turn actions`: Normal actions are rejected during both setup steps without changing cards, pieces or turn state | Normal actions are rejected during both setup steps without changing cards, pieces or turn state | :x: |
+| TC174 | `normal roll, build, card, robber and end-turn actions`: Completed setup permits normal production, a paid road, and turn advancement without another setup payout | Completed setup permits normal production, a paid road, and turn advancement without another setup payout | :x: |

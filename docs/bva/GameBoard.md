@@ -298,3 +298,49 @@ robber case above.
 | TC67 | Color with roads on both sides of a corner occupied by an opponent's building (and no other bypass) | `2` (the longer unbroken side; sides are not combined across the opponent's building) | :white_check_mark: |
 | TC68 | Color with a continuous simple chain of 15 road segments (max road pieces per player) | `15` | :white_check_mark: |
 | TC69 | `color` = `null` | `IllegalArgumentException` with message `"Player color is required"` | :white_check_mark: |
+
+## Story 8: Empty board and initial placement
+
+### Step 1: Methods and state
+
+The layout-only constructor keeps the fixed topology, terrain, harbors and robber, with no pieces or resource
+stars. Initial settlements obey distance without road connectivity. Each initial road must touch the specified
+own settlement. The second settlement becomes the resource star; a third initial settlement is rejected.
+
+### Steps 2–3: Catalog types and boundaries
+
+| Input/state | Catalog | Values |
+|---|---|---|
+| node ID | Interval [0,53] | -1, 0, 53, 54 |
+| edge ID | Interval [0,71] | -1, 0, 71, 72 |
+| layout/color | Pointer | Null versus valid |
+| intersection | State | Empty; occupied; own/opponent neighbor; no road |
+| incident edges | Collection/count | Two or three edges; all empty versus one occupied |
+| settlement ownership | State | Own, opponent, empty |
+| own starting settlements | Count | 0, 1, 2, attempted 3 |
+| query results | Collection | Independent snapshot before/after placement; caller mutation |
+
+### Step 4: Cases
+
+| ID | Method / state | Expected output | Implemented? |
+|---|---|---|---|
+| TC70 | `GameBoard(...)`: Layout-only board has 54 empty nodes, 72 empty edges, 19 tiles, fixed harbors and robber, and no resource stars | Layout-only board has 54 empty nodes, 72 empty edges, 19 tiles, fixed harbors and robber, and no resource stars | :x: |
+| TC71 | `GameBoard(...)`: Null layout throws IllegalArgumentException | Null layout throws IllegalArgumentException | :x: |
+| TC72 | `getSetupSettlementSpots()`: Initial settlement spots obey distance without roads and returned sets are independent | Initial settlement spots obey distance without roads and returned sets are independent | :x: |
+| TC73 | `placeSetupSettlement(nodeId, color)`: Null setup-settlement color throws with the required-color message and leaves the board unchanged | Null setup-settlement color throws with the required-color message and leaves the board unchanged | :x: |
+| TC74 | `placeSetupSettlement(nodeId, color)`: Setup settlement rejects node IDs -1 and 54 without mutation | Setup settlement rejects node IDs -1 and 54 without mutation | :x: |
+| TC75 | `placeSetupSettlement(nodeId, color)`: Setup settlement rejects an occupied node without mutation | Setup settlement rejects an occupied node without mutation | :x: |
+| TC76 | `placeSetupSettlement(nodeId, color)`: Setup settlement rejects both neighbors of an opponent settlement | Setup settlement rejects both neighbors of an opponent settlement | :x: |
+| TC77 | `placeSetupSettlement(nodeId, color)`: First setup settlement at node 0 is placed without a road or resource star | First setup settlement at node 0 is placed without a road or resource star | :x: |
+| TC78 | `placeSetupSettlement(nodeId, color)`: Second setup settlement at node 53 records its resource star and adjacent resources | Second setup settlement at node 53 records its resource star and adjacent resources | :x: |
+| TC79 | `placeSetupSettlement(nodeId, color)`: Third setup settlement throws without changing the two buildings or resource star | Third setup settlement throws without changing the two buildings or resource star | :x: |
+| TC80 | `getSetupRoadSpots(nodeId)`: Setup-road queries return only unoccupied incident edges at two-edge and three-edge nodes | Setup-road queries return only unoccupied incident edges at two-edge and three-edge nodes | :x: |
+| TC81 | `getSetupRoadSpots(nodeId)`: Setup-road query rejects node IDs -1 and 54 | Setup-road query rejects node IDs -1 and 54 | :x: |
+| TC82 | `placeSetupRoad(edgeId, settlementId, color)`: First and last setup-road edges belong to the owner of their attached settlement | First and last setup-road edges belong to the owner of their attached settlement | :x: |
+| TC83 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects an occupied edge without mutation | Setup road rejects an occupied edge without mutation | :x: |
+| TC84 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects empty edges disconnected from the specified settlement | Setup road rejects empty edges disconnected from the specified settlement | :x: |
+| TC85 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects a settlement owned by another color | Setup road rejects a settlement owned by another color | :x: |
+| TC86 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects an intersection without a settlement | Setup road rejects an intersection without a settlement | :x: |
+| TC87 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects edge IDs -1 and 72 without mutation | Setup road rejects edge IDs -1 and 72 without mutation | :x: |
+| TC88 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects a null color without mutation | Setup road rejects a null color without mutation | :x: |
+| TC89 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects settlement IDs -1 and 54 without mutation | Setup road rejects settlement IDs -1 and 54 without mutation | :x: |
