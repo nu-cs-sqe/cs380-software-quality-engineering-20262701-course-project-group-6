@@ -45,4 +45,15 @@ class ManualBoardTest {
         assertEquals(51, board.getSetupSettlementSpots().size());
         assertEquals(54, original.size());
     }
+
+    @Test
+    void PlaceSetupSettlement_NullColor_LeavesBoardUnchanged() {
+        GameBoard board = new GameBoard(new BeginnerLayout());
+
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> board.placeSetupSettlement(0, null));
+
+        assertEquals("Player color is required", error.getMessage());
+        assertEquals(54, board.getSetupSettlementSpots().size());
+    }
 }
