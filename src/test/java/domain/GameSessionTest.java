@@ -1229,6 +1229,31 @@ public class GameSessionTest {
         assertEquals(Optional.of(PlayerColor.WHITE), game.getWinner());
     }
 
+    @Test
+    public void PlaceFreeRoad_ExtendsRoadToFive_AwardsLongestRoadAndChecksWinner() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 2));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 4; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        game.getBoard().buildRoad(24, PlayerColor.WHITE);
+        game.getBoard().buildRoad(18, PlayerColor.WHITE);
+        game.getBoard().buildRoad(10, PlayerColor.WHITE);
+        assertEquals(Optional.empty(), game.getLongestRoadHolder());
+        assertEquals(6, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.empty(), game.getWinner());
+
+        white.collectDevCard(DevCardType.ROAD_BUILDING);
+        white.endTurn();
+        game.playRoadBuilding();
+        game.placeFreeRoad(6);
+
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLongestRoadHolder());
+        assertEquals(8, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.empty(), game.getWinner());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

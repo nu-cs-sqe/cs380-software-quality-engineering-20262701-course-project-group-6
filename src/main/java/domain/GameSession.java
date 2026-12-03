@@ -192,6 +192,7 @@ public class GameSession {
         board.buildRoad(edgeId, player.getColor());
         freeRoadsRemaining--;
         finishFreeRoadsIfBlocked();
+        recalculateLongestRoad();
     }
 
     public int getFreeRoadsRemaining() {
