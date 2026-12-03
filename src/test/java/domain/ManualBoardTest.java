@@ -70,6 +70,12 @@ class ManualBoardTest {
         assertSettlementRejected(0);
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {1, 8})
+    void PlaceSetupSettlement_NeighborOccupied_LeavesBoardUnchanged(int nodeId) {
+        assertSettlementRejected(nodeId);
+    }
+
     private static void assertSettlementRejected(int nodeId) {
         GameBoard board = new GameBoard(new BeginnerLayout());
         board.placeSetupSettlement(0, PlayerColor.BLUE);
