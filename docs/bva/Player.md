@@ -343,6 +343,6 @@ pieces. Normal piece methods must handle the newly reachable zero-settlement and
 | ID | Method / state | Expected output | Implemented? |
 |---|---|---|---|
 | TC60 | `forManualSetup(color)`: Manual player starts with full supplies, its chosen color, and no points or cards | Manual player starts with full supplies, its chosen color, and no points or cards | :white_check_mark: |
-| TC61 | `forManualSetup(color)`: Null manual-player color throws IllegalArgumentException | Null manual-player color throws IllegalArgumentException | :x: |
+| TC61 | `forManualSetup(color)`: Null manual-player color throws IllegalArgumentException | Null manual-player color throws IllegalArgumentException | :white_check_mark: |
 | TC62 | `placeSettlementPiece(), placeRoadPiece() and supply queries`: Placing the first and second starting pairs uses one piece of each type and earns one point each | Placing the first and second starting pairs uses one piece of each type and earns one point each | :x: |
 | TC63 | `placeCityPiece()`: City placement with no starting settlement throws without using pieces | City placement with no starting settlement throws without using pieces | :x: |

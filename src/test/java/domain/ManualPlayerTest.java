@@ -1,9 +1,11 @@
 package domain;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ManualPlayerTest {
     @ParameterizedTest
@@ -20,5 +22,13 @@ class ManualPlayerTest {
         for (DevCardType type : DevCardType.values()) {
             assertEquals(0, player.getDevCardCount(type));
         }
+    }
+
+    @Test
+    void ForManualSetup_NullColor_ThrowsIllegalArgumentException() {
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> Player.forManualSetup(null));
+
+        assertEquals("Player color is required", error.getMessage());
     }
 }
