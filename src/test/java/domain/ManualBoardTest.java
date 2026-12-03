@@ -158,6 +158,11 @@ class ManualBoardTest {
         assertRoadRejected(0, edgeId);
     }
 
+    @Test
+    void PlaceSetupRoad_OpponentSettlement_LeavesRoadsUnchanged() {
+        assertRoadRejected(6, 9);
+    }
+
     private static void assertSettlementRejected(int nodeId) {
         GameBoard board = new GameBoard(new BeginnerLayout());
         board.placeSetupSettlement(0, PlayerColor.BLUE);
