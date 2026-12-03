@@ -112,6 +112,20 @@ class ManualBoardTest {
         assertEquals(Map.of(PlayerColor.WHITE, 53), board.getStartingResourceNodes());
     }
 
+    @Test
+    void GetSetupRoadSpots_TwoOrThreeIncidentEdges_ExcludesOccupiedEdges() {
+        GameBoard board = new GameBoard(new BeginnerLayout());
+        assertEquals(Set.of(0, 6), board.getSetupRoadSpots(0));
+        assertEquals(Set.of(6, 10, 11), board.getSetupRoadSpots(8));
+        board.placeSetupSettlement(0, PlayerColor.WHITE);
+        board.placeSetupRoad(0, 0, PlayerColor.WHITE);
+
+        Set<Integer> spots = board.getSetupRoadSpots(0);
+        assertEquals(Set.of(6), spots);
+        spots.clear();
+        assertEquals(Set.of(6), board.getSetupRoadSpots(0));
+    }
+
     private static void assertSettlementRejected(int nodeId) {
         GameBoard board = new GameBoard(new BeginnerLayout());
         board.placeSetupSettlement(0, PlayerColor.BLUE);

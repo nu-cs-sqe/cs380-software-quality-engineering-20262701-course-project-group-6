@@ -214,6 +214,26 @@ public class GameBoard {
         }
     }
 
+    public Set<Integer> getSetupRoadSpots(int nodeId) {
+        Set<Integer> spots = new TreeSet<>();
+        for (Edge edge : requireValidNode(nodeId).getIncidentEdges()) {
+            if (!edge.isOccupied()) {
+                spots.add(edge.getId());
+            }
+        }
+        return spots;
+    }
+
+    public void placeSetupRoad(int edgeId, int settlementId, PlayerColor color) {
+        requireColor(color);
+        Node settlement = requireValidNode(settlementId);
+        if (!settlement.getBuildingColor().equals(Optional.of(color))
+                || !getSetupRoadSpots(settlementId).contains(edgeId)) {
+            throw new IllegalStateException("Edge " + edgeId + " must touch the new settlement of " + color);
+        }
+        edges.get(edgeId).setRoadColor(color);
+    }
+
     public void buildRoad(int edgeId, PlayerColor color) {
         if (!getRoadSpots(color).contains(edgeId)) {
             throw new IllegalStateException("Edge " + edgeId + " is not a legal spot for a " + color + " road");
