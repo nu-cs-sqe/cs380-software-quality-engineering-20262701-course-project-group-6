@@ -597,7 +597,7 @@ immediately and once. Normal actions wait until the final setup road, then resum
 | TC164 | `placeSetupSettlement(color, nodeId)`: Occupied settlement node preserves state and allows a legal retry | Occupied settlement node preserves state and allows a legal retry | :white_check_mark: |
 | TC165 | `placeSetupSettlement(color, nodeId)`: Adjacent settlement nodes preserve state and allow a legal retry | Adjacent settlement nodes preserve state and allow a legal retry | :white_check_mark: |
 | TC166 | `placeSetupRoad(color, edgeId)`: Road placement before a settlement is rejected without mutation | Road placement before a settlement is rejected without mutation | :white_check_mark: |
-| TC167 | `placeSetupRoad(color, edgeId)`: Null setup-road player is rejected without losing the pending settlement | Null setup-road player is rejected without losing the pending settlement | :x: |
+| TC167 | `placeSetupRoad(color, edgeId)`: Null setup-road player is rejected without losing the pending settlement | Null setup-road player is rejected without losing the pending settlement | :white_check_mark: |
 | TC168 | `placeSetupRoad(color, edgeId)`: Out-of-turn setup road is rejected without losing the pending settlement | Out-of-turn setup road is rejected without losing the pending settlement | :x: |
 | TC169 | `placeSetupRoad(color, edgeId)`: Invalid road IDs -1 and 72 preserve the second-settlement payout and allow retry | Invalid road IDs -1 and 72 preserve the second-settlement payout and allow retry | :x: |
 | TC170 | `placeSetupRoad(color, edgeId)`: Occupied setup road preserves the second-settlement payout and allows retry | Occupied setup road preserves the second-settlement payout and allows retry | :x: |
