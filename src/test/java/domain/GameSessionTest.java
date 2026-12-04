@@ -1163,6 +1163,14 @@ public class GameSessionTest {
         assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
         exception = assertThrows(IllegalStateException.class, () -> game.buildCity(29));
         assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> {
+            game.discard(PlayerColor.BLUE, Map.of(ResourceCardType.BRICK, 1));
+        });
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.moveRobber(0));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.steal(PlayerColor.BLUE));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
     }
 
     @Test
@@ -1210,7 +1218,6 @@ public class GameSessionTest {
         assertEquals(Optional.empty(), game.getWinner());
 
         game.playKnight();
-        game.moveRobber(0);
 
         assertEquals(Optional.of(PlayerColor.WHITE), game.getLargestArmyHolder());
         assertEquals(10, game.getVictoryPointCount(PlayerColor.WHITE));

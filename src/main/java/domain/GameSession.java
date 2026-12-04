@@ -305,6 +305,7 @@ public class GameSession {
     }
 
     public void discard(PlayerColor color, Map<ResourceCardType, Integer> cards) {
+        requireGameNotOver();
         if (cards == null) {
             throw new IllegalArgumentException("Cards to discard are required");
         }
@@ -321,6 +322,7 @@ public class GameSession {
     }
 
     public void moveRobber(int tileId) {
+        requireGameNotOver();
         if (robberStep == RobberStep.DISCARD) {
             throw new IllegalStateException("Players must discard before the robber moves");
         }
@@ -338,6 +340,7 @@ public class GameSession {
 
     public void steal(PlayerColor color) {
         requireColor(color);
+        requireGameNotOver();
         if (robberStep != RobberStep.STEAL) {
             throw new IllegalStateException("There is nobody to steal from");
         }
