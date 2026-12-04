@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.HashSet;
 
 public class GameBoard {
     private static final int NUM_NODES = 54;
@@ -201,6 +202,19 @@ public class GameBoard {
         nodes.get(nodeId).placeBuilding(BuildingType.CITY, color);
     }
 
+    public int getLongestRoadLength(PlayerColor color) {
+        requireColor(color);
+        Set<Integer> visitedEdges = new HashSet<>();
+        int bestLength = 0;
+        for (Edge edge : edges.values()) {
+            if (hasRoadColor(edge, color)) {
+                bestLength = Math.max(bestLength, exploreFromEndpoint(edge, edge.getNode1(), color, visitedEdges));
+                bestLength = Math.max(bestLength, exploreFromEndpoint(edge, edge.getNode2(), color, visitedEdges));
+            }
+        }
+        return bestLength;
+    }
+
     public void moveRobber(int tileId) {
         requireTileId(tileId);
         if (tileId == robberTileId) {
@@ -350,5 +364,41 @@ public class GameBoard {
             throw new IllegalArgumentException("nodeId must be between 0 and " + MAX_NODE_ID + " (was " + nodeId + ")");
         }
         return node;
+    }
+
+    private int exploreFromEndpoint(
+            Edge startEdge, Node startNode, PlayerColor color, Set<Integer> visitedEdges) {
+        visitedEdges.add(startEdge.getId());
+        Node nextNode = startEdge.getOppositeNode(startNode);
+        int length = 1 + continuePath(nextNode, color, visitedEdges);
+        visitedEdges.remove(startEdge.getId());
+        return length;
+    }
+
+    private int continuePath(Node currentNode, PlayerColor color, Set<Integer> visitedEdges) {
+        if (isBlockedByOpponent(currentNode, color)) {
+            return 0;
+        }
+        int maxExtension = 0;
+        for (Edge incident : currentNode.getIncidentEdges()) {
+            if (!visitedEdges.contains(incident.getId()) && hasRoadColor(incident, color)) {
+                visitedEdges.add(incident.getId());
+                Node opposite = incident.getOppositeNode(currentNode);
+                int extension = 1 + continuePath(opposite, color, visitedEdges);
+                maxExtension = Math.max(maxExtension, extension);
+                visitedEdges.remove(incident.getId());
+            }
+        }
+        return maxExtension;
+    }
+
+    private boolean isBlockedByOpponent(Node node, PlayerColor color) {
+        return node.isOccupied()
+                && node.getBuildingColor().isPresent()
+                && !node.getBuildingColor().equals(Optional.of(color));
+    }
+
+    private boolean hasRoadColor(Edge edge, PlayerColor color) {
+        return edge.getRoadColor().equals(Optional.of(color));
     }
 }

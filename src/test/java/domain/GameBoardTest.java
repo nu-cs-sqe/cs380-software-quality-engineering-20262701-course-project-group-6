@@ -25,7 +25,6 @@ class GameBoardTest {
     private static final int EXPECTED_NODES = 54;
     private static final int EXPECTED_EDGES = 72;
     private static final int EXPECTED_HARBOR_NODES = 18;
-    private static final int EXPECTED_CORNERS_PER_TILE = 6;
     private static final int BEGINNER_ROBBER_TILE = 9;
     private static final int TOP_LEFT_NODE = 0;
     private static final int TOP_LEFT_INCIDENT_EDGE_1 = 0;
@@ -634,6 +633,83 @@ class GameBoardTest {
         GameBoard gameBoard = new GameBoard(noDesert, BeginnerPlacements.forFourPlayers());
 
         assertEquals(0, gameBoard.getRobberTileId());
+    }
+
+    @Test
+    void GetLongestRoadLength_TwoDisconnectedSingleRoads_ReturnsOne() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        assertEquals(1, gameBoard.getLongestRoadLength(RED));
+    }
+
+    @Test
+    void GetLongestRoadLength_FiveConnectedSegments_ReturnsFive() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        gameBoard.getEdges().get(42).setRoadColor(RED);
+        gameBoard.getEdges().get(43).setRoadColor(RED);
+        gameBoard.getEdges().get(44).setRoadColor(RED);
+        gameBoard.getEdges().get(36).setRoadColor(RED);
+
+        assertEquals(5, gameBoard.getLongestRoadLength(RED));
+    }
+
+    @Test
+    void GetLongestRoadLength_BranchingRoads_DoesNotSumBranches() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        gameBoard.getEdges().get(42).setRoadColor(RED);
+        gameBoard.getEdges().get(50).setRoadColor(RED);
+
+        assertEquals(2, gameBoard.getLongestRoadLength(RED));
+    }
+
+    @Test
+    void GetLongestRoadLength_LoopOfSixEdges_CountsEachEdgeOnce() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        int[] loopEdges = {0, 1, 7, 12, 11, 6};
+        for (int edgeId : loopEdges) {
+            gameBoard.getEdges().get(edgeId).setRoadColor(BLUE);
+        }
+
+        assertEquals(6, gameBoard.getLongestRoadLength(BLUE));
+    }
+
+    @Test
+    void GetLongestRoadLength_OpponentBuildingOnIntermediateNode_BlocksContinuationThroughNode() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        gameBoard.getEdges().get(57).setRoadColor(BLUE);
+        gameBoard.getEdges().get(51).setRoadColor(BLUE);
+
+        assertEquals(2, gameBoard.getLongestRoadLength(BLUE));
+    }
+
+    @Test
+    void GetLongestRoadLength_FifteenConnectedSegments_ReturnsFifteen() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+        gameBoard.getEdges().get(31).setRoadColor(WHITE);
+        gameBoard.getEdges().get(22).setRoadColor(WHITE);
+        gameBoard.getEdges().get(17).setRoadColor(WHITE);
+        gameBoard.getEdges().get(9).setRoadColor(WHITE);
+        gameBoard.getEdges().get(5).setRoadColor(WHITE);
+        gameBoard.getEdges().get(4).setRoadColor(WHITE);
+        gameBoard.getEdges().get(3).setRoadColor(WHITE);
+        gameBoard.getEdges().get(2).setRoadColor(WHITE);
+        gameBoard.getEdges().get(1).setRoadColor(WHITE);
+        gameBoard.getEdges().get(0).setRoadColor(WHITE);
+        gameBoard.getEdges().get(6).setRoadColor(WHITE);
+        gameBoard.getEdges().get(10).setRoadColor(WHITE);
+        gameBoard.getEdges().get(18).setRoadColor(WHITE);
+        gameBoard.getEdges().get(23).setRoadColor(WHITE);
+        assertEquals(15, gameBoard.getLongestRoadLength(WHITE));
+    }
+
+    @Test
+    void GetLongestRoadLength_NullColor_ThrowsIllegalArgumentException() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> gameBoard.getLongestRoadLength(null));
+
+        assertEquals("Player color is required", exception.getMessage());
     }
 
     private TileLayout stubLayoutWithTileCount(int count) {

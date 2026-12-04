@@ -978,6 +978,330 @@ public class GameSessionTest {
         assertEquals(3, game.getResourceCount(PlayerColor.ORANGE, ResourceCardType.GRAIN));
     }
 
+    @Test
+    public void BuildRoad_FourVsFiveSegments_AwardsLongestRoadAtFive() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 3));
+        game.rollDice();
+        game.getBoard().buildRoad(24, PlayerColor.WHITE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(18, PlayerColor.WHITE);
+        giveResourcesAndBuildRoad(game, 10); // build road through GameSession to trigger longest road calculation
+        assertEquals(Optional.empty(), game.getLongestRoadHolder());
+        assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(2, game.getPublicVictoryPointCount(PlayerColor.WHITE));
+
+        giveResourcesAndBuildRoad(game, 6);
+
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLongestRoadHolder());
+        assertEquals(4, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(4, game.getPublicVictoryPointCount(PlayerColor.WHITE));
+    }
+
+    @Test
+    public void BuildRoad_TieThenStrictlyLonger_HolderKeepsOnTieAndLosesOnLonger() {
+        GameSession game = startedThreePlayerGame(diceRolling(4, 4, 4, 1));
+        game.rollDice();
+        game.getBoard().buildRoad(24, PlayerColor.WHITE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(18, PlayerColor.WHITE);
+        game.getBoard().buildRoad(10, PlayerColor.WHITE);
+        giveResourcesAndBuildRoad(game, 6); // build road through GameSession to trigger longest road calculation
+        game.endTurn();
+
+        game.rollDice();
+        game.getBoard().buildRoad(63, PlayerColor.BLUE);
+        game.getBoard().buildRoad(68, PlayerColor.BLUE);
+        game.getBoard().buildRoad(69, PlayerColor.BLUE);
+        giveResourcesAndBuildRoad(game, 70);
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLongestRoadHolder());
+
+        // Extend BLUE to 6 segments to take Longest Road
+        giveResourcesAndBuildRoad(game, 71);
+        assertEquals(Optional.of(PlayerColor.BLUE), game.getLongestRoadHolder());
+        assertEquals(4, game.getVictoryPointCount(PlayerColor.BLUE));
+        assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
+    }
+
+    @Test
+    public void BuildSettlement_BreaksHolderRoad_UpdatesHolderAccordingToTieAndFiveRule() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 1, 3, 2));
+        game.rollDice();
+        game.getBoard().buildRoad(30, PlayerColor.WHITE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(29, PlayerColor.WHITE);
+        game.getBoard().buildRoad(36, PlayerColor.WHITE);
+        giveResourcesAndBuildRoad(game, 44); // build road through GameSession to trigger longest road calculation
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLongestRoadHolder());
+        game.endTurn();
+
+        // Place an opponent settlement on node 33 to split WHITE's chain into 3 and 2, take longest road and win
+        game.rollDice();
+        Player blue = playerByColor(game, PlayerColor.BLUE);
+        for (int i = 0; i < 5; i++) {
+            blue.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        game.getBoard().buildRoad(59, PlayerColor.BLUE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(64, PlayerColor.BLUE);
+        game.getBoard().buildRoad(70, PlayerColor.BLUE);
+        game.getBoard().buildRoad(45, PlayerColor.BLUE);
+        game.buildSettlement(33);
+
+        assertEquals(Optional.of(PlayerColor.BLUE), game.getLongestRoadHolder());
+        assertEquals(10, game.getVictoryPointCount(PlayerColor.BLUE));
+        assertEquals(Optional.of(PlayerColor.BLUE), game.getWinner());
+    }
+
+    @Test
+    public void EndTurn_TwoVsThreeKnights_AwardsLargestArmyAtThree() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 2));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        white.collectDevCard(DevCardType.KNIGHT);
+        white.collectDevCard(DevCardType.KNIGHT);
+        playKnights(white, 1);
+        game.playKnight();
+        game.moveRobber(0);
+        assertEquals(Optional.empty(), game.getLargestArmyHolder());
+        white.endTurn();
+
+        white.collectDevCard(DevCardType.KNIGHT);
+        game.playKnight();
+        game.moveRobber(9);
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLargestArmyHolder());
+        assertEquals(4, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(4, game.getPublicVictoryPointCount(PlayerColor.WHITE));
+    }
+
+    @Test
+    public void EndTurn_TieThenMoreKnights_HolderKeepsOnTieAndLosesOnMore() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 3, 3, 3));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        Player blue = playerByColor(game, PlayerColor.BLUE);
+
+        white.collectDevCard(DevCardType.KNIGHT);
+        white.collectDevCard(DevCardType.KNIGHT);
+        white.collectDevCard(DevCardType.KNIGHT);
+        playKnights(white, 2);
+        game.playKnight();
+        game.moveRobber(0);
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLargestArmyHolder());
+        game.endTurn();
+
+        game.rollDice();
+        blue.collectDevCard(DevCardType.KNIGHT);
+        blue.collectDevCard(DevCardType.KNIGHT);
+        blue.collectDevCard(DevCardType.KNIGHT);
+        playKnights(blue, 2);
+        game.playKnight();
+        game.moveRobber(9);
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLargestArmyHolder());
+
+        blue.endTurn();
+        blue.collectDevCard(DevCardType.KNIGHT);
+        game.playKnight();
+        game.moveRobber(0);
+        assertEquals(Optional.of(PlayerColor.BLUE), game.getLargestArmyHolder());
+        assertEquals(4, game.getVictoryPointCount(PlayerColor.BLUE));
+        assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
+    }
+
+    @Test
+    public void BuildCity_ReachesTenPointsOnOwnTurn_SetsWinnerImmediately() {
+        GameSession game = startedThreePlayerGame(diceRolling(4, 4));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 7; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        assertEquals(9, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.empty(), game.getWinner());
+
+        white.collectResource(ResourceCardType.ORE, 2);
+        white.collectResource(ResourceCardType.GRAIN, 1);
+        game.buildCity(19);
+
+        assertEquals(10, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(3, game.getPublicVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getWinner());
+    }
+
+    @Test
+    public void EndTurn_OtherPlayerHasTenPoints_WinsWhenOwnTurnStarts() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 3));
+        game.rollDice();
+        Player blue = playerByColor(game, PlayerColor.BLUE);
+        for (int i = 0; i < 8; i++) {
+            blue.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        assertEquals(10, game.getVictoryPointCount(PlayerColor.BLUE));
+        assertEquals(Optional.empty(), game.getWinner());
+
+        game.endTurn();
+
+        assertEquals(PlayerColor.BLUE, game.getCurrentColor());
+        assertEquals(Optional.of(PlayerColor.BLUE), game.getWinner());
+    }
+
+    @Test
+    public void PlayerMoves_AfterWinnerSet_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 1));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 6; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        game.getBoard().buildRoad(30, PlayerColor.WHITE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(29, PlayerColor.WHITE);
+        game.getBoard().buildRoad(36, PlayerColor.WHITE);
+        giveResourcesAndBuildRoad(game, 44); // build road through GameSession to trigger longest road calculation
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, game::endTurn);
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, game::rollDice);
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.buildRoad(30));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.buildSettlement(18));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.buildCity(29));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> {
+            game.discard(PlayerColor.BLUE, Map.of(ResourceCardType.BRICK, 1));
+        });
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.moveRobber(0));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.steal(PlayerColor.BLUE));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+    }
+
+    @Test
+    public void BuyDevelopmentCard_VictoryPointReachesTenPoints_SetsWinnerImmediately() {
+        GameSession game = startedThreePlayerGame(diceRolling(4, 4));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 7; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        assertEquals(9, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.empty(), game.getWinner());
+
+        int deckBefore = game.getDevelopmentCardsRemaining();
+        DevCardType drawn = null;
+        while (game.getDevelopmentCardsRemaining() > 0) {
+            giveCardFromBank(game, white, ResourceCardType.ORE, 1);
+            giveCardFromBank(game, white, ResourceCardType.WOOL, 1);
+            giveCardFromBank(game, white, ResourceCardType.GRAIN, 1);
+            drawn = game.buyDevelopmentCard();
+            if (drawn == DevCardType.VICTORY_POINT) {
+                break;
+            }
+        }
+
+        assertEquals(DevCardType.VICTORY_POINT, drawn);
+        assertEquals(10, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getWinner());
+        assertTrue(game.getDevelopmentCardsRemaining() < deckBefore);
+    }
+
+    @Test
+    public void PlayKnight_ThirdKnightReachesTenPointsViaLargestArmy_SetsWinnerImmediately() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 2));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 6; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        white.collectDevCard(DevCardType.KNIGHT);
+        white.collectDevCard(DevCardType.KNIGHT);
+        white.collectDevCard(DevCardType.KNIGHT);
+        playKnights(white, 2);
+        assertEquals(8, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.empty(), game.getWinner());
+
+        game.playKnight();
+
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLargestArmyHolder());
+        assertEquals(10, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getWinner());
+    }
+
+    @Test
+    public void PlaceFreeRoad_ExtendsRoadToFive_AwardsLongestRoadAndChecksWinner() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 2));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 4; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        game.getBoard().buildRoad(24, PlayerColor.WHITE);
+        game.getBoard().buildRoad(18, PlayerColor.WHITE);
+        game.getBoard().buildRoad(10, PlayerColor.WHITE);
+        assertEquals(Optional.empty(), game.getLongestRoadHolder());
+        assertEquals(6, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.empty(), game.getWinner());
+
+        white.collectDevCard(DevCardType.ROAD_BUILDING);
+        white.endTurn();
+        game.playRoadBuilding();
+        game.placeFreeRoad(6);
+
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLongestRoadHolder());
+        assertEquals(8, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.empty(), game.getWinner());
+    }
+
+    @Test
+    public void PlaceFreeRoad_ExtendsRoadToFiveAndReachesTenPoints_SetsWinnerImmediately() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 2));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 6; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        game.getBoard().buildRoad(24, PlayerColor.WHITE);
+        game.getBoard().buildRoad(18, PlayerColor.WHITE);
+        game.getBoard().buildRoad(10, PlayerColor.WHITE);
+
+        white.collectDevCard(DevCardType.ROAD_BUILDING);
+        white.endTurn();
+        game.playRoadBuilding();
+        game.placeFreeRoad(6);
+
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLongestRoadHolder());
+        assertEquals(10, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getWinner());
+    }
+
+    @Test
+    public void DevCardActions_AfterWinnerSet_ThrowsIllegalStateException() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 1));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 6; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        game.getBoard().buildRoad(30, PlayerColor.WHITE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(29, PlayerColor.WHITE);
+        game.getBoard().buildRoad(36, PlayerColor.WHITE);
+        giveResourcesAndBuildRoad(game, 44); // build road through GameSession to trigger longest road calculation
+        int deckBefore = game.getDevelopmentCardsRemaining();
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, game::buyDevelopmentCard);
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, game::playKnight);
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, game::playRoadBuilding);
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.placeFreeRoad(45));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> {
+            game.playYearOfPlenty(ResourceCardType.BRICK, ResourceCardType.BRICK);
+        });
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.playMonopoly(ResourceCardType.BRICK));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        assertEquals(deckBefore, game.getDevelopmentCardsRemaining());
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
@@ -1036,5 +1360,38 @@ public class GameSessionTest {
             supply.put(type, game.getBankResourceCount(type));
         }
         return supply;
+    }
+
+    private static void giveResourcesAndBuildRoad(GameSession game, int edgeId) {
+        Player current = playerByColor(game, game.getCurrentColor());
+        current.collectResource(ResourceCardType.BRICK, 1);
+        current.collectResource(ResourceCardType.LUMBER, 1);
+        game.buildRoad(edgeId);
+    }
+
+    private static void playKnights(Player player, int count) {
+        for (int i = 0; i < count; i++) {
+            player.collectDevCard(DevCardType.KNIGHT);
+            player.endTurn();
+            player.useDevCard(DevCardType.KNIGHT);
+            player.endTurn();
+        }
+    }
+
+    private static Player playerByColor(GameSession game, PlayerColor color) {
+        try {
+            var field = GameSession.class.getDeclaredField("players");
+            field.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            Map<PlayerColor, Player> map = (Map<PlayerColor, Player>) field.get(game);
+            return map.get(color);
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static void giveCardFromBank(GameSession game, Player player, ResourceCardType type, int amount) {
+        game.getBank().withdrawResource(type, amount);
+        player.collectResource(type, amount);
     }
 }

@@ -18,6 +18,10 @@ public class GameSession {
     private static final int ROAD_BUILDING_ROADS = 2;
     private static final Map<ResourceCardType, Integer> DEVELOPMENT_CARD_COST =
             Map.of(ResourceCardType.ORE, 1, ResourceCardType.WOOL, 1, ResourceCardType.GRAIN, 1);
+    private static final int MIN_LONGEST_ROAD = 5;
+    private static final int MIN_LARGEST_ARMY = 3;
+    private static final int SPECIAL_CARD_POINTS = 2;
+    private static final int WINNING_VICTORY_POINTS = 10;
     private static final Map<ResourceCardType, Integer> ROAD_COST =
             Map.of(ResourceCardType.BRICK, 1, ResourceCardType.LUMBER, 1);
     private static final Map<ResourceCardType, Integer> SETTLEMENT_COST = Map.of(ResourceCardType.BRICK, 1,
@@ -39,6 +43,9 @@ public class GameSession {
     private final Map<PlayerColor, Integer> discardsOwed = new LinkedHashMap<>();
     private Set<PlayerColor> stealTargets = Set.of();
     private int freeRoadsRemaining;
+    private Optional<PlayerColor> longestRoadHolder = Optional.empty();
+    private Optional<PlayerColor> largestArmyHolder = Optional.empty();
+    private PlayerColor winner;
 
     public GameSession(int playerCount, Random random) {
         this(playerCount, random, diceFor(random));
@@ -106,8 +113,21 @@ public class GameSession {
         return getTurnOrder().get(currentTurnIndex);
     }
 
+    public Optional<PlayerColor> getLongestRoadHolder() {
+        return longestRoadHolder;
+    }
+
+    public Optional<PlayerColor> getLargestArmyHolder() {
+        return largestArmyHolder;
+    }
+
+    public Optional<PlayerColor> getWinner() {
+        return Optional.ofNullable(winner);
+    }
+
     public DiceRoll rollDice() {
         requirePlaying();
+        requireGameNotOver();
         if (rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " already rolled this turn");
         }
@@ -122,6 +142,7 @@ public class GameSession {
     }
 
     public void endTurn() {
+        requireGameNotOver();
         if (!rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " must roll before ending the turn");
         }
@@ -129,23 +150,30 @@ public class GameSession {
         players.get(getCurrentColor()).endTurn();
         rolledThisTurn = false;
         currentTurnIndex = (currentTurnIndex + 1) % playerCount;
+        checkWinner(getCurrentColor());
     }
 
     public DevCardType buyDevelopmentCard() {
+        requireGameNotOver();
         Player player = playerWhoRolled("buying a development card");
         requireAffordable(player, DEVELOPMENT_CARD_COST, "development card");
         DevCardType card = bank.withdrawDevelopmentCard();
         payCost(player, DEVELOPMENT_CARD_COST);
         player.collectDevCard(card);
+        checkWinner(getCurrentColor());
         return card;
     }
 
     public void playKnight() {
+        requireGameNotOver();
         playerReadyForCard().useDevCard(DevCardType.KNIGHT);
         robberStep = RobberStep.MOVE;
+        recalculateLargestArmy();
+        checkWinner(getCurrentColor());
     }
 
     public void playRoadBuilding() {
+        requireGameNotOver();
         Player player = playerReadyForCard();
         player.useDevCard(DevCardType.ROAD_BUILDING);
         freeRoadsRemaining = Math.min(ROAD_BUILDING_ROADS, player.getRoadsRemaining());
@@ -153,6 +181,7 @@ public class GameSession {
     }
 
     public void placeFreeRoad(int edgeId) {
+        requireGameNotOver();
         if (freeRoadsRemaining == 0) {
             throw new IllegalStateException("There are no free roads left to place");
         }
@@ -164,6 +193,8 @@ public class GameSession {
         board.buildRoad(edgeId, player.getColor());
         freeRoadsRemaining--;
         finishFreeRoadsIfBlocked();
+        recalculateLongestRoad();
+        checkWinner(getCurrentColor());
     }
 
     public int getFreeRoadsRemaining() {
@@ -181,6 +212,7 @@ public class GameSession {
     }
 
     public void playYearOfPlenty(ResourceCardType first, ResourceCardType second) {
+        requireGameNotOver();
         Player player = playerReadyForCard();
         ResourceArguments.requireType(first);
         ResourceArguments.requireType(second);
@@ -200,6 +232,7 @@ public class GameSession {
     }
 
     public void playMonopoly(ResourceCardType type) {
+        requireGameNotOver();
         Player player = playerReadyForCard();
         ResourceArguments.requireType(type);
         player.useDevCard(DevCardType.MONOPOLY);
@@ -235,6 +268,7 @@ public class GameSession {
     }
 
     public void buildRoad(int edgeId) {
+        requireGameNotOver();
         Player player = playerWhoRolled("building");
         if (!board.getRoadSpots(player.getColor()).contains(edgeId)) {
             throw new IllegalStateException(
@@ -242,9 +276,12 @@ public class GameSession {
         }
         takePieceAndPay(player, ROAD_COST, "road", player::placeRoadPiece);
         board.buildRoad(edgeId, player.getColor());
+        recalculateLongestRoad();
+        checkWinner(getCurrentColor());
     }
 
     public void buildSettlement(int nodeId) {
+        requireGameNotOver();
         Player player = playerWhoRolled("building");
         if (!board.getSettlementSpots(player.getColor()).contains(nodeId)) {
             throw new IllegalStateException(
@@ -252,9 +289,12 @@ public class GameSession {
         }
         takePieceAndPay(player, SETTLEMENT_COST, "settlement", player::placeSettlementPiece);
         board.buildSettlement(nodeId, player.getColor());
+        recalculateLongestRoad();
+        checkWinner(getCurrentColor());
     }
 
     public void buildCity(int nodeId) {
+        requireGameNotOver();
         Player player = playerWhoRolled("building");
         if (!board.getCitySpots(player.getColor()).contains(nodeId)) {
             throw new IllegalStateException(
@@ -262,9 +302,11 @@ public class GameSession {
         }
         takePieceAndPay(player, CITY_COST, "city", player::placeCityPiece);
         board.buildCity(nodeId, player.getColor());
+        checkWinner(getCurrentColor());
     }
 
     public void discard(PlayerColor color, Map<ResourceCardType, Integer> cards) {
+        requireGameNotOver();
         if (cards == null) {
             throw new IllegalArgumentException("Cards to discard are required");
         }
@@ -281,6 +323,7 @@ public class GameSession {
     }
 
     public void moveRobber(int tileId) {
+        requireGameNotOver();
         if (robberStep == RobberStep.DISCARD) {
             throw new IllegalStateException("Players must discard before the robber moves");
         }
@@ -298,6 +341,7 @@ public class GameSession {
 
     public void steal(PlayerColor color) {
         requireColor(color);
+        requireGameNotOver();
         if (robberStep != RobberStep.STEAL) {
             throw new IllegalStateException("There is nobody to steal from");
         }
@@ -346,11 +390,15 @@ public class GameSession {
     }
 
     public int getVictoryPointCount(PlayerColor color) {
-        return playerFor(color).getVictoryPointCount();
+        int points = playerFor(color).getVictoryPointCount();
+        points += specialCardPoints(color);
+        return points;
     }
 
     public int getPublicVictoryPointCount(PlayerColor color) {
-        return playerFor(color).getPublicVictoryPointCount();
+        int points = playerFor(color).getPublicVictoryPointCount();
+        points += specialCardPoints(color);
+        return points;
     }
 
     public int getBankResourceCount(ResourceCardType type) {
@@ -359,6 +407,10 @@ public class GameSession {
 
     public GameBoard getBoard() {
         return board;
+    }
+
+    Bank getBank() {
+        return bank;
     }
 
     private static Dice diceFor(Random random) {
@@ -487,4 +539,72 @@ public class GameSession {
             throw new IllegalStateException("Players are not picking colors");
         }
     }
+
+    private void recalculateLargestArmy() {
+        Map<PlayerColor, Integer> knightsByColor = new EnumMap<>(PlayerColor.class);
+        for (Map.Entry<PlayerColor, Player> entry : players.entrySet()) {
+            knightsByColor.put(entry.getKey(), entry.getValue().getKnightsPlayed());
+        }
+        largestArmyHolder = resolveHolder(largestArmyHolder, knightsByColor, MIN_LARGEST_ARMY);
+    }
+
+    private void recalculateLongestRoad() {
+        Map<PlayerColor, Integer> roadLengths = new EnumMap<>(PlayerColor.class);
+        for (PlayerColor color : players.keySet()) {
+            roadLengths.put(color, board.getLongestRoadLength(color));
+        }
+        longestRoadHolder = resolveHolder(longestRoadHolder, roadLengths, MIN_LONGEST_ROAD);
+    }
+
+    private Optional<PlayerColor> resolveHolder(
+            Optional<PlayerColor> currentHolder, Map<PlayerColor, Integer> scores, int minimum) {
+        int maxScore = maxScore(scores);
+        if (maxScore < minimum) {
+            return Optional.empty();
+        }
+        List<PlayerColor> leaders = topScorers(scores, maxScore);
+        if (currentHolder.filter(leaders::contains).isPresent()) {
+            return currentHolder;
+        }
+        return leaders.size() == 1 ? Optional.of(leaders.get(0)) : Optional.empty();
+    }
+
+    private int maxScore(Map<PlayerColor, Integer> scores) {
+        int max = 0;
+        for (int score : scores.values()) {
+            max = Math.max(max, score);
+        }
+        return max;
+    }
+
+    private List<PlayerColor> topScorers(Map<PlayerColor, Integer> scores, int targetScore) {
+        return scores.entrySet().stream()
+                .filter(entry -> entry.getValue() == targetScore)
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toList());
+    }
+
+    private int specialCardPoints(PlayerColor color) {
+        int points = 0;
+        if (Optional.of(color).equals(longestRoadHolder)) {
+            points += SPECIAL_CARD_POINTS;
+        }
+        if (Optional.of(color).equals(largestArmyHolder)) {
+            points += SPECIAL_CARD_POINTS;
+        }
+        return points;
+    }
+
+    private void checkWinner(PlayerColor candidate) {
+        if (winner == null && getVictoryPointCount(candidate) >= WINNING_VICTORY_POINTS) {
+            winner = candidate;
+        }
+    }
+
+    private void requireGameNotOver() {
+        if (winner != null) {
+            throw new IllegalStateException("Game is over; " + winner + " has already won");
+        }
+    }
+
 }

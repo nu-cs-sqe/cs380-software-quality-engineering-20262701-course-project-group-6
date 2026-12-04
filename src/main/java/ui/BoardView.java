@@ -82,7 +82,9 @@ final class BoardView extends BorderPane implements TurnListener {
         }
         turnPanel.showMessage(messages.getString("dev.bought"));
         turnPanel.refresh();
-        viewDevelopmentCards();
+        if (game.getWinner().isEmpty()) {
+            viewDevelopmentCards();
+        }
     }
 
     @Override
@@ -97,6 +99,10 @@ final class BoardView extends BorderPane implements TurnListener {
         if (card == DevCardType.KNIGHT) {
             game.playKnight();
             turnPanel.refresh();
+            if (game.getWinner().isPresent()) {
+                boardMap.clearSpots();
+                return;
+            }
             turnPanel.showMessage(messages.getString("dev.knight"));
             continueRobber();
         } else if (card == DevCardType.ROAD_BUILDING) {
@@ -123,6 +129,10 @@ final class BoardView extends BorderPane implements TurnListener {
 
     private void continueFreeRoads() {
         turnPanel.refresh();
+        if (game.getWinner().isPresent()) {
+            boardMap.clearSpots();
+            return;
+        }
         if (game.getFreeRoadsRemaining() > 0) {
             turnPanel.showMessage(new MessageFormat(messages.getString("dev.roads"), messages.getLocale())
                     .format(new Object[] {game.getFreeRoadsRemaining()}));
@@ -154,7 +164,9 @@ final class BoardView extends BorderPane implements TurnListener {
         } else {
             boardMap.clearSpots();
             turnPanel.refresh();
-            turnPanel.unlockTurn();
+            if (game.getWinner().isEmpty()) {
+                turnPanel.unlockTurn();
+            }
         }
     }
 

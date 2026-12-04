@@ -15,6 +15,7 @@ its `id` falls within the valid physical bounds of a standard Catan board.
 | `node1` (constructor) | Pointer | `null` (throws: TC5), valid `Node` object | 
 | `node2` (constructor) | Pointer | `null` (throws: TC6), valid `Node` object | 
 | `roadColor` | Cases (enum) + Pointer | `null` (unoccupied / returns `Optional.empty()`), any valid `PlayerColor` (e.g., `BLUE` / returns `Optional.of(PlayerColor)`) | 
+| `node` (`getOppositeNode`) | Pointer + Cases | `null` (throws: TC14), `node1` (returns `node2`: TC11), `node2` (returns `node1`: TC12), unrelated `Node` (throws: TC13) |
 
 Callers can inspect the topology via getters and check if a road exists via `isOccupied()`. Only package-private classes
 (like `GameBoard`) can mutate the `roadColor` state via `setRoadColor()`. Once set, the roadColor assignment is final.
@@ -50,6 +51,11 @@ Callers can inspect the topology via getters and check if a road exists via `isO
 
 Simple getters. They are verified as part of the constructor boundary and state initialization tests (implemented in TC1 and TC2).
 
-## Next section (to be added before that code is written)
+### Method under test: `getOppositeNode(Node node)`
 
-Topological graph traversal helper: `getOppositeNode(Node node)`. Deferred for later development. Once added, BVA will cover valid endpoint arguments vs invalid/unrelated node references throwing `IllegalArgumentException`.
+|      | State of the System | Expected output | Implemented? |
+|------|---------------------|-----------------|--------------|
+| TC11 | valid edge with `node1` and `node2`, call `getOppositeNode(node1)` | returns `node2` | :white_check_mark: |
+| TC12 | valid edge with `node1` and `node2`, call `getOppositeNode(node2)` | returns `node1` | :white_check_mark: |
+| TC13 | valid edge with `node1` and `node2`, call `getOppositeNode(unrelatedNode)` | `IllegalArgumentException` with a message saying the node is not an endpoint of the edge | :white_check_mark: |
+| TC14 | valid edge with `node1` and `node2`, call `getOppositeNode(null)` | `IllegalArgumentException` with a message saying `Node cannot be null` | :white_check_mark: |

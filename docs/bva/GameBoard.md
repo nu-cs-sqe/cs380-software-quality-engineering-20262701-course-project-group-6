@@ -73,6 +73,7 @@ Read-only getters for `BoardView` and `GameSession`. Verified in TC1 and harbor 
 ## Next section (to be added before that code is written)
 
 Placement validation and gameplay mutations (`isValidSettlementLocation`, `isValidRoadLocation`, `buildSettlement`, `buildRoad`, `moveRobber`). Deferred for later development. Once added, BVA will cover distance rules, road attachment, vacancy checks, and boundary IDs.
+
 ## Story 3: Production (#31)
 
 `getProduction(diceTotal)` works out who is owed what when a number is rolled (Story 3 criteria 3 and 4). For every hex
@@ -259,3 +260,38 @@ tile 18 (wool 11) touches only blue's 44; the desert touches nobody.
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
 | TC61 | 4 players, `moveRobber(4)`, `getProduction(6)` (brick hex 4: red, white; grain hex 17: orange) | `{GRAIN={ORANGE=1}}` | :white_check_mark: |
+
+## Story 7: Longest road calculation
+
+`getLongestRoadLength(PlayerColor color)` computes the length (in road segments) of the longest simple continuous
+path of roads owned by `color` on the board without reusing an edge or counting branches. A road cannot pass through
+a corner occupied by an opponent's building.
+
+### Steps 2–3: Catalog types and boundary values
+
+#### Intervals
+
+| Input / state | Interval | LOW − 1 | LOW | HIGH | HIGH + 1 |
+|---|---|---|---|---|---|
+| continuous road length | [0, 15] | 0 (impossible) | 1 → TC63 | 15 -> TC68 | 16 (impossible) |
+
+#### Cases
+
+| Case | Values tested | Why |
+|---|---|---|
+| `color` | `null` → TC69 (throws); valid `PlayerColor` → TC63–TC68 | null argument rejected consistently with other board queries |
+| branching road (Y-shape) | branch attached to main line → TC65 | branches do not add together; only a single continuous chain counts |
+| cyclic / looping roads | closed loop of edges → TC66 | edges cannot be traversed more than once in a path |
+| opponent building on node | opponent settlement/city between two own roads → TC66 | opponent building breaks/blocks continuity through that node |
+
+### Method under test: `getLongestRoadLength(PlayerColor color)`
+
+|      | State of the System | Expected output | Implemented? |
+|------|---------------------|-----------------|--------------|
+| TC63 | Color with a single road segment (e.g., 4-player board `RED` with 1 road on edge 13 and 1 on edge 41) | `1` | :white_check_mark: |
+| TC64 | Color with a continuous chain of 5 road segments | `5` | :white_check_mark: |
+| TC65 | Color with a branching road (e.g., 3-way junction where longest single chain is 2, total segments 3) | `3` | :white_check_mark: |
+| TC66 | Color with a closed loop of 6 road segments | `6` | :white_check_mark: |
+| TC67 | Color with roads on both sides of a corner occupied by an opponent's building (and no other bypass) | length of longest unbroken side (e.g., `1` or `2`, not combined across opponent building) | :white_check_mark: |
+| TC68 | Color with a continuous simple chain of 15 road segments (max road pieces per player) | `15` | :white_check_mark: |
+| TC69 | `color` = `null` | `IllegalArgumentException` with message `"Player color is required"` | :white_check_mark: |

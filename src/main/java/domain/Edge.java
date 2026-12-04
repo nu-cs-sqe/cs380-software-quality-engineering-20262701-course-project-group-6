@@ -46,6 +46,18 @@ public class Edge {
         return roadColor != null;
     }
 
+    public Node getOppositeNode(Node node) {
+        if (node == null) {
+            throw new IllegalArgumentException("Node cannot be null");
+        } else if (node.equals(node1)) {
+            return node2;
+        } else if (node.equals(node2)) {
+            return node1;
+        } else {
+            throw new IllegalArgumentException("Node " + node.getId() + " is not an endpoint of edge " + id);
+        }
+    }
+
     void setRoadColor(PlayerColor roadColor) {
         if  (roadColor != null) {
             this.roadColor = roadColor;
