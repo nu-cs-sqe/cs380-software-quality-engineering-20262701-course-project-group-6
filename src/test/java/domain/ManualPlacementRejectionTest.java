@@ -1,6 +1,8 @@
 package domain;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -98,6 +100,12 @@ class ManualPlacementRejectionTest {
         reject(game, IllegalStateException.class, () -> game.placeSetupRoad(PlayerColor.WHITE, 71));
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 54})
+    void PlaceSetupSettlement_InvalidNodeId_AllowsRetry(int nodeId) {
+        assertSettlementRetry(nodeId);
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 
@@ -164,5 +172,16 @@ class ManualPlacementRejectionTest {
         GameSession game = new GameSession(3, new Random(7));
         pickColors(game);
         return game;
+    }
+
+    private static void assertSettlementRetry(int nodeId) {
+        GameSession game = startedGame();
+        placePair(game);
+
+        reject(game, IllegalStateException.class, () -> game.placeSetupSettlement(PlayerColor.BLUE, nodeId));
+
+        game.placeSetupSettlement(PlayerColor.BLUE, 2);
+        assertEquals(SetupStep.ROAD, game.getSetupStep());
+        assertEquals(1, game.getVictoryPointCount(PlayerColor.BLUE));
     }
 }
