@@ -393,9 +393,7 @@ public class GameBoard {
     }
 
     private boolean isBlockedByOpponent(Node node, PlayerColor color) {
-        return node.isOccupied()
-                && node.getBuildingColor().isPresent()
-                && !node.getBuildingColor().equals(Optional.of(color));
+        return node.isOccupied() && !node.getBuildingColor().equals(Optional.of(color));
     }
 
     private boolean hasRoadColor(Edge edge, PlayerColor color) {
