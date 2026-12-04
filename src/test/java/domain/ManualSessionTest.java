@@ -197,6 +197,15 @@ class ManualSessionTest {
         assertResourcePayout(game, expected);
     }
 
+    @Test
+    void PlaceSetupSettlement_SecondByDesert_PaysOnlyProducingTiles() {
+        GameSession game = secondRoundGame();
+
+        game.placeSetupSettlement(PlayerColor.ORANGE, 33);
+
+        assertResourcePayout(game, Map.of(ResourceCardType.LUMBER, 1, ResourceCardType.GRAIN, 1));
+    }
+
     private static GameSession secondRoundGame() {
         GameSession game = pickedGame(3);
         for (int nodeId : List.of(0, 2, 4)) {
