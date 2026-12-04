@@ -111,6 +111,12 @@ class ManualPlacementRejectionTest {
         assertSettlementRetry(0);
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {1, 8})
+    void PlaceSetupSettlement_AdjacentNode_AllowsRetry(int nodeId) {
+        assertSettlementRetry(nodeId);
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 
