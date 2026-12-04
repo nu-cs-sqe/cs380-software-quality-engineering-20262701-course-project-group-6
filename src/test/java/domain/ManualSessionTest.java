@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
@@ -178,6 +179,45 @@ class ManualSessionTest {
     void PlaceSetupRoad_FourPlayers_FollowsForwardThenReverseOrder() {
         assertSnakeOrder(List.of(PlayerColor.WHITE, PlayerColor.BLUE, PlayerColor.ORANGE, PlayerColor.RED,
                 PlayerColor.RED, PlayerColor.ORANGE, PlayerColor.BLUE, PlayerColor.WHITE));
+    }
+
+    @Test
+    void PlaceSetupSettlement_SecondWithDuplicateResources_PaysImmediatelyAndOnlyOnce() {
+        GameSession game = secondRoundGame();
+        assertResourcePayout(game, Map.of());
+
+        game.placeSetupSettlement(PlayerColor.ORANGE, 29);
+
+        Map<ResourceCardType, Integer> expected = Map.of(ResourceCardType.LUMBER, 2, ResourceCardType.GRAIN, 1);
+        assertResourcePayout(game, expected);
+        assertEquals(Map.of(PlayerColor.ORANGE, 29), game.getBoard().getStartingResourceNodes());
+        assertThrows(IllegalStateException.class, () -> game.placeSetupSettlement(PlayerColor.ORANGE, 29));
+        assertResourcePayout(game, expected);
+        game.placeSetupRoad(PlayerColor.ORANGE, game.getSetupRoadSpots().iterator().next());
+        assertResourcePayout(game, expected);
+    }
+
+    private static GameSession secondRoundGame() {
+        GameSession game = pickedGame(3);
+        for (int nodeId : List.of(0, 2, 4)) {
+            placePair(game, nodeId);
+        }
+        return game;
+    }
+
+    private static void placePair(GameSession game, int nodeId) {
+        PlayerColor color = game.getCurrentColor();
+        game.placeSetupSettlement(color, nodeId);
+        game.placeSetupRoad(color, game.getSetupRoadSpots().iterator().next());
+    }
+
+    private static void assertResourcePayout(GameSession game, Map<ResourceCardType, Integer> expected) {
+        for (ResourceCardType type : ResourceCardType.values()) {
+            int amount = expected.getOrDefault(type, 0);
+            assertEquals(amount, game.getResourceCount(PlayerColor.ORANGE, type), type.name());
+            assertEquals(19 - amount, game.getBankResourceCount(type), type.name());
+        }
+        assertEquals(25, game.getDevelopmentCardsRemaining());
     }
 
     private static void assertSnakeOrder(List<PlayerColor> expected) {

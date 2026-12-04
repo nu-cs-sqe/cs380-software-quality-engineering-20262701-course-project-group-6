@@ -141,6 +141,9 @@ public class GameSession {
         requireSetupPlayer(color, SetupStep.SETTLEMENT);
         board.placeSetupSettlement(nodeId, color);
         players.get(color).placeSettlementPiece();
+        if (getSetupRound() == SETUP_ROUNDS) {
+            payStartingResources(players.get(color), color);
+        }
         setupSettlement = OptionalInt.of(nodeId);
     }
 
