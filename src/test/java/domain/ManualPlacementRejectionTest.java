@@ -140,6 +140,12 @@ class ManualPlacementRejectionTest {
         reject(game, IllegalStateException.class, () -> game.placeSetupRoad(PlayerColor.BLUE, 0));
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {-1, 72})
+    void PlaceSetupRoad_InvalidEdgeId_PreservesPayoutAndAllowsRetry(int edgeId) {
+        assertRoadRetry(edgeId);
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 
@@ -217,5 +223,20 @@ class ManualPlacementRejectionTest {
         game.placeSetupSettlement(PlayerColor.BLUE, 2);
         assertEquals(SetupStep.ROAD, game.getSetupStep());
         assertEquals(1, game.getVictoryPointCount(PlayerColor.BLUE));
+    }
+
+    private static void assertRoadRetry(int edgeId) {
+        GameSession game = startedGame();
+        for (int pair = 0; pair < 3; pair++) {
+            placePair(game);
+        }
+        game.placeSetupSettlement(PlayerColor.ORANGE, 29);
+        assertEquals(2, game.getResourceCount(PlayerColor.ORANGE, ResourceCardType.LUMBER));
+
+        reject(game, IllegalStateException.class, () -> game.placeSetupRoad(PlayerColor.ORANGE, edgeId));
+
+        game.placeSetupRoad(PlayerColor.ORANGE, game.getSetupRoadSpots().iterator().next());
+        assertEquals(2, game.getResourceCount(PlayerColor.ORANGE, ResourceCardType.LUMBER));
+        assertEquals(PlayerColor.BLUE, game.getCurrentColor());
     }
 }
