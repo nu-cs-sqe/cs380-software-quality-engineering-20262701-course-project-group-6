@@ -596,7 +596,7 @@ public class GameSession {
     }
 
     private void checkWinner(PlayerColor candidate) {
-        if (winner == null && getVictoryPointCount(candidate) >= WINNING_VICTORY_POINTS) {
+        if (getVictoryPointCount(candidate) >= WINNING_VICTORY_POINTS) {
             winner = candidate;
         }
     }
