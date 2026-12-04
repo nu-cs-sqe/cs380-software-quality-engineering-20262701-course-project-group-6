@@ -18,6 +18,15 @@ class ManualPlacementRejectionTest {
         reject(game, IllegalArgumentException.class, () -> game.pickColor(null));
     }
 
+    @Test
+    void PickColor_NullDuringColorPicking_PreservesState() {
+        GameSession game = new GameSession(3, SetupMode.MANUAL, new Random(7));
+        game.rollForStartingOrder();
+        game.pickColor(PlayerColor.WHITE);
+
+        reject(game, IllegalArgumentException.class, () -> game.pickColor(null));
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 
