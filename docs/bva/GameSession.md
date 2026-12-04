@@ -506,7 +506,7 @@ turn waits until the start of that player's own turn. Once a winner is set, furt
 | Case | Values tested | Why |
 |---|---|---|
 | longest road tie / steal | tie at holder's length → TC112 (keeps); strictly greater than holder → TC112 (transfers) | card transfers only on strictly longer road |
-| broken road | holder's road split by opponent settlement: still tied at longest (5+) → TC113 (keeps); no longer tied and sole 5+ → TC113 (transfers); tied or none 5+ → TC113 (cleared) | matches acceptance criterion 3 |
+| broken road | holder's road split by opponent settlement: still tied at longest (5+) → TC113 (keeps); no longer tied and sole 5+ → TC113 (transfers); two or more others tied at 5+ → TC124 (cleared) | matches acceptance criterion 3 |
 | largest army tie / steal | tie at holder's knights → TC83 (keeps); strictly more knights → TC115 (transfers) | card transfers only on strictly more knights |
 | 10+ points turn timing | on own turn → TC116 (wins immediately); on another player's turn → TC117 (waits until own turn) | matches acceptance criterion 7 |
 | game over lockout | actions attempted after winner is set → TC118 (throws `IllegalStateException`) | matches acceptance criterion 8 |
@@ -530,3 +530,4 @@ turn waits until the start of that player's own turn. Once a winner is set, furt
 | TC121 | `placeFreeRoad` extends player's continuous road from 4 to 5 segments (below 10 VP) | Longest Road awarded to player (+2 VP); no winner yet | :white_check_mark: |
 | TC122 | `placeFreeRoad` extends player's continuous road from 4 to 5 segments and brings total to 10 VP | Longest Road awarded (+2 VP); total becomes 10 VP; `winner` is current player | :white_check_mark: |
 | TC123 | Game already has a winner; buying or playing dev cards | Throws `IllegalStateException`; deck and game state do not change | :white_check_mark: |
+| TC124 | WHITE holds Longest Road (5); BLUE's settlement breaks it to 4 while BLUE and ORANGE are tied at 5 | Nobody holds Longest Road; WHITE drops from 4 to 2 VP; no winner | :white_check_mark: |
