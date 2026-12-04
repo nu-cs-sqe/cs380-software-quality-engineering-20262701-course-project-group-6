@@ -151,6 +151,11 @@ class ManualPlacementRejectionTest {
         assertRoadRetry(0);
     }
 
+    @Test
+    void PlaceSetupRoad_DisconnectedEdge_PreservesPayoutAndAllowsRetry() {
+        assertRoadRetry(71);
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 
