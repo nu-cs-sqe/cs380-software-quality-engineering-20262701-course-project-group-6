@@ -174,6 +174,12 @@ class ManualSessionTest {
                 PlayerColor.ORANGE, PlayerColor.BLUE, PlayerColor.WHITE));
     }
 
+    @Test
+    void PlaceSetupRoad_FourPlayers_FollowsForwardThenReverseOrder() {
+        assertSnakeOrder(List.of(PlayerColor.WHITE, PlayerColor.BLUE, PlayerColor.ORANGE, PlayerColor.RED,
+                PlayerColor.RED, PlayerColor.ORANGE, PlayerColor.BLUE, PlayerColor.WHITE));
+    }
+
     private static void assertSnakeOrder(List<PlayerColor> expected) {
         int count = expected.size() / 2;
         GameSession game = pickedGame(count);
