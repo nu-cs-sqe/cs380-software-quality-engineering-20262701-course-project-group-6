@@ -81,6 +81,18 @@ class ManualSessionTest {
         assertEquals(25, game.getDevelopmentCardsRemaining());
     }
 
+    @Test
+    void PickColor_ThreePlayers_ExcludesRedWithoutChangingPicks() {
+        GameSession game = new GameSession(3, SetupMode.MANUAL, new Random(7));
+        assertEquals(3, game.getAvailableColors().size());
+        game.rollForStartingOrder();
+
+        assertThrows(IllegalStateException.class, () -> game.pickColor(PlayerColor.RED));
+
+        assertTrue(game.getTurnOrder().isEmpty());
+        assertEquals(3, game.getAvailableColors().size());
+    }
+
     private static GameSession pickedGame(int count) {
         GameSession game = new GameSession(count, SetupMode.MANUAL, new Random(7));
         game.rollForStartingOrder();
