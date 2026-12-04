@@ -91,6 +91,13 @@ class ManualPlacementRejectionTest {
         reject(game, IllegalStateException.class, () -> game.placeSetupRoad(PlayerColor.WHITE, 71));
     }
 
+    @Test
+    void PlaceSetupRoad_BeginnerMode_PreservesState() {
+        GameSession game = beginnerGame();
+
+        reject(game, IllegalStateException.class, () -> game.placeSetupRoad(PlayerColor.WHITE, 71));
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 
