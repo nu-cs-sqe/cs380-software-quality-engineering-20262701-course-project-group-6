@@ -195,6 +195,16 @@ class ManualBoardTest {
         assertTrue(board.getEdges().stream().noneMatch(Edge::isOccupied));
     }
 
+    @Test
+    void GetLongestRoadLength_EmptyManualBoard_ReturnsZeroForEveryColor() {
+        GameBoard board = new GameBoard(new BeginnerLayout());
+
+        for (PlayerColor color : PlayerColor.values()) {
+            assertEquals(0, board.getLongestRoadLength(color));
+        }
+        assertTrue(board.getEdges().stream().noneMatch(Edge::isOccupied));
+    }
+
     private static void assertSettlementRejected(int nodeId) {
         GameBoard board = new GameBoard(new BeginnerLayout());
         board.placeSetupSettlement(0, PlayerColor.BLUE);

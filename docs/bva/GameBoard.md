@@ -344,4 +344,4 @@ own settlement. The second settlement becomes the resource star; a third initial
 | TC87 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects edge IDs -1 and 72 without mutation | Setup road rejects edge IDs -1 and 72 without mutation | :white_check_mark: |
 | TC88 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects a null color without mutation | Setup road rejects a null color without mutation | :white_check_mark: |
 | TC89 | `placeSetupRoad(edgeId, settlementId, color)`: Setup road rejects settlement IDs -1 and 54 without mutation | Setup road rejects settlement IDs -1 and 54 without mutation | :white_check_mark: |
-| TC90 | `getLongestRoadLength(color)`: manual setup before any placement | 0 for every PlayerColor; empty board remains unchanged | :x: |
+| TC90 | `getLongestRoadLength(color)`: manual setup before any placement | 0 for every PlayerColor; empty board remains unchanged | :white_check_mark: |
