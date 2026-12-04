@@ -14,7 +14,7 @@ The Game Setup Phase encompasses:
 1. Initializing player identities, colors, and game configuration (3–4 players).
 2. Generating and laying out the 19 hexagonal board tiles, resource types, and dice roll number tokens.
 3. Establishing the game bank, resource card decks, and development card deck.
-4. Initializing the starting map for beginners (Illustration A on page 3 of the rulebook).
+4. Initializing the beginner positions (Illustration A) or letting players place their starting pieces manually.
 5. Handing off state to the turn manager ready for Player 1's first standard turn.
 
 ---
@@ -49,17 +49,18 @@ v               v              v                            v
 ### 3.1 GameSession (Orchestrator & Turn Controller)
 Runs one game: sets up the bank and the beginner board (Story 1), lets the players roll for starting order and pick
 colors (Story 2), and then runs turns, resource production, building, and the robber (Stories 3–5).
-Story 6 adds development-card purchases and effects. Awards and winning remain Story 7.
+Story 6 adds development-card purchases and effects. Story 7 tracks awards and winning. Story 8 adds manual setup.
 
 * **Responsibilities:**
-  * Accept only 3 or 4 players. Create the `Bank` and the `GameBoard` from `BeginnerLayout` and `BeginnerPlacements` (without red for 3 players).
+  * Accept only 3 or 4 players. Create the `Bank` and a fixed-layout `GameBoard`. Beginner mode applies
+    `BeginnerPlacements`; manual mode leaves the nodes and edges empty. Red is unavailable with 3 players.
   * Run the roll for starting order through `StartingRollOff`: each seat rolls 2 dice, highest picks first, ties
     re-roll among themselves (house rule, Story 2).
   * Let each seat, in roll order, pick one of the colors still available. Picking creates that color's `Player`
-    (Players are identified only by color, team decision 11/01) and pays its starting resources from the bank: one
-    card for each hex next to the color's starred settlement.
+    (Players are identified only by color, team decision 11/01). Beginner mode pays resources from that color's
+    starred settlement. Manual mode creates a player with full supplies and pays nothing when a color is picked.
   * Once every seat has picked, the pick order becomes the turn order for the whole game (house rule).
-  * Later: track which color holds Longest Road and Largest Army (Ryan's suggestion on #26), so `Player` does not
+  * Track which color holds Longest Road and Largest Army (Ryan's suggestion on #26), so `Player` does not
     need to know about them.
 * **Key Fields:**
   * `private final Bank bank`
@@ -71,9 +72,15 @@ Story 6 adds development-card purchases and effects. Awards and winning remain S
   * `private int currentTurnIndex` (place of the current player in the turn order)
   * `private final Dice dice` (same `Random`)
   * `private boolean rolledThisTurn`
+  * `private final SetupMode setupMode` (`BEGINNER` or `MANUAL`)
+  * `private int setupPairsPlaced` (0 through twice the player count)
+  * `private OptionalInt setupSettlement` (the settlement waiting for its attached road)
 * **Key Methods:**
   * `public GameSession(int playerCount, Random random)`: `IllegalArgumentException` unless `playerCount` is 3 or 4,
     or if `random` is `null`. The same `Random` shuffles the deck and rolls the dice, so tests can stub it.
+  * `public GameSession(int playerCount, SetupMode setupMode, Random random)`: explicit mode selection. Existing
+    constructors still select beginner mode. The four-argument `(playerCount, random, dice, setupMode)` constructor
+    also permits injected dice. Null mode/random/dice and invalid player counts are rejected.
   * `public List<Integer> rollForStartingOrder()`: rolls once and returns the seats in pick order;
     `IllegalStateException` if already rolled.
   * `public int getSeatToPick()`: the seat whose turn it is to pick; `IllegalStateException` before the roll or after
@@ -82,14 +89,21 @@ Story 6 adds development-card purchases and effects. Awards and winning remain S
   * `public void pickColor(PlayerColor color)`: `IllegalArgumentException` for `null`; `IllegalStateException` if it
     is not time to pick, the color is already taken, or the color is not in play (red with 3 players).
   * `public List<PlayerColor> getTurnOrder()`: colors in pick order (the full turn order once everyone has picked).
-  * `public PlayerColor getCurrentColor()`: whose turn it is; `IllegalStateException` while players are still picking.
+  * `public PlayerColor getCurrentColor()`: the active setup player or normal turn player;
+    `IllegalStateException` while players are still picking.
+  * `getSetupMode()`, `getSetupStep()`, `getSetupRound()`: mode, `COLORS`/`SETTLEMENT`/`ROAD`/`COMPLETE`, and round
+    1 or 2 during manual placement (0 otherwise). The color step also covers the initial roll-off.
+  * `getSetupSettlementSpots()`, `getSetupRoadSpots()`: legal locations for the current step, empty otherwise.
+  * `placeSetupSettlement(PlayerColor color, int nodeId)`, `placeSetupRoad(PlayerColor color, int edgeId)`:
+    validate the actor and step, then place without payment. Only the second settlement pays resources, once,
+    immediately. A rejected placement leaves the board, supplies, resources, current player and pending step intact.
   * `public int getResourceCount(PlayerColor color, ResourceCardType type)`,
     `public int getVictoryPointCount(PlayerColor color)`: for the UI; `IllegalArgumentException` if no player has
     that color.
   * `public int getBankResourceCount(ResourceCardType type)`: for the UI and for Story 2 criterion 6.
   * `public DiceRoll rollDice()` (Story 3): the current player rolls 2 dice, once per turn; returns both faces and the
-    total for the UI. `IllegalStateException` while players are still picking or if this player already rolled.
-    Paying out resources on the roll is added once `GameBoard` exists; a 7 never pays out (robber, Story 4).
+    total for the UI. `IllegalStateException` while players are still picking, manual setup is pending, or this
+    player already rolled. A 7 never pays out (robber, Story 4).
   * `public void endTurn()` (Story 3): only after rolling; passes the turn to the next color in turn order, wrapping
     after the last one. `IllegalStateException` while players are still picking or if this player has not rolled.
     Story 6 also calls `Player.endTurn()` to mature new cards and reset the play limit. Pending robber or free-road
@@ -135,15 +149,15 @@ for each color in play during setup (Story 1); in Story 2, picking a color means
 * **`Player` Responsibilities:**
   * Identified by its assigned piece color (no separate id or display name).
   * Maintain counts of placed pieces (max 5 settlements, max 4 cities, max 15 roads). Starts with the 2 beginner
-    settlements and 2 beginner roads already placed.
+    settlements and 2 beginner roads already placed, or zero placed pieces through `forManualSetup(color)`.
   * Maintain counts from other sources of victory points (longest road length, army size, number of victory point dev cards).
   * Hold resource and development card counts. The card maps are never returned directly; other classes use the
     methods below or get a read-only copy.
 * **`Player` Key Fields:**
   * `private final PlayerColor color`
-  * `private int settlementsPlaced` (init: 2)
+  * `private int settlementsPlaced` (init: 2 in beginner mode, 0 in manual mode)
   * `private int citiesPlaced` (init: 0)
-  * `private int roadsPlaced` (init: 2)
+  * `private int roadsPlaced` (init: 2 in beginner mode, 0 in manual mode)
   * `private int longestRoadLength`
   * `private int knightsPlayed`
   * `private boolean hasLongestRoad`
@@ -154,6 +168,8 @@ for each color in play during setup (Story 1); in Story 2, picking a color means
   * `private boolean playedDevCardThisTurn`
 * **`Player` Key Methods:**
   * `public Player(PlayerColor color)`: Throws `IllegalArgumentException` if `color` is `null`.
+  * `public static Player forManualSetup(PlayerColor color)`: full 5/4/15 piece supplies, zero points, and no
+    resources/development cards. Uses the same color validation and piece-placement rules as beginner players.
   * `public void placeSettlementPiece()`: Increments `settlementsPlaced`; throws `IllegalStateException` if already 5.
   * `public void placeCityPiece()`: Increments `citiesPlaced` and decrements `settlementsPlaced` (the settlement piece
     returns to the supply); throws `IllegalStateException` if already 4 cities or if there is no settlement to upgrade.
@@ -189,16 +205,23 @@ Encapsulates Catan's hexagonal board topology using an intersection/edge graph r
   * Construct standard board tiles (4 Forests, 4 Pastures, 4 Fields, 3 Hills, 3 Mountains, 1 Desert).
   * Assign dice roll tokens (2 through 12, excluding 7) adhering to standard layout.
   * Enforce the **Distance Rule**: a settlement cannot be placed on a node adjacent to an already occupied node.
-  * Enforce setup road attachment: roads must attach directly to an existing settlement or road, and cannot cross enemy roads in the way.
+  * Normal roads connect to the player's network and cannot pass through an opponent's building. Setup roads
+    must touch the settlement supplied by `GameSession`, which remembers the most recently placed settlement.
   * Keeps track of robber location with `robberTileId` field. 
   * Maintains dictionaries for tiles, nodes, and edges keyed by their ids.
   * Keeps dictionary that maps `playerColor` to `int` node id of starred settlements (indicating the second settlement in the beginner set-up)
 * **`GameBoard` Key Methods:**
-  * `public void generateBoard(TileLayout layout, BeginnerPlacements placements)`
-  * `public boolean isValidSettlementLocation(int nodeId)`: Confirms node is unoccupied and all 2–3 neighboring nodes have no existing settlements/cities.
-  * `public boolean isValidRoadLocation(int edgeId, int connectedNodeId, int playerId)`: Checks edge vacancy and validates direct attachment to `connectedNodeId`.
-  * `public void buildSettlement(int nodeId, int playerId)`: Updates target `Node` occupancy.
-  * `public void buildRoad(int edgeId, int playerId)`: Updates target `Edge` occupancy.
+  * `public GameBoard(TileLayout layout)`: builds empty nodes/edges with the fixed tiles, harbors and robber.
+    The `(layout, placements)` constructor additionally applies beginner pieces and resource markers.
+  * `getSetupSettlementSpots()`: unoccupied intersections obeying distance, without a road requirement.
+  * `placeSetupSettlement(int nodeId, PlayerColor color)`: validates distance, places the building, and records
+    that color's second settlement as its resource marker. Further setup settlements for that color are rejected.
+  * `getSetupRoadSpots(int nodeId)`: unoccupied edges incident to a valid node.
+  * `placeSetupRoad(int edgeId, int settlementId, PlayerColor color)`: requires an unoccupied edge touching
+    the specified own settlement. `GameSession` supplies the pending settlement and enforces setup timing.
+  * `getSettlementSpots(color)`, `getRoadSpots(color)`, `getCitySpots(color)`: normal building rules.
+  * `buildSettlement(int nodeId, PlayerColor color)`, `buildRoad(int edgeId, PlayerColor color)`,
+    `buildCity(int nodeId, PlayerColor color)`: validate normal locations and update occupancy.
   * `public List<ResourceCardType> getAdjacentResources(int nodeId)`: Returns resources of the bordering tiles at an intersection for resource distribution.
   * `public List<ResourceCardType> getStartingResources(PlayerColor color)`: Returns resources of the bordering tiles of the second placed settlement in the beginner set-up.
   * `public void moveRobber(int tileId)`: Moves robber to different tile.
@@ -235,9 +258,31 @@ harbor nodes on one coast edge), starred settlements and the robber. `BoardGeome
 tile centers row by row and each tile's 6 corners in `Tile.getCornerNodes()` order (clockwise from the upper-left).
 A corner's position comes from the tile it belongs to, so the UI and the domain cannot disagree on IDs (issue #25).
 The home screen's **New Game** button opens `GameSetupView` in the selected language. Players choose 3 or 4 and a
-board setup. **Start Game** becomes available after a count is selected with **Beginner board**. Selecting **Manual
-setup** disables **Start Game**. Starting a beginner game opens `BoardView`
-with the board for the selected count. Color selection and the award of starting resources belong to Story 2.
+board setup. **Start Game** becomes available after a count is selected in either mode. `StartingOrderView` shows
+every seat's dice and tie rerolls before color selection, in a scrolling panel. Beginner choices show the original
+starting-resource hints; manual choices show only colors because the locations have not been chosen yet.
+
+#### Story 8: Manual starting placement
+
+After colors are chosen, manual games open `SetupPlacementView`. Placement order follows A,B,C,C,B,A or
+A,B,C,D,D,C,B,A. A setup turn is a settlement followed by its attached road; the second round begins with the
+last player immediately after their first road. Completing the final road opens `BoardView` with A ready to roll.
+Beginner games open `BoardView` directly, retaining their existing pieces and payouts.
+
+`SetupPlacementView` shows the active color, round, requested piece, placement order, piece supplies, points,
+resources and bank counts. `BoardMap` accepts the session's explicit legal setup spots while continuing to use
+the same topology and geometry as normal builds. Rejected clicks show a translated message and restore legal
+choices. All text is in the English/Spanish bundles, and the sidebar scrolls on short windows. Closing the window
+uses the existing quit confirmation during placement as well as during color selection and normal play.
+
+Setup uses pieces but never spends resources or draws development cards. The first settlement pays nothing;
+placing the second immediately pays one card per adjacent producing tile, including duplicate resource types.
+Desert tiles pay nothing. `GameBoard` records the second settlement's star for rendering and resource queries.
+Every normal turn/build/card/robber action is rejected by `GameSession` until setup completes.
+
+Domain BVA is in `Player.md` TC60–TC63, `GameBoard.md` TC70–TC90, and `GameSession.md` TC133–TC175.
+F8 covers complete 3/4-player setup, retries, bank conservation and the first normal paid build. Desktop steps are
+in [`docs/testing/manual-placement.md`](../testing/manual-placement.md).
 
 ---
 
