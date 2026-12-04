@@ -215,6 +215,19 @@ class ManualSessionTest {
         assertResourcePayout(game, Map.of(ResourceCardType.WOOL, 1));
     }
 
+    @Test
+    void GetVictoryPoints_ManualPlayersBeforePlacement_StartAtZeroWithoutAwards() {
+        GameSession game = pickedGame(3);
+
+        for (PlayerColor color : game.getTurnOrder()) {
+            assertEquals(0, game.getPublicVictoryPointCount(color));
+            assertEquals(0, game.getVictoryPointCount(color));
+        }
+        assertTrue(game.getLongestRoadHolder().isEmpty());
+        assertTrue(game.getLargestArmyHolder().isEmpty());
+        assertTrue(game.getWinner().isEmpty());
+    }
+
     private static GameSession secondRoundGame() {
         GameSession game = pickedGame(3);
         for (int nodeId : List.of(0, 2, 4)) {
