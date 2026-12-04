@@ -391,23 +391,13 @@ public class GameSession {
 
     public int getVictoryPointCount(PlayerColor color) {
         int points = playerFor(color).getVictoryPointCount();
-        if (color == longestRoadHolder) {
-            points += SPECIAL_CARD_POINTS;
-        }
-        if (color == largestArmyHolder) {
-            points += SPECIAL_CARD_POINTS;
-        }
+        points += specialCardPoints(color);
         return points;
     }
 
     public int getPublicVictoryPointCount(PlayerColor color) {
         int points = playerFor(color).getPublicVictoryPointCount();
-        if (color == longestRoadHolder) {
-            points += SPECIAL_CARD_POINTS;
-        }
-        if (color == largestArmyHolder) {
-            points += SPECIAL_CARD_POINTS;
-        }
+        points += specialCardPoints(color);
         return points;
     }
 
@@ -595,6 +585,17 @@ public class GameSession {
                 .filter(entry -> entry.getValue() == targetScore)
                 .map(Map.Entry::getKey)
                 .collect(Collectors.toList());
+    }
+
+    private int specialCardPoints(PlayerColor color) {
+        int points = 0;
+        if (color == longestRoadHolder) {
+            points += SPECIAL_CARD_POINTS;
+        }
+        if (color == largestArmyHolder) {
+            points += SPECIAL_CARD_POINTS;
+        }
+        return points;
     }
 
     private void checkWinner(PlayerColor candidate) {
