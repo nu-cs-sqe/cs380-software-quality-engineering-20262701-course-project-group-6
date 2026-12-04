@@ -1,0 +1,55 @@
+package domain;
+
+import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+class ManualPlacementRejectionTest {
+    @Test
+    void PickColor_NullBeforeStartingRoll_PreservesState() {
+        GameSession game = new GameSession(3, SetupMode.MANUAL, new Random(7));
+
+        reject(game, IllegalArgumentException.class, () -> game.pickColor(null));
+    }
+
+    private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
+        List<Object> before = snapshot(game);
+
+        RuntimeException error = assertThrows(type, action::run);
+
+        assertFalse(error.getMessage().isBlank());
+        assertEquals(before, snapshot(game));
+    }
+
+    private static List<Object> snapshot(GameSession game) {
+        List<Object> state = new ArrayList<>();
+        state.add(game.getSetupStep());
+        state.add(game.getSetupRound());
+        state.add(game.getSetupSettlementSpots());
+        state.add(game.getSetupRoadSpots());
+        state.add(game.getBoard().getStartingResourceNodes());
+        state.add(game.getBoard().getNodes().stream().map(Node::getBuildingColor).collect(Collectors.toList()));
+        state.add(game.getBoard().getEdges().stream().map(Edge::getRoadColor).collect(Collectors.toList()));
+        if (game.getSetupStep() != SetupStep.COLORS) {
+            state.add(game.getCurrentColor());
+        }
+        for (PlayerColor color : game.getTurnOrder()) {
+            state.add(List.of(game.getSettlementsRemaining(color), game.getRoadsRemaining(color),
+                    game.getVictoryPointCount(color)));
+            for (ResourceCardType resource : ResourceCardType.values()) {
+                state.add(game.getResourceCount(color, resource));
+            }
+        }
+        for (ResourceCardType resource : ResourceCardType.values()) {
+            state.add(game.getBankResourceCount(resource));
+        }
+        state.add(game.getDevelopmentCardsRemaining());
+        return state;
+    }
+}
