@@ -104,6 +104,20 @@ class ManualSessionTest {
         assertThrows(IllegalStateException.class, game::getCurrentColor);
     }
 
+    @Test
+    void GetSetupStep_OneColorStillMissing_OffersNoPlacements() {
+        GameSession game = new GameSession(3, SetupMode.MANUAL, new Random(7));
+        game.rollForStartingOrder();
+        game.pickColor(PlayerColor.WHITE);
+        game.pickColor(PlayerColor.BLUE);
+
+        assertEquals(SetupStep.COLORS, game.getSetupStep());
+        assertEquals(0, game.getSetupRound());
+        assertTrue(game.getSetupSettlementSpots().isEmpty());
+        assertTrue(game.getSetupRoadSpots().isEmpty());
+        assertThrows(IllegalStateException.class, game::getCurrentColor);
+    }
+
     private static GameSession pickedGame(int count) {
         GameSession game = new GameSession(count, SetupMode.MANUAL, new Random(7));
         game.rollForStartingOrder();
