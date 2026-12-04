@@ -97,8 +97,7 @@ public class GameSession {
         if (players.containsKey(color)) {
             throw new IllegalStateException(color + " is already taken");
         }
-        Player player = new Player(color);
-        payStartingResources(player, color);
+        Player player = createPlayer(color);
         players.put(color, player);
     }
 
@@ -447,6 +446,15 @@ public class GameSession {
 
     private boolean isColorInPlay(PlayerColor color) {
         return color != PlayerColor.RED || playerCount == MAX_PLAYERS;
+    }
+
+    private Player createPlayer(PlayerColor color) {
+        if (setupMode == SetupMode.MANUAL) {
+            return Player.forManualSetup(color);
+        }
+        Player player = new Player(color);
+        payStartingResources(player, color);
+        return player;
     }
 
     private void payStartingResources(Player player, PlayerColor color) {

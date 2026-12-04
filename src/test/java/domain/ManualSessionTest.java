@@ -3,6 +3,7 @@ package domain;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -10,6 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ManualSessionTest {
+    private static final List<PlayerColor> COLORS = List.of(
+            PlayerColor.WHITE, PlayerColor.BLUE, PlayerColor.ORANGE, PlayerColor.RED);
+
     @ParameterizedTest
     @ValueSource(ints = {3, 4})
     void Constructor_ManualMode_StartsWithEmptyBoardAndFullBank(int count) {
@@ -55,5 +59,34 @@ class ManualSessionTest {
         assertEquals(SetupMode.BEGINNER, explicit.getSetupMode());
         assertEquals(6, explicit.getBoard().getNodes().stream().filter(Node::isOccupied).count());
         assertEquals(legacy.getBoard().getStartingResourceNodes(), explicit.getBoard().getStartingResourceNodes());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {3, 4})
+    void PickColor_ManualMode_DoesNotPlacePiecesOrPayResources(int count) {
+        GameSession game = pickedGame(count);
+
+        for (PlayerColor color : game.getTurnOrder()) {
+            assertEquals(5, game.getSettlementsRemaining(color));
+            assertEquals(4, game.getCitiesRemaining(color));
+            assertEquals(15, game.getRoadsRemaining(color));
+            assertEquals(0, game.getVictoryPointCount(color));
+            for (ResourceCardType type : ResourceCardType.values()) {
+                assertEquals(0, game.getResourceCount(color, type));
+                assertEquals(19, game.getBankResourceCount(type));
+            }
+        }
+        assertTrue(game.getBoard().getStartingResourceNodes().isEmpty());
+        assertTrue(game.getBoard().getNodes().stream().noneMatch(Node::isOccupied));
+        assertEquals(25, game.getDevelopmentCardsRemaining());
+    }
+
+    private static GameSession pickedGame(int count) {
+        GameSession game = new GameSession(count, SetupMode.MANUAL, new Random(7));
+        game.rollForStartingOrder();
+        for (PlayerColor color : COLORS.subList(0, count)) {
+            game.pickColor(color);
+        }
+        return game;
     }
 }
