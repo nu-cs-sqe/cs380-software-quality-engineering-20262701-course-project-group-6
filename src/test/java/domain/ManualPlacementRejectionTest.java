@@ -117,6 +117,13 @@ class ManualPlacementRejectionTest {
         assertSettlementRetry(nodeId);
     }
 
+    @Test
+    void PlaceSetupRoad_NoPendingSettlement_PreservesState() {
+        GameSession game = startedGame();
+
+        reject(game, IllegalStateException.class, () -> game.placeSetupRoad(PlayerColor.WHITE, 0));
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 
