@@ -156,6 +156,22 @@ class ManualPlacementRejectionTest {
         assertRoadRetry(71);
     }
 
+    @Test
+    void PlaceSetupRoad_TouchesEarlierOwnSettlement_RejectsWithoutLosingPendingPlacement() {
+        GameSession game = startedGame();
+        for (int pair = 0; pair < 3; pair++) {
+            placePair(game);
+        }
+        game.placeSetupSettlement(PlayerColor.ORANGE, 29);
+        int oldSettlementEdge = game.getBoard().getSetupRoadSpots(4).iterator().next();
+        assertFalse(game.getSetupRoadSpots().contains(oldSettlementEdge));
+
+        reject(game, IllegalStateException.class, () -> game.placeSetupRoad(PlayerColor.ORANGE, oldSettlementEdge));
+
+        game.placeSetupRoad(PlayerColor.ORANGE, game.getSetupRoadSpots().iterator().next());
+        assertEquals(PlayerColor.BLUE, game.getCurrentColor());
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 
