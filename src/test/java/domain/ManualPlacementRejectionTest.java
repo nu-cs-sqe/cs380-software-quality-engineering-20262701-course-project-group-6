@@ -55,6 +55,13 @@ class ManualPlacementRejectionTest {
         reject(game, IllegalStateException.class, () -> game.placeSetupSettlement(PlayerColor.RED, 0));
     }
 
+    @Test
+    void PlaceSetupSettlement_ColorsNotChosen_PreservesState() {
+        GameSession game = new GameSession(3, SetupMode.MANUAL, new Random(7));
+
+        reject(game, IllegalStateException.class, () -> game.placeSetupSettlement(PlayerColor.WHITE, 0));
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 
