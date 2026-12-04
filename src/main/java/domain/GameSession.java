@@ -35,6 +35,7 @@ public class GameSession {
     private final Dice dice;
     private final Random random;
     private final int playerCount;
+    private final SetupMode setupMode;
     private List<Integer> pickOrder = List.of();
     private final Map<PlayerColor, Player> players = new LinkedHashMap<>();
     private int currentTurnIndex;
@@ -52,25 +53,22 @@ public class GameSession {
     }
 
     public GameSession(int playerCount, Random random, Dice dice) {
-        if (playerCount < MIN_PLAYERS || playerCount > MAX_PLAYERS) {
-            throw new IllegalArgumentException(
-                    "A game needs " + MIN_PLAYERS + " or " + MAX_PLAYERS + " players (was " + playerCount + ")");
-        }
-        if (random == null) {
-            throw new IllegalArgumentException("Random is required to start a game");
-        }
-        if (dice == null) {
-            throw new IllegalArgumentException("Dice are required to start a game");
-        }
+        this(playerCount, random, dice, SetupMode.BEGINNER);
+    }
+
+    public GameSession(int playerCount, SetupMode setupMode, Random random) {
+        this(playerCount, random, diceFor(random), setupMode);
+    }
+
+    public GameSession(int playerCount, Random random, Dice dice, SetupMode setupMode) {
+        requireSessionArguments(playerCount, random, dice, setupMode);
         bank = new Bank(random);
         rollOff = new StartingRollOff(random);
         this.dice = dice;
         this.random = random;
         this.playerCount = playerCount;
-        BeginnerPlacements placements = playerCount == MIN_PLAYERS
-                ? BeginnerPlacements.forThreePlayers()
-                : BeginnerPlacements.forFourPlayers();
-        board = new GameBoard(new BeginnerLayout(), placements);
+        this.setupMode = setupMode;
+        board = createBoard(playerCount, setupMode);
     }
 
     public List<Integer> rollForStartingOrder() {
@@ -102,6 +100,10 @@ public class GameSession {
         Player player = new Player(color);
         payStartingResources(player, color);
         players.put(color, player);
+    }
+
+    public SetupMode getSetupMode() {
+        return setupMode;
     }
 
     public List<PlayerColor> getTurnOrder() {
@@ -413,14 +415,38 @@ public class GameSession {
         return bank;
     }
 
+    private static void requireSessionArguments(int playerCount, Random random, Dice dice, SetupMode setupMode) {
+        if (playerCount < MIN_PLAYERS || playerCount > MAX_PLAYERS) {
+            throw new IllegalArgumentException(
+                    "A game needs " + MIN_PLAYERS + " or " + MAX_PLAYERS + " players (was " + playerCount + ")");
+        }
+        if (random == null) {
+            throw new IllegalArgumentException("Random is required to start a game");
+        }
+        if (dice == null) {
+            throw new IllegalArgumentException("Dice are required to start a game");
+        }
+        if (setupMode == null) {
+            throw new IllegalArgumentException("Setup mode is required to start a game");
+        }
+    }
+
+    private static GameBoard createBoard(int playerCount, SetupMode setupMode) {
+        if (setupMode == SetupMode.MANUAL) {
+            return new GameBoard(new BeginnerLayout());
+        }
+        BeginnerPlacements placements = playerCount == MIN_PLAYERS
+                ? BeginnerPlacements.forThreePlayers()
+                : BeginnerPlacements.forFourPlayers();
+        return new GameBoard(new BeginnerLayout(), placements);
+    }
+
     private static Dice diceFor(Random random) {
         return random == null ? null : new Dice(random);
     }
 
     private boolean isColorInPlay(PlayerColor color) {
-        return board.getNodes().stream()
-                .map(Node::getBuildingColor)
-                .anyMatch(optionalColor -> optionalColor.equals(Optional.of(color)));
+        return color != PlayerColor.RED || playerCount == MAX_PLAYERS;
     }
 
     private void payStartingResources(Player player, PlayerColor color) {
