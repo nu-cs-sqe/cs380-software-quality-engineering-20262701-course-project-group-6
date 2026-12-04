@@ -77,6 +77,13 @@ class ManualPlacementRejectionTest {
         reject(game, IllegalStateException.class, () -> game.placeSetupSettlement(PlayerColor.WHITE, 53));
     }
 
+    @Test
+    void PlaceSetupSettlement_BeginnerMode_PreservesState() {
+        GameSession game = beginnerGame();
+
+        reject(game, IllegalStateException.class, () -> game.placeSetupSettlement(PlayerColor.WHITE, 53));
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 
@@ -136,6 +143,12 @@ class ManualPlacementRejectionTest {
         while (game.getSetupStep() != SetupStep.COMPLETE) {
             placePair(game);
         }
+        return game;
+    }
+
+    private static GameSession beginnerGame() {
+        GameSession game = new GameSession(3, new Random(7));
+        pickColors(game);
         return game;
     }
 }

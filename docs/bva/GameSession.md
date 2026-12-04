@@ -590,7 +590,7 @@ immediately and once. Normal actions wait until the final setup road, then resum
 | TC157 | `placeSetupSettlement(color, nodeId)`: Settlement placement before color selection is rejected without mutation | Settlement placement before color selection is rejected without mutation | :white_check_mark: |
 | TC158 | `placeSetupSettlement(color, nodeId)`: Second settlement attempt while a road is pending preserves the first settlement | Second settlement attempt while a road is pending preserves the first settlement | :white_check_mark: |
 | TC159 | `placeSetupSettlement(color, nodeId)`: Completed manual setup rejects further initial settlement placement | Completed manual setup rejects further initial settlement placement | :white_check_mark: |
-| TC160 | `placeSetupSettlement(color, nodeId)`: Beginner mode rejects manual settlement placement | Beginner mode rejects manual settlement placement | :x: |
+| TC160 | `placeSetupSettlement(color, nodeId)`: Beginner mode rejects manual settlement placement | Beginner mode rejects manual settlement placement | :white_check_mark: |
 | TC161 | `placeSetupRoad(color, edgeId)`: Completed manual setup rejects further initial road placement | Completed manual setup rejects further initial road placement | :x: |
 | TC162 | `placeSetupRoad(color, edgeId)`: Beginner mode rejects manual road placement | Beginner mode rejects manual road placement | :x: |
 | TC163 | `placeSetupSettlement(color, nodeId)`: Invalid settlement IDs -1 and 54 preserve state and allow a legal retry | Invalid settlement IDs -1 and 54 preserve state and allow a legal retry | :x: |
