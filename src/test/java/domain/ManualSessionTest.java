@@ -5,6 +5,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ManualSessionTest {
@@ -20,5 +21,12 @@ class ManualSessionTest {
         for (ResourceCardType type : ResourceCardType.values()) {
             assertEquals(19, game.getBankResourceCount(type));
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {2, 5})
+    void Constructor_ManualModeInvalidPlayerCount_ThrowsIllegalArgumentException(int count) {
+        assertThrows(IllegalArgumentException.class,
+                () -> new GameSession(count, SetupMode.MANUAL, new Random(7)));
     }
 }
