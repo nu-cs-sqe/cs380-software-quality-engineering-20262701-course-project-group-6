@@ -150,6 +150,23 @@ class ManualSessionTest {
         }
     }
 
+    @Test
+    void GetSetupStep_BeginnerColorsChosen_ReadyForNormalPlayWithoutPlacements() {
+        GameSession game = new GameSession(3, new Random(7));
+        game.rollForStartingOrder();
+        for (PlayerColor color : COLORS.subList(0, 3)) {
+            game.pickColor(color);
+        }
+
+        assertEquals(SetupStep.COMPLETE, game.getSetupStep());
+        assertEquals(0, game.getSetupRound());
+        assertTrue(game.getSetupSettlementSpots().isEmpty());
+        assertTrue(game.getSetupRoadSpots().isEmpty());
+        assertEquals(PlayerColor.WHITE, game.getCurrentColor());
+        assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
+        game.rollDice();
+    }
+
     private static GameSession pickedGame(int count) {
         GameSession game = new GameSession(count, SetupMode.MANUAL, new Random(7));
         game.rollForStartingOrder();
