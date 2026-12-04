@@ -584,7 +584,7 @@ immediately and once. Normal actions wait until the final setup road, then resum
 | TC151 | `pickColor(color), getAvailableColors()`: Null color before the starting roll is rejected before state validation | Null color before the starting roll is rejected before state validation | :white_check_mark: |
 | TC152 | `pickColor(color), getAvailableColors()`: Null color while colors are being picked preserves all setup state | Null color while colors are being picked preserves all setup state | :white_check_mark: |
 | TC153 | `pickColor(color), getAvailableColors()`: Null color after color selection is rejected before state validation | Null color after color selection is rejected before state validation | :white_check_mark: |
-| TC154 | `placeSetupSettlement(color, nodeId)`: Null setup-settlement player is rejected without mutation | Null setup-settlement player is rejected without mutation | :x: |
+| TC154 | `placeSetupSettlement(color, nodeId)`: Null setup-settlement player is rejected without mutation | Null setup-settlement player is rejected without mutation | :white_check_mark: |
 | TC155 | `placeSetupSettlement(color, nodeId)`: Out-of-turn setup settlement is rejected without mutation | Out-of-turn setup settlement is rejected without mutation | :x: |
 | TC156 | `placeSetupSettlement(color, nodeId)`: Unpicked red cannot place a settlement in a three-player setup | Unpicked red cannot place a settlement in a three-player setup | :x: |
 | TC157 | `placeSetupSettlement(color, nodeId)`: Settlement placement before color selection is rejected without mutation | Settlement placement before color selection is rejected without mutation | :x: |
