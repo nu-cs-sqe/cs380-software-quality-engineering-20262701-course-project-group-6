@@ -1291,6 +1291,8 @@ public class GameSessionTest {
         assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
         exception = assertThrows(IllegalStateException.class, game::playRoadBuilding);
         assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
+        exception = assertThrows(IllegalStateException.class, () -> game.placeFreeRoad(45));
+        assertTrue(exception.getMessage().contains("Game is over; WHITE has already won"));
         exception = assertThrows(IllegalStateException.class, () -> {
             game.playYearOfPlenty(ResourceCardType.BRICK, ResourceCardType.BRICK);
         });

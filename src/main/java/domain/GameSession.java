@@ -181,6 +181,7 @@ public class GameSession {
     }
 
     public void placeFreeRoad(int edgeId) {
+        requireGameNotOver();
         if (freeRoadsRemaining == 0) {
             throw new IllegalStateException("There are no free roads left to place");
         }
