@@ -267,13 +267,16 @@ tile 18 (wool 11) touches only blue's 44; the desert touches nobody.
 path of roads owned by `color` on the board without reusing an edge or counting branches. A road cannot pass through
 a corner occupied by an opponent's building.
 
+TC63–TC69 were committed as TC62–TC68; they are listed one higher here because TC62 is already the no-desert
+robber case above.
+
 ### Steps 2–3: Catalog types and boundary values
 
 #### Intervals
 
 | Input / state | Interval | LOW − 1 | LOW | HIGH | HIGH + 1 |
 |---|---|---|---|---|---|
-| continuous road length | [0, 15] | 0 (impossible) | 1 → TC63 | 15 -> TC68 | 16 (impossible) |
+| continuous road length | [0, 15] | 0 (impossible) | 1 → TC63 | 15 → TC68 | 16 (impossible) |
 
 #### Cases
 
@@ -282,7 +285,7 @@ a corner occupied by an opponent's building.
 | `color` | `null` → TC69 (throws); valid `PlayerColor` → TC63–TC68 | null argument rejected consistently with other board queries |
 | branching road (Y-shape) | branch attached to main line → TC65 | branches do not add together; only a single continuous chain counts |
 | cyclic / looping roads | closed loop of edges → TC66 | edges cannot be traversed more than once in a path |
-| opponent building on node | opponent settlement/city between two own roads → TC66 | opponent building breaks/blocks continuity through that node |
+| opponent building on node | opponent settlement/city between two own roads → TC67 | opponent building breaks/blocks continuity through that node |
 
 ### Method under test: `getLongestRoadLength(PlayerColor color)`
 
@@ -290,8 +293,8 @@ a corner occupied by an opponent's building.
 |------|---------------------|-----------------|--------------|
 | TC63 | Color with a single road segment (e.g., 4-player board `RED` with 1 road on edge 13 and 1 on edge 41) | `1` | :white_check_mark: |
 | TC64 | Color with a continuous chain of 5 road segments | `5` | :white_check_mark: |
-| TC65 | Color with a branching road (e.g., 3-way junction where longest single chain is 2, total segments 3) | `3` | :white_check_mark: |
+| TC65 | Color with a branching road: 3 single roads meeting at one corner (4-player `RED`, edges 41, 42, 50) | `2` (branches are not added together) | :white_check_mark: |
 | TC66 | Color with a closed loop of 6 road segments | `6` | :white_check_mark: |
-| TC67 | Color with roads on both sides of a corner occupied by an opponent's building (and no other bypass) | length of longest unbroken side (e.g., `1` or `2`, not combined across opponent building) | :white_check_mark: |
+| TC67 | Color with roads on both sides of a corner occupied by an opponent's building (and no other bypass) | `2` (the longer unbroken side; sides are not combined across the opponent's building) | :white_check_mark: |
 | TC68 | Color with a continuous simple chain of 15 road segments (max road pieces per player) | `15` | :white_check_mark: |
 | TC69 | `color` = `null` | `IllegalArgumentException` with message `"Player color is required"` | :white_check_mark: |
