@@ -170,12 +170,8 @@ public class GameBoard {
 
     public Set<Integer> getSettlementSpots(PlayerColor color) {
         requireColor(color);
-        Set<Integer> spots = new TreeSet<>();
-        for (Node corner : nodes.values()) {
-            if (!corner.isOccupied() && !isNextToBuilding(corner) && touchesRoad(corner, color)) {
-                spots.add(corner.getId());
-            }
-        }
+        Set<Integer> spots = getSetupSettlementSpots();
+        spots.removeIf(nodeId -> !touchesRoad(nodes.get(nodeId), color));
         return spots;
     }
 
