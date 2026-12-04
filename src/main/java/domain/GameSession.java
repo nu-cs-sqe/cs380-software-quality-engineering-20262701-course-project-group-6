@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -13,6 +14,7 @@ import java.util.stream.Collectors;
 public class GameSession {
     private static final int MIN_PLAYERS = 3;
     private static final int MAX_PLAYERS = 4;
+    private static final int SETUP_ROUNDS = 2;
     private static final int ROBBER_ROLL = 7;
     private static final int SAFE_HAND_SIZE = 7;
     private static final int ROAD_BUILDING_ROADS = 2;
@@ -36,6 +38,8 @@ public class GameSession {
     private final Random random;
     private final int playerCount;
     private final SetupMode setupMode;
+    private int setupPairsPlaced;
+    private OptionalInt setupSettlement = OptionalInt.empty();
     private List<Integer> pickOrder = List.of();
     private final Map<PlayerColor, Player> players = new LinkedHashMap<>();
     private int currentTurnIndex;
@@ -103,6 +107,34 @@ public class GameSession {
 
     public SetupMode getSetupMode() {
         return setupMode;
+    }
+
+    public SetupStep getSetupStep() {
+        if (players.size() < playerCount) {
+            return SetupStep.COLORS;
+        }
+        if (setupMode == SetupMode.BEGINNER || setupPairsPlaced == SETUP_ROUNDS * playerCount) {
+            return SetupStep.COMPLETE;
+        }
+        return setupSettlement.isPresent() ? SetupStep.ROAD : SetupStep.SETTLEMENT;
+    }
+
+    public int getSetupRound() {
+        switch (getSetupStep()) {
+            case SETTLEMENT:
+            case ROAD:
+                return setupPairsPlaced / playerCount + 1;
+            default:
+                return 0;
+        }
+    }
+
+    public Set<Integer> getSetupSettlementSpots() {
+        return getSetupStep() == SetupStep.SETTLEMENT ? board.getSetupSettlementSpots() : Set.of();
+    }
+
+    public Set<Integer> getSetupRoadSpots() {
+        return setupSettlement.isPresent() ? board.getSetupRoadSpots(setupSettlement.getAsInt()) : Set.of();
     }
 
     public List<PlayerColor> getTurnOrder() {

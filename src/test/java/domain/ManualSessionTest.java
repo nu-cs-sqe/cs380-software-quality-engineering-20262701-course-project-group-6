@@ -93,6 +93,17 @@ class ManualSessionTest {
         assertEquals(3, game.getAvailableColors().size());
     }
 
+    @Test
+    void GetSetupStep_BeforeStartingRoll_OffersNoPlacements() {
+        GameSession game = new GameSession(3, SetupMode.MANUAL, new Random(7));
+
+        assertEquals(SetupStep.COLORS, game.getSetupStep());
+        assertEquals(0, game.getSetupRound());
+        assertTrue(game.getSetupSettlementSpots().isEmpty());
+        assertTrue(game.getSetupRoadSpots().isEmpty());
+        assertThrows(IllegalStateException.class, game::getCurrentColor);
+    }
+
     private static GameSession pickedGame(int count) {
         GameSession game = new GameSession(count, SetupMode.MANUAL, new Random(7));
         game.rollForStartingOrder();
