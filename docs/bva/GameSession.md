@@ -586,7 +586,7 @@ immediately and once. Normal actions wait until the final setup road, then resum
 | TC153 | `pickColor(color), getAvailableColors()`: Null color after color selection is rejected before state validation | Null color after color selection is rejected before state validation | :white_check_mark: |
 | TC154 | `placeSetupSettlement(color, nodeId)`: Null setup-settlement player is rejected without mutation | Null setup-settlement player is rejected without mutation | :white_check_mark: |
 | TC155 | `placeSetupSettlement(color, nodeId)`: Out-of-turn setup settlement is rejected without mutation | Out-of-turn setup settlement is rejected without mutation | :white_check_mark: |
-| TC156 | `placeSetupSettlement(color, nodeId)`: Unpicked red cannot place a settlement in a three-player setup | Unpicked red cannot place a settlement in a three-player setup | :x: |
+| TC156 | `placeSetupSettlement(color, nodeId)`: Unpicked red cannot place a settlement in a three-player setup | Unpicked red cannot place a settlement in a three-player setup | :white_check_mark: |
 | TC157 | `placeSetupSettlement(color, nodeId)`: Settlement placement before color selection is rejected without mutation | Settlement placement before color selection is rejected without mutation | :x: |
 | TC158 | `placeSetupSettlement(color, nodeId)`: Second settlement attempt while a road is pending preserves the first settlement | Second settlement attempt while a road is pending preserves the first settlement | :x: |
 | TC159 | `placeSetupSettlement(color, nodeId)`: Completed manual setup rejects further initial settlement placement | Completed manual setup rejects further initial settlement placement | :x: |
