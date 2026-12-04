@@ -1,5 +1,6 @@
 package domain;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import java.util.Random;
@@ -28,5 +29,10 @@ class ManualSessionTest {
     void Constructor_ManualModeInvalidPlayerCount_ThrowsIllegalArgumentException(int count) {
         assertThrows(IllegalArgumentException.class,
                 () -> new GameSession(count, SetupMode.MANUAL, new Random(7)));
+    }
+
+    @Test
+    void Constructor_NullMode_ThrowsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> new GameSession(3, null, new Random(7)));
     }
 }

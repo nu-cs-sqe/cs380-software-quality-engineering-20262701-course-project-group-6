@@ -565,7 +565,7 @@ immediately and once. Normal actions wait until the final setup road, then resum
 |---|---|---|---|
 | TC133 | `GameSession(...)`: Manual mode for 3 and 4 players starts with an empty board and full bank and development deck | Manual mode for 3 and 4 players starts with an empty board and full bank and development deck | :white_check_mark: |
 | TC134 | `GameSession(...)`: Manual mode rejects player counts 2 and 5 | Manual mode rejects player counts 2 and 5 | :white_check_mark: |
-| TC135 | `GameSession(...)`: Session rejects a null setup mode | Session rejects a null setup mode | :x: |
+| TC135 | `GameSession(...)`: Session rejects a null setup mode | Session rejects a null setup mode | :white_check_mark: |
 | TC136 | `GameSession(...)`: Manual session rejects a null Random | Manual session rejects a null Random | :x: |
 | TC137 | `GameSession(...)`: Manual session rejects null injected dice | Manual session rejects null injected dice | :x: |
 | TC138 | `GameSession(...)`: Explicit and legacy beginner constructors preserve the original board and resource stars | Explicit and legacy beginner constructors preserve the original board and resource stars | :x: |
