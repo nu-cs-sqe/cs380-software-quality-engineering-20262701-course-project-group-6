@@ -489,7 +489,10 @@ to know about them. Victory points combine `Player.getVictoryPointCount()` (sett
 Victory Point dev cards) with `+2` for Longest Road and `+2` for Largest Army.
 
 A player wins as soon as they have at least 10 victory points on their own turn; reaching 10 on another player's
-turn waits until the start of that player's own turn. Once a winner is set, further turn/build actions are blocked.
+turn waits until the start of that player's own turn. Once a winner is set, every player action is blocked.
+
+TC125–TC132 were committed as TC79–TC86 and later listed as TC111–TC118; they were renumbered here because Story 6
+already uses TC79–TC115.
 
 ### Steps 2–3: Catalog types and boundary values
 
@@ -497,19 +500,19 @@ turn waits until the start of that player's own turn. Once a winner is set, furt
 
 | Input / state | Interval | LOW − 1 | LOW | HIGH | HIGH + 1 |
 |---|---|---|---|---|---|
-| longest road segments | [1, 15] | 0 (impossible) | 1 (starting placements) | 4 → TC79 (below 5) | 5 → TC79 (earns card) |
-| knights played | [0, …] | -1 (impossible) | 0 | 2 → TC82 (below 3) | 3 → TC82 (earns card) |
-| victory points to win | [0, …] | -1 (impossible) | 0 | 9 → TC84 (not won) | 10 → TC84, TC85 (wins) |
+| longest road segments | [1, 15] | 0 (impossible) | 1 (starting placements) | 4 → TC125 (below 5) | 5 → TC125 (earns card) |
+| knights played | [0, …] | -1 (impossible) | 0 | 2 → TC128 (below 3) | 3 → TC128 (earns card) |
+| victory points to win | [0, …] | -1 (impossible) | 0 | 9 → TC130 (not won) | 10 → TC130, TC131 (wins) |
 
 #### Cases
 
 | Case | Values tested | Why |
 |---|---|---|
-| longest road tie / steal | tie at holder's length → TC112 (keeps); strictly greater than holder → TC112 (transfers) | card transfers only on strictly longer road |
-| broken road | holder's road split by opponent settlement: still tied at longest (5+) → TC113 (keeps); no longer tied and sole 5+ → TC113 (transfers); tied or none 5+ → TC113 (cleared) | matches acceptance criterion 3 |
-| largest army tie / steal | tie at holder's knights → TC83 (keeps); strictly more knights → TC115 (transfers) | card transfers only on strictly more knights |
-| 10+ points turn timing | on own turn → TC116 (wins immediately); on another player's turn → TC117 (waits until own turn) | matches acceptance criterion 7 |
-| game over lockout | actions attempted after winner is set → TC118 (throws `IllegalStateException`) | matches acceptance criterion 8 |
+| longest road tie / steal | tie at holder's length → TC126 (keeps); strictly greater than holder → TC126 (transfers) | card transfers only on strictly longer road |
+| broken road | holder's road split by opponent settlement: sole 5+ opponent → TC127 (transfers); two or more others tied at 5+ → TC124 (cleared) | matches acceptance criterion 3 |
+| largest army tie / steal | tie at holder's knights → TC129 (keeps); strictly more knights → TC129 (transfers) | card transfers only on strictly more knights |
+| 10+ points turn timing | on own turn → TC130 (wins immediately); on another player's turn → TC131 (waits until own turn) | matches acceptance criterion 7 |
+| game over lockout | turn, build, and robber actions → TC132; development card actions → TC123 (all throw `IllegalStateException`) | matches acceptance criterion 8 |
 | development card win | VP card bought at 9 VP → TC119 (wins immediately); 3rd Knight at 8 VP with Largest Army → TC120 (wins immediately) | buying a VP card or earning Largest Army can cross 10 VP on the current player's turn |
 | free road longest road & win | `placeFreeRoad` extends road from 4 to 5 → TC121 (awards card); reaches 10 VP → TC122 (wins immediately) | `placeFreeRoad` must recalculate Longest Road and check win like `buildRoad` |
 
@@ -517,16 +520,17 @@ turn waits until the start of that player's own turn. Once a winner is set, furt
 
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
-| TC111 | Player reaches a continuous road of 4 vs 5 segments | At 4: holder is empty, +0 VP; at 5: holder is that player, +2 VP | :white_check_mark: |
-| TC112 | Current holder has road length 5; opponent ties at 5, then reaches 6 | Tie at 5: holder keeps card; at 6: opponent takes card (+2 VP each) | :white_check_mark: |
-| TC113 | Opponent places a settlement breaking holder's road | Longest road is given to opponent and wins | :white_check_mark: |
-| TC114 | Player plays 2 vs. 3 Knight cards | At 2: holder is empty, +0 VP; at 3: holder is that player, +2 VP | :white_check_mark: |
-| TC115 | Current holder has 3 knights; opponent ties at 3, then reaches 4 | Tie at 3: holder keeps card; at 4: opponent takes card (+2 VP each) | :white_check_mark: |
-| TC116 | Current player reaches 9 VP vs 10 VP on their own turn | At 9: no winner; at 10: `winner` is current player | :white_check_mark: |
-| TC117 | Another player reaches 10 VP on current player's turn, then turn passes to that player | Not winner during other player's turn; becomes `winner` at start of own turn if still ≥ 10 | :white_check_mark: |
-| TC118 | Game already has a winner; `rollDice()`, `buildRoad(...)`, or `endTurn()` called | Throws `IllegalStateException` and state does not advance | :white_check_mark: |
+| TC125 | Player reaches a continuous road of 4 vs 5 segments | At 4: holder is empty, +0 VP; at 5: holder is that player, +2 VP | :white_check_mark: |
+| TC126 | Current holder has road length 5; opponent ties at 5, then reaches 6 | Tie at 5: holder keeps card; at 6: opponent takes card (+2 VP each) | :white_check_mark: |
+| TC127 | Opponent places a settlement breaking holder's road | Longest road is given to opponent and wins | :white_check_mark: |
+| TC128 | Player plays 2 vs. 3 Knight cards | At 2: holder is empty, +0 VP; at 3: holder is that player, +2 VP | :white_check_mark: |
+| TC129 | Current holder has 3 knights; opponent ties at 3, then reaches 4 | Tie at 3: holder keeps card; at 4: opponent takes card (+2 VP each) | :white_check_mark: |
+| TC130 | Current player reaches 9 VP vs 10 VP on their own turn | At 9: no winner; at 10: `winner` is current player | :white_check_mark: |
+| TC131 | Another player reaches 10 VP on current player's turn, then turn passes to that player | Not winner during other player's turn; becomes `winner` at start of own turn if still ≥ 10 | :white_check_mark: |
+| TC132 | Game already has a winner; `endTurn()`, `rollDice()`, `buildRoad(...)`, `buildSettlement(...)`, `buildCity(...)`, `discard(...)`, `moveRobber(...)`, or `steal(...)` called | Each throws `IllegalStateException` with message `"Game is over; WHITE has already won"` | :white_check_mark: |
 | TC119 | Current player has 9 VP and buys a Victory Point dev card on their own turn | Total becomes 10 VP; `winner` is current player; deck decreases by 1 | :white_check_mark: |
 | TC120 | Current player has 8 VP and plays 3rd Knight to earn Largest Army on their own turn | Largest Army awarded (+2 VP); total becomes 10 VP; `winner` is current player | :white_check_mark: |
 | TC121 | `placeFreeRoad` extends player's continuous road from 4 to 5 segments (below 10 VP) | Longest Road awarded to player (+2 VP); no winner yet | :white_check_mark: |
 | TC122 | `placeFreeRoad` extends player's continuous road from 4 to 5 segments and brings total to 10 VP | Longest Road awarded (+2 VP); total becomes 10 VP; `winner` is current player | :white_check_mark: |
 | TC123 | Game already has a winner; buying or playing dev cards | Throws `IllegalStateException`; deck and game state do not change | :white_check_mark: |
+| TC124 | WHITE holds Longest Road (5); BLUE's settlement breaks it to 4 while BLUE and ORANGE are tied at 5 | Nobody holds Longest Road; WHITE drops from 4 to 2 VP; no winner | :white_check_mark: |

@@ -1049,6 +1049,36 @@ public class GameSessionTest {
     }
 
     @Test
+    public void BuildSettlement_BreaksHolderRoadLeavingTwoTied_NobodyHoldsLongestRoad() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 1, 3, 2));
+        game.rollDice();
+        game.getBoard().buildRoad(30, PlayerColor.WHITE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(29, PlayerColor.WHITE);
+        game.getBoard().buildRoad(36, PlayerColor.WHITE);
+        giveResourcesAndBuildRoad(game, 44); // build road through GameSession to trigger longest road calculation
+        assertEquals(Optional.of(PlayerColor.WHITE), game.getLongestRoadHolder());
+        assertEquals(4, game.getVictoryPointCount(PlayerColor.WHITE));
+        game.endTurn();
+
+        // ORANGE and BLUE both reach 5 segments, then BLUE's settlement on node 33 cuts WHITE's road to 4
+        game.rollDice();
+        game.getBoard().buildRoad(16, PlayerColor.ORANGE); // bypass GameSession to build without needing resources
+        game.getBoard().buildRoad(17, PlayerColor.ORANGE);
+        game.getBoard().buildRoad(22, PlayerColor.ORANGE);
+        game.getBoard().buildRoad(32, PlayerColor.ORANGE);
+        game.getBoard().buildRoad(59, PlayerColor.BLUE);
+        game.getBoard().buildRoad(64, PlayerColor.BLUE);
+        game.getBoard().buildRoad(70, PlayerColor.BLUE);
+        game.getBoard().buildRoad(45, PlayerColor.BLUE);
+        game.buildSettlement(33);
+
+        assertEquals(Optional.empty(), game.getLongestRoadHolder());
+        assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
+        assertEquals(3, game.getVictoryPointCount(PlayerColor.BLUE));
+        assertEquals(Optional.empty(), game.getWinner());
+    }
+
+    @Test
     public void EndTurn_TwoVsThreeKnights_AwardsLargestArmyAtThree() {
         GameSession game = startedThreePlayerGame(diceRolling(3, 2));
         game.rollDice();
