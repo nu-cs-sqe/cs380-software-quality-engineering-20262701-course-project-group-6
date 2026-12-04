@@ -106,6 +106,11 @@ class ManualPlacementRejectionTest {
         assertSettlementRetry(nodeId);
     }
 
+    @Test
+    void PlaceSetupSettlement_OccupiedNode_AllowsRetry() {
+        assertSettlementRetry(0);
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 

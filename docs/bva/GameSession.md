@@ -594,7 +594,7 @@ immediately and once. Normal actions wait until the final setup road, then resum
 | TC161 | `placeSetupRoad(color, edgeId)`: Completed manual setup rejects further initial road placement | Completed manual setup rejects further initial road placement | :white_check_mark: |
 | TC162 | `placeSetupRoad(color, edgeId)`: Beginner mode rejects manual road placement | Beginner mode rejects manual road placement | :white_check_mark: |
 | TC163 | `placeSetupSettlement(color, nodeId)`: Invalid settlement IDs -1 and 54 preserve state and allow a legal retry | Invalid settlement IDs -1 and 54 preserve state and allow a legal retry | :white_check_mark: |
-| TC164 | `placeSetupSettlement(color, nodeId)`: Occupied settlement node preserves state and allows a legal retry | Occupied settlement node preserves state and allows a legal retry | :x: |
+| TC164 | `placeSetupSettlement(color, nodeId)`: Occupied settlement node preserves state and allows a legal retry | Occupied settlement node preserves state and allows a legal retry | :white_check_mark: |
 | TC165 | `placeSetupSettlement(color, nodeId)`: Adjacent settlement nodes preserve state and allow a legal retry | Adjacent settlement nodes preserve state and allow a legal retry | :x: |
 | TC166 | `placeSetupRoad(color, edgeId)`: Road placement before a settlement is rejected without mutation | Road placement before a settlement is rejected without mutation | :x: |
 | TC167 | `placeSetupRoad(color, edgeId)`: Null setup-road player is rejected without losing the pending settlement | Null setup-road player is rejected without losing the pending settlement | :x: |
