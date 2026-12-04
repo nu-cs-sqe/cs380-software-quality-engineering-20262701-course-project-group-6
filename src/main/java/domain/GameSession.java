@@ -160,7 +160,7 @@ public class GameSession {
     }
 
     public PlayerColor getCurrentColor() {
-        requirePlaying();
+        requireColorsPicked();
         int index = currentTurnIndex;
         if (getSetupStep() != SetupStep.COMPLETE) {
             index = Math.min(setupPairsPlaced, SETUP_ROUNDS * playerCount - setupPairsPlaced - 1);
@@ -181,7 +181,6 @@ public class GameSession {
     }
 
     public DiceRoll rollDice() {
-        requirePlaying();
         requireGameNotOver();
         if (rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " already rolled this turn");
@@ -626,9 +625,16 @@ public class GameSession {
         }
     }
 
-    private void requirePlaying() {
+    private void requireColorsPicked() {
         if (players.size() < playerCount) {
             throw new IllegalStateException("Players are still picking colors");
+        }
+    }
+
+    private void requirePlaying() {
+        requireColorsPicked();
+        if (getSetupStep() != SetupStep.COMPLETE) {
+            throw new IllegalStateException("Finish manual setup before playing");
         }
     }
 
@@ -700,6 +706,7 @@ public class GameSession {
     }
 
     private void requireGameNotOver() {
+        requirePlaying();
         if (winner != null) {
             throw new IllegalStateException("Game is over; " + winner + " has already won");
         }
