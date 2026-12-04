@@ -41,6 +41,13 @@ class ManualPlacementRejectionTest {
         reject(game, IllegalArgumentException.class, () -> game.placeSetupSettlement(null, 0));
     }
 
+    @Test
+    void PlaceSetupSettlement_OtherPlayer_PreservesState() {
+        GameSession game = startedGame();
+
+        reject(game, IllegalStateException.class, () -> game.placeSetupSettlement(PlayerColor.BLUE, 0));
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 
