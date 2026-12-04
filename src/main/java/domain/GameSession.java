@@ -144,6 +144,14 @@ public class GameSession {
         setupSettlement = OptionalInt.of(nodeId);
     }
 
+    public void placeSetupRoad(PlayerColor color, int edgeId) {
+        requireSetupPlayer(color, SetupStep.ROAD);
+        board.placeSetupRoad(edgeId, setupSettlement.getAsInt(), color);
+        players.get(color).placeRoadPiece();
+        setupSettlement = OptionalInt.empty();
+        setupPairsPlaced++;
+    }
+
     public List<PlayerColor> getTurnOrder() {
         return List.copyOf(players.keySet());
     }

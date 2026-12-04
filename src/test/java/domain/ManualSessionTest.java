@@ -8,6 +8,7 @@ import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -165,6 +166,45 @@ class ManualSessionTest {
         assertEquals(PlayerColor.WHITE, game.getCurrentColor());
         assertEquals(2, game.getVictoryPointCount(PlayerColor.WHITE));
         game.rollDice();
+    }
+
+    @Test
+    void PlaceSetupRoad_ThreePlayers_FollowsForwardThenReverseOrder() {
+        assertSnakeOrder(List.of(PlayerColor.WHITE, PlayerColor.BLUE, PlayerColor.ORANGE,
+                PlayerColor.ORANGE, PlayerColor.BLUE, PlayerColor.WHITE));
+    }
+
+    private static void assertSnakeOrder(List<PlayerColor> expected) {
+        int count = expected.size() / 2;
+        GameSession game = pickedGame(count);
+        for (int pair = 0; pair < expected.size(); pair++) {
+            PlayerColor color = expected.get(pair);
+            assertEquals(color, game.getCurrentColor());
+            assertEquals(pair < count ? 1 : 2, game.getSetupRound());
+            assertEquals(SetupStep.SETTLEMENT, game.getSetupStep());
+            game.placeSetupSettlement(color, game.getSetupSettlementSpots().iterator().next());
+            assertEquals(color, game.getCurrentColor());
+            assertEquals(SetupStep.ROAD, game.getSetupStep());
+            assertEquals(pair < count ? 1 : 2, game.getSetupRound());
+            game.placeSetupRoad(color, game.getSetupRoadSpots().iterator().next());
+        }
+        assertEquals(SetupStep.COMPLETE, game.getSetupStep());
+        assertEquals(0, game.getSetupRound());
+        assertTrue(game.getSetupSettlementSpots().isEmpty());
+        assertTrue(game.getSetupRoadSpots().isEmpty());
+        assertEquals(PlayerColor.WHITE, game.getCurrentColor());
+        assertFalse(game.hasRolledThisTurn());
+        assertCompletedSupplies(game);
+    }
+
+    private static void assertCompletedSupplies(GameSession game) {
+        for (PlayerColor color : game.getTurnOrder()) {
+            assertEquals(3, game.getSettlementsRemaining(color));
+            assertEquals(4, game.getCitiesRemaining(color));
+            assertEquals(13, game.getRoadsRemaining(color));
+            assertEquals(2, game.getVictoryPointCount(color));
+        }
+        assertEquals(25, game.getDevelopmentCardsRemaining());
     }
 
     private static GameSession pickedGame(int count) {
