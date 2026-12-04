@@ -1,5 +1,6 @@
 package domain;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import java.util.List;
@@ -35,6 +36,31 @@ class ManualTurnTest {
                 assertEquals(0, game.getResourceCount(PlayerColor.WHITE, type));
             }
         }
+    }
+
+    @Test
+    void NormalActions_AfterLastSetupRoad_RollsBuildsAndAdvancesNormally() {
+        GameSession game = pickedGame();
+        for (int nodeId : List.of(19, 44, 13, 42, 40, 35)) {
+            PlayerColor color = game.getCurrentColor();
+            game.placeSetupSettlement(color, nodeId);
+            game.placeSetupRoad(color, game.getSetupRoadSpots().iterator().next());
+        }
+        assertEquals(SetupStep.COMPLETE, game.getSetupStep());
+        assertEquals(PlayerColor.WHITE, game.getCurrentColor());
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+
+        assertEquals(6, game.rollDice().getTotal());
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        game.buildRoad(25);
+
+        assertEquals(12, game.getRoadsRemaining(PlayerColor.WHITE));
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
+        game.endTurn();
+        assertEquals(PlayerColor.BLUE, game.getCurrentColor());
+        assertFalse(game.hasRolledThisTurn());
     }
 
     private static List<Consumer<GameSession>> normalActions() {
