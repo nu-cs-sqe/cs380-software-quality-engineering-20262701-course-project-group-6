@@ -1,7 +1,8 @@
 # BVA: `Player`
 
-A `Player` is created for each color in play during game setup (Story 1). It starts with its 2 beginner settlements
-and 2 beginner roads already placed, so its remaining supply is 3 settlements, 4 cities, and 13 roads.
+A `Player` is created for each color in play during game setup. The constructor retains the 2 beginner
+settlements and 2 beginner roads (3/4/13 pieces remaining). `forManualSetup(color)` starts with zero placed
+pieces, zero points and the full 5/4/15 supplies.
 
 Piece limits (rulebook): 5 settlements, 4 cities, 15 roads.
 
@@ -24,7 +25,7 @@ the code makes that value impossible to reach, so there is nothing to test.
 |---|---|---|---|---|---|
 | settlements placed | [0, 5] | -1: upgrading with no settlement throws → TC10 | 0 → TC10, TC16 | 5 → TC4, TC6 | 6 → TC5 (throws) |
 | cities placed | [0, 4] | -1: can't set (nothing removes a city) | 0 → TC1, TC7 | 4 → TC8, TC16 | 5 → TC9 (throws) |
-| roads placed | [2, 15] | 1: can't set (roads start at 2 and are never removed) | 2 → TC11 | 15 → TC12 | 16 → TC13 (throws) |
+| roads placed | [0, 15] | -1: can't set (roads are never removed) | 0 → TC60; 1/2 → TC62 | 15 → TC12 | 16 → TC13 (throws) |
 
 ### Pointers
 

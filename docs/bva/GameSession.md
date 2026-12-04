@@ -500,9 +500,9 @@ already uses TC79–TC115.
 
 | Input / state | Interval | LOW − 1 | LOW | HIGH | HIGH + 1 |
 |---|---|---|---|---|---|
-| longest road segments | [1, 15] | 0 (impossible) | 1 (starting placements) | 4 → TC125 (below 5) | 5 → TC125 (earns card) |
+| longest road segments | [0, 15] | -1 (impossible) | 0 → TC175 (manual setup) | 4 → TC125 (below 5) | 5 → TC125 (earns card) |
 | knights played | [0, …] | -1 (impossible) | 0 | 2 → TC128 (below 3) | 3 → TC128 (earns card) |
-| victory points to win | [0, …] | -1 (impossible) | 0 | 9 → TC130 (not won) | 10 → TC130, TC131 (wins) |
+| victory points to win | [0, …] | -1 (impossible) | 0 → TC175 | 9 → TC130 (not won) | 10 → TC130, TC131 (wins) |
 
 #### Cases
 
@@ -605,3 +605,4 @@ immediately and once. Normal actions wait until the final setup road, then resum
 | TC172 | `placeSetupRoad(color, edgeId)`: Road touching an earlier own settlement is rejected without losing the current settlement or payout | Road touching an earlier own settlement is rejected without losing the current settlement or payout | :white_check_mark: |
 | TC173 | `normal roll, build, card, robber and end-turn actions`: Normal actions are rejected during both setup steps without changing cards, pieces or turn state | Normal actions are rejected during both setup steps without changing cards, pieces or turn state | :white_check_mark: |
 | TC174 | `normal roll, build, card, robber and end-turn actions`: Completed setup permits normal production, a paid road, and turn advancement without another setup payout | Completed setup permits normal production, a paid road, and turn advancement without another setup payout | :white_check_mark: |
+| TC175 | `getVictoryPointCount(color), getPublicVictoryPointCount(color) and award/winner queries`: manual setup before any placement | 0 public/total points per player; empty Longest Road/Largest Army holders and winner | :x: |
