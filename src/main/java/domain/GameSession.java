@@ -43,8 +43,8 @@ public class GameSession {
     private final Map<PlayerColor, Integer> discardsOwed = new LinkedHashMap<>();
     private Set<PlayerColor> stealTargets = Set.of();
     private int freeRoadsRemaining;
-    private PlayerColor longestRoadHolder;
-    private PlayerColor largestArmyHolder;
+    private Optional<PlayerColor> longestRoadHolder = Optional.empty();
+    private Optional<PlayerColor> largestArmyHolder = Optional.empty();
     private PlayerColor winner;
 
     public GameSession(int playerCount, Random random) {
@@ -114,11 +114,11 @@ public class GameSession {
     }
 
     public Optional<PlayerColor> getLongestRoadHolder() {
-        return Optional.ofNullable(longestRoadHolder);
+        return longestRoadHolder;
     }
 
     public Optional<PlayerColor> getLargestArmyHolder() {
-        return Optional.ofNullable(largestArmyHolder);
+        return largestArmyHolder;
     }
 
     public Optional<PlayerColor> getWinner() {
@@ -556,20 +556,17 @@ public class GameSession {
         longestRoadHolder = resolveHolder(longestRoadHolder, roadLengths, MIN_LONGEST_ROAD);
     }
 
-    private PlayerColor resolveHolder(
-            PlayerColor currentHolder, Map<PlayerColor, Integer> scores, int minimum) {
+    private Optional<PlayerColor> resolveHolder(
+            Optional<PlayerColor> currentHolder, Map<PlayerColor, Integer> scores, int minimum) {
         int maxScore = maxScore(scores);
         if (maxScore < minimum) {
-            return null;
+            return Optional.empty();
         }
         List<PlayerColor> leaders = topScorers(scores, maxScore);
-        if (currentHolder == null) {
-            return leaders.size() == 1 ? leaders.get(0) : null;
+        if (currentHolder.filter(leaders::contains).isPresent()) {
+            return currentHolder;
         }
-        if (!leaders.contains(currentHolder)) {
-            return leaders.size() == 1 ? leaders.get(0) : null;
-        }
-        return currentHolder;
+        return leaders.size() == 1 ? Optional.of(leaders.get(0)) : Optional.empty();
     }
 
     private int maxScore(Map<PlayerColor, Integer> scores) {
@@ -589,10 +586,10 @@ public class GameSession {
 
     private int specialCardPoints(PlayerColor color) {
         int points = 0;
-        if (color == longestRoadHolder) {
+        if (Optional.of(color).equals(longestRoadHolder)) {
             points += SPECIAL_CARD_POINTS;
         }
-        if (color == largestArmyHolder) {
+        if (Optional.of(color).equals(largestArmyHolder)) {
             points += SPECIAL_CARD_POINTS;
         }
         return points;
