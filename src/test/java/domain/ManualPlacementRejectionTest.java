@@ -70,6 +70,13 @@ class ManualPlacementRejectionTest {
         reject(game, IllegalStateException.class, () -> game.placeSetupSettlement(PlayerColor.WHITE, 2));
     }
 
+    @Test
+    void PlaceSetupSettlement_CompletedManualSetup_PreservesState() {
+        GameSession game = completedGame();
+
+        reject(game, IllegalStateException.class, () -> game.placeSetupSettlement(PlayerColor.WHITE, 53));
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 
@@ -116,5 +123,19 @@ class ManualPlacementRejectionTest {
         for (PlayerColor color : List.of(PlayerColor.WHITE, PlayerColor.BLUE, PlayerColor.ORANGE)) {
             game.pickColor(color);
         }
+    }
+
+    private static void placePair(GameSession game) {
+        PlayerColor color = game.getCurrentColor();
+        game.placeSetupSettlement(color, game.getSetupSettlementSpots().iterator().next());
+        game.placeSetupRoad(color, game.getSetupRoadSpots().iterator().next());
+    }
+
+    private static GameSession completedGame() {
+        GameSession game = startedGame();
+        while (game.getSetupStep() != SetupStep.COMPLETE) {
+            placePair(game);
+        }
+        return game;
     }
 }
