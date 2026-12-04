@@ -118,6 +118,17 @@ class ManualSessionTest {
         assertThrows(IllegalStateException.class, game::getCurrentColor);
     }
 
+    @Test
+    void GetSetupStep_AllColorsChosen_OffersFirstSettlement() {
+        GameSession game = pickedGame(3);
+
+        assertEquals(SetupStep.SETTLEMENT, game.getSetupStep());
+        assertEquals(1, game.getSetupRound());
+        assertEquals(54, game.getSetupSettlementSpots().size());
+        assertTrue(game.getSetupRoadSpots().isEmpty());
+        assertEquals(PlayerColor.WHITE, game.getCurrentColor());
+    }
+
     private static GameSession pickedGame(int count) {
         GameSession game = new GameSession(count, SetupMode.MANUAL, new Random(7));
         game.rollForStartingOrder();
