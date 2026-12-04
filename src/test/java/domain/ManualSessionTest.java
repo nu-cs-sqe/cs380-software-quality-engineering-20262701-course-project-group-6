@@ -45,4 +45,15 @@ class ManualSessionTest {
     void Constructor_ManualModeNullDice_ThrowsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> new GameSession(3, new Random(7), null, SetupMode.MANUAL));
     }
+
+    @Test
+    void Constructor_ExplicitAndLegacyBeginnerModes_KeepOriginalPlacements() {
+        GameSession explicit = new GameSession(3, SetupMode.BEGINNER, new Random(7));
+        GameSession legacy = new GameSession(3, new Random(7));
+
+        assertEquals(SetupMode.BEGINNER, legacy.getSetupMode());
+        assertEquals(SetupMode.BEGINNER, explicit.getSetupMode());
+        assertEquals(6, explicit.getBoard().getNodes().stream().filter(Node::isOccupied).count());
+        assertEquals(legacy.getBoard().getStartingResourceNodes(), explicit.getBoard().getStartingResourceNodes());
+    }
 }
