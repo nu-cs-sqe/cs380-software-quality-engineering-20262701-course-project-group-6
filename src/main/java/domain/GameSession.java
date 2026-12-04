@@ -137,13 +137,24 @@ public class GameSession {
         return setupSettlement.isPresent() ? board.getSetupRoadSpots(setupSettlement.getAsInt()) : Set.of();
     }
 
+    public void placeSetupSettlement(PlayerColor color, int nodeId) {
+        requireSetupPlayer(color, SetupStep.SETTLEMENT);
+        board.placeSetupSettlement(nodeId, color);
+        players.get(color).placeSettlementPiece();
+        setupSettlement = OptionalInt.of(nodeId);
+    }
+
     public List<PlayerColor> getTurnOrder() {
         return List.copyOf(players.keySet());
     }
 
     public PlayerColor getCurrentColor() {
         requirePlaying();
-        return getTurnOrder().get(currentTurnIndex);
+        int index = currentTurnIndex;
+        if (getSetupStep() != SetupStep.COMPLETE) {
+            index = Math.min(setupPairsPlaced, SETUP_ROUNDS * playerCount - setupPairsPlaced - 1);
+        }
+        return getTurnOrder().get(index);
     }
 
     public Optional<PlayerColor> getLongestRoadHolder() {
@@ -474,6 +485,16 @@ public class GameSession {
 
     private static Dice diceFor(Random random) {
         return random == null ? null : new Dice(random);
+    }
+
+    private void requireSetupPlayer(PlayerColor color, SetupStep expected) {
+        requireColor(color);
+        if (getSetupStep() != expected) {
+            throw new IllegalStateException("Expected setup step " + expected + " but was " + getSetupStep());
+        }
+        if (color != getCurrentColor()) {
+            throw new IllegalStateException(color + " is not the current setup player");
+        }
     }
 
     private boolean isColorInPlay(PlayerColor color) {

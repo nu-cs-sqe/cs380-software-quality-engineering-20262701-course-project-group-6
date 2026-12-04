@@ -5,6 +5,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -127,6 +128,26 @@ class ManualSessionTest {
         assertEquals(54, game.getSetupSettlementSpots().size());
         assertTrue(game.getSetupRoadSpots().isEmpty());
         assertEquals(PlayerColor.WHITE, game.getCurrentColor());
+    }
+
+    @Test
+    void PlaceSetupSettlement_FirstPlacement_UsesPieceThenWaitsForAttachedRoad() {
+        GameSession game = pickedGame(3);
+
+        game.placeSetupSettlement(PlayerColor.WHITE, 0);
+
+        assertEquals(SetupStep.ROAD, game.getSetupStep());
+        assertEquals(1, game.getSetupRound());
+        assertEquals(PlayerColor.WHITE, game.getCurrentColor());
+        assertEquals(Set.of(0, 6), game.getSetupRoadSpots());
+        assertTrue(game.getSetupSettlementSpots().isEmpty());
+        assertEquals(4, game.getSettlementsRemaining(PlayerColor.WHITE));
+        assertEquals(15, game.getRoadsRemaining(PlayerColor.WHITE));
+        assertEquals(1, game.getVictoryPointCount(PlayerColor.WHITE));
+        for (ResourceCardType type : ResourceCardType.values()) {
+            assertEquals(0, game.getResourceCount(PlayerColor.WHITE, type));
+            assertEquals(19, game.getBankResourceCount(type));
+        }
     }
 
     private static GameSession pickedGame(int count) {
