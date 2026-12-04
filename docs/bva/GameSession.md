@@ -583,7 +583,7 @@ immediately and once. Normal actions wait until the final setup road, then resum
 | TC150 | `placeSetupSettlement(color, nodeId)`: Second settlement at an outer corner pays exactly one adjacent resource | Second settlement at an outer corner pays exactly one adjacent resource | :white_check_mark: |
 | TC151 | `pickColor(color), getAvailableColors()`: Null color before the starting roll is rejected before state validation | Null color before the starting roll is rejected before state validation | :white_check_mark: |
 | TC152 | `pickColor(color), getAvailableColors()`: Null color while colors are being picked preserves all setup state | Null color while colors are being picked preserves all setup state | :white_check_mark: |
-| TC153 | `pickColor(color), getAvailableColors()`: Null color after color selection is rejected before state validation | Null color after color selection is rejected before state validation | :x: |
+| TC153 | `pickColor(color), getAvailableColors()`: Null color after color selection is rejected before state validation | Null color after color selection is rejected before state validation | :white_check_mark: |
 | TC154 | `placeSetupSettlement(color, nodeId)`: Null setup-settlement player is rejected without mutation | Null setup-settlement player is rejected without mutation | :x: |
 | TC155 | `placeSetupSettlement(color, nodeId)`: Out-of-turn setup settlement is rejected without mutation | Out-of-turn setup settlement is rejected without mutation | :x: |
 | TC156 | `placeSetupSettlement(color, nodeId)`: Unpicked red cannot place a settlement in a three-player setup | Unpicked red cannot place a settlement in a three-player setup | :x: |

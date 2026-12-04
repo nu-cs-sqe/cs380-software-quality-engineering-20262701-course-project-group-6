@@ -27,6 +27,13 @@ class ManualPlacementRejectionTest {
         reject(game, IllegalArgumentException.class, () -> game.pickColor(null));
     }
 
+    @Test
+    void PickColor_NullAfterAllColorsChosen_PreservesState() {
+        GameSession game = startedGame();
+
+        reject(game, IllegalArgumentException.class, () -> game.pickColor(null));
+    }
+
     private static void reject(GameSession game, Class<? extends RuntimeException> type, Runnable action) {
         List<Object> before = snapshot(game);
 
@@ -60,5 +67,18 @@ class ManualPlacementRejectionTest {
         }
         state.add(game.getDevelopmentCardsRemaining());
         return state;
+    }
+
+    private static GameSession startedGame() {
+        GameSession game = new GameSession(3, SetupMode.MANUAL, new Random(7));
+        pickColors(game);
+        return game;
+    }
+
+    private static void pickColors(GameSession game) {
+        game.rollForStartingOrder();
+        for (PlayerColor color : List.of(PlayerColor.WHITE, PlayerColor.BLUE, PlayerColor.ORANGE)) {
+            game.pickColor(color);
+        }
     }
 }
