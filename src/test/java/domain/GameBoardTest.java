@@ -32,6 +32,7 @@ class GameBoardTest {
     private static final int GRAIN_HARBOR_NODE = 3;
     private static final int ORE_HARBOR_NODE = 14;
     private static final int LUMBER_HARBOR_NODE = 17;
+    private static final int WOOL_HARBOR_NODE = 45;
     private static final int DESERT_ADJACENT_NODE = 33;
     private static final int WHITE_STAR_NODE = 19;
     private static final int THREE_FOR_ONE_SOUTH_NODE = 50;
@@ -746,6 +747,14 @@ class GameBoardTest {
 
         assertEquals(Set.of(HarborType.GRAIN_TWO_FOR_ONE, HarborType.GENERIC_THREE_FOR_ONE), harbors);
         assertThrows(UnsupportedOperationException.class, () -> harbors.add(HarborType.ORE_TWO_FOR_ONE));
+    }
+
+    @Test
+    void GetHarbors_OpponentBuildingOnHarbor_DoesNotGrantAccessToOtherColor() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forThreePlayers());
+        gameBoard.getNodes().get(WOOL_HARBOR_NODE).placeBuilding(BuildingType.SETTLEMENT, BLUE);
+
+        assertEquals(Set.of(), gameBoard.getHarbors(RED));
     }
 
     private TileLayout stubLayoutWithTileCount(int count) {
