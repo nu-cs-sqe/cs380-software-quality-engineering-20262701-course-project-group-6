@@ -735,6 +735,19 @@ class GameBoardTest {
         assertEquals(Set.of(HarborType.ORE_TWO_FOR_ONE), gameBoard.getHarbors(RED));
     }
 
+    @Test
+    void GetHarbors_MultipleMatchingAndGenericHarbors_ReturnsDistinctHarborsAndUnmodifiableSet() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forThreePlayers());
+        gameBoard.getNodes().get(GRAIN_HARBOR_NODE).placeBuilding(BuildingType.SETTLEMENT, RED);
+        gameBoard.getNodes().get(THREE_FOR_ONE_SOUTH_NODE).placeBuilding(BuildingType.SETTLEMENT, RED);
+        gameBoard.getNodes().get(TOP_LEFT_NODE).placeBuilding(BuildingType.SETTLEMENT, RED);
+
+        Set<HarborType> harbors = gameBoard.getHarbors(RED);
+
+        assertEquals(Set.of(HarborType.GRAIN_TWO_FOR_ONE, HarborType.GENERIC_THREE_FOR_ONE), harbors);
+        assertThrows(UnsupportedOperationException.class, () -> harbors.add(HarborType.ORE_TWO_FOR_ONE));
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {
