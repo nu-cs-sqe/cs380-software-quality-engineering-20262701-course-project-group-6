@@ -727,6 +727,13 @@ class GameBoardTest {
         assertEquals(Set.of(HarborType.GRAIN_TWO_FOR_ONE), gameBoard.getHarbors(RED));
     }
 
+    @Test
+    void GetHarbors_CityOnOreHarbor_ReturnsOreTwoForOne() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forThreePlayers());
+        gameBoard.getNodes().get(ORE_HARBOR_NODE).placeBuilding(BuildingType.CITY, RED);
+
+        assertEquals(Set.of(HarborType.ORE_TWO_FOR_ONE), gameBoard.getHarbors(RED));
+    }
 
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
