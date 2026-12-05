@@ -233,6 +233,7 @@ public class GameBoard {
     }
 
     public Set<HarborType> getHarbors(PlayerColor color) {
+        requireColor(color);
         EnumSet<HarborType> harbors = EnumSet.noneOf(HarborType.class);
         for (Node node : nodes.values()) {
             if (hasHarborAccess(node, color)) {
