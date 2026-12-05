@@ -719,6 +719,15 @@ class GameBoardTest {
         assertEquals(Set.of(), gameBoard.getHarbors(RED));
     }
 
+    @Test
+    void GetHarbors_SettlementOnGrainHarbor_ReturnsGrainTwoForOne() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forThreePlayers());
+        gameBoard.getNodes().get(GRAIN_HARBOR_NODE).placeBuilding(BuildingType.SETTLEMENT, RED);
+
+        assertEquals(Set.of(HarborType.GRAIN_TWO_FOR_ONE), gameBoard.getHarbors(RED));
+    }
+
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {

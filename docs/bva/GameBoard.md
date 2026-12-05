@@ -318,7 +318,7 @@ robber case above.
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
 | TC91 | Board generated with `BeginnerPlacements.forThreePlayers()`, `color` = `PlayerColor.RED` (settlements on non-harbor nodes) | Empty set (`HarborType.NONE` excluded) | :white_check_mark: |
-| TC92 | `RED` places a settlement on grain harbor node `3` (`GRAIN_TWO_FOR_ONE`) | `{GRAIN_TWO_FOR_ONE}` | :x: |
+| TC92 | `RED` places a settlement on grain harbor node `3` (`GRAIN_TWO_FOR_ONE`) | `{GRAIN_TWO_FOR_ONE}` | :white_check_mark: |
 | TC93 | `RED` places a city on ore harbor node `14` (`ORE_TWO_FOR_ONE`) | `{ORE_TWO_FOR_ONE}` | :x: |
 | TC94 | `RED` has settlements on two `GRAIN_TWO_FOR_ONE` nodes (`3` and `47`) and a `GENERIC_THREE_FOR_ONE` node (`0`) | `{GRAIN_TWO_FOR_ONE, GENERIC_THREE_FOR_ONE}` (no duplicates, returned set is unmodifiable) | :x: |
 | TC95 | `BLUE` has a settlement on wool harbor node `45` (`WOOL_TWO_FOR_ONE`); query `getHarbors(RED)` | Empty set (opponent building does not grant `RED` access) | :x: |
