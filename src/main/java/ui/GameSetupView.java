@@ -1,6 +1,7 @@
 package ui;
 
 import domain.GameSession;
+import domain.SetupMode;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -81,11 +82,11 @@ final class GameSetupView extends StackPane {
             Consumer<GameSession> startGame) {
         Button start = new Button(messages.getString("setup.start"));
         start.setDefaultButton(true);
-        start.disableProperty().bind(playerCounts.selectedToggleProperty().isNull()
-                .or(beginner.selectedProperty().not()));
+        start.disableProperty().bind(playerCounts.selectedToggleProperty().isNull());
         start.setOnAction(event -> {
             int players = threePlayers.isSelected() ? THREE_PLAYERS : FOUR_PLAYERS;
-            startGame.accept(new GameSession(players, new Random()));
+            SetupMode mode = beginner.isSelected() ? SetupMode.BEGINNER : SetupMode.MANUAL;
+            startGame.accept(new GameSession(players, mode, new Random()));
         });
         start.setStyle("-fx-background-color: #a51f24; -fx-text-fill: white; -fx-font-weight: bold;");
         return start;

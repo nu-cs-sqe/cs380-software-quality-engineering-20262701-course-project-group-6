@@ -24,6 +24,7 @@ public class GameBoard {
     private static final int MAX_DICE_TOTAL = 12;
     private static final int SETTLEMENT_YIELD = 1;
     private static final int CITY_YIELD = 2;
+    private static final int STARTING_SETTLEMENTS = 2;
     private static final int CORNER_0 = 0;
     private static final int CORNER_1 = 1;
     private static final int CORNER_2 = 2;
@@ -83,11 +84,20 @@ public class GameBoard {
     private final Map<PlayerColor, Integer> startingResourceNodes = new LinkedHashMap<>();
     private int robberTileId;
 
-    public GameBoard(TileLayout layout, BeginnerPlacements placements) {
-        validateGenerateInputs(layout, placements);
+    public GameBoard(TileLayout layout) {
+        if (layout == null) {
+            throw new IllegalArgumentException("layout cannot be null");
+        }
         createNodes();
         createEdges();
         createTiles(layout.getTiles());
+    }
+
+    public GameBoard(TileLayout layout, BeginnerPlacements placements) {
+        this(layout);
+        if (placements == null) {
+            throw new IllegalArgumentException("placements cannot be null");
+        }
         applyBeginnerPlacements(placements);
     }
 
@@ -160,12 +170,8 @@ public class GameBoard {
 
     public Set<Integer> getSettlementSpots(PlayerColor color) {
         requireColor(color);
-        Set<Integer> spots = new TreeSet<>();
-        for (Node corner : nodes.values()) {
-            if (!corner.isOccupied() && !isNextToBuilding(corner) && touchesRoad(corner, color)) {
-                spots.add(corner.getId());
-            }
-        }
+        Set<Integer> spots = getSetupSettlementSpots();
+        spots.removeIf(nodeId -> !touchesRoad(nodes.get(nodeId), color));
         return spots;
     }
 
@@ -179,6 +185,49 @@ public class GameBoard {
             }
         }
         return spots;
+    }
+
+    public Set<Integer> getSetupSettlementSpots() {
+        Set<Integer> spots = new TreeSet<>();
+        for (Node corner : nodes.values()) {
+            if (!corner.isOccupied() && !isNextToBuilding(corner)) {
+                spots.add(corner.getId());
+            }
+        }
+        return spots;
+    }
+
+    public void placeSetupSettlement(int nodeId, PlayerColor color) {
+        requireColor(color);
+        if (startingResourceNodes.containsKey(color) || !getSetupSettlementSpots().contains(nodeId)) {
+            throw new IllegalStateException("Node " + nodeId + " is not a legal setup settlement for " + color);
+        }
+        nodes.get(nodeId).placeBuilding(BuildingType.SETTLEMENT, color);
+        long placed = nodes.values().stream()
+                .filter(node -> node.getBuildingColor().equals(Optional.of(color))).count();
+        if (placed == STARTING_SETTLEMENTS) {
+            startingResourceNodes.put(color, nodeId);
+        }
+    }
+
+    public Set<Integer> getSetupRoadSpots(int nodeId) {
+        Set<Integer> spots = new TreeSet<>();
+        for (Edge edge : requireValidNode(nodeId).getIncidentEdges()) {
+            if (!edge.isOccupied()) {
+                spots.add(edge.getId());
+            }
+        }
+        return spots;
+    }
+
+    public void placeSetupRoad(int edgeId, int settlementId, PlayerColor color) {
+        requireColor(color);
+        Node settlement = requireValidNode(settlementId);
+        if (!settlement.getBuildingColor().equals(Optional.of(color))
+                || !getSetupRoadSpots(settlementId).contains(edgeId)) {
+            throw new IllegalStateException("Edge " + edgeId + " must touch the new settlement of " + color);
+        }
+        edges.get(edgeId).setRoadColor(color);
     }
 
     public void buildRoad(int edgeId, PlayerColor color) {
@@ -236,15 +285,6 @@ public class GameBoard {
         if (tileId < MIN_TILE_ID || tileId > MAX_TILE_ID) {
             throw new IllegalArgumentException(
                     "Tile id must be between " + MIN_TILE_ID + " and " + MAX_TILE_ID + " (was " + tileId + ")");
-        }
-    }
-
-    private void validateGenerateInputs(TileLayout layout, BeginnerPlacements placements) {
-        if (layout == null) {
-            throw new IllegalArgumentException("layout cannot be null");
-        }
-        if (placements == null) {
-            throw new IllegalArgumentException("placements cannot be null");
         }
     }
 

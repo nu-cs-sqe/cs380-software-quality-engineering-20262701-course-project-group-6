@@ -500,9 +500,9 @@ already uses TC79–TC115.
 
 | Input / state | Interval | LOW − 1 | LOW | HIGH | HIGH + 1 |
 |---|---|---|---|---|---|
-| longest road segments | [1, 15] | 0 (impossible) | 1 (starting placements) | 4 → TC125 (below 5) | 5 → TC125 (earns card) |
+| longest road segments | [0, 15] | -1 (impossible) | 0 → TC175 (manual setup) | 4 → TC125 (below 5) | 5 → TC125 (earns card) |
 | knights played | [0, …] | -1 (impossible) | 0 | 2 → TC128 (below 3) | 3 → TC128 (earns card) |
-| victory points to win | [0, …] | -1 (impossible) | 0 | 9 → TC130 (not won) | 10 → TC130, TC131 (wins) |
+| victory points to win | [0, …] | -1 (impossible) | 0 → TC175 | 9 → TC130 (not won) | 10 → TC130, TC131 (wins) |
 
 #### Cases
 
@@ -534,3 +534,75 @@ already uses TC79–TC115.
 | TC122 | `placeFreeRoad` extends player's continuous road from 4 to 5 segments and brings total to 10 VP | Longest Road awarded (+2 VP); total becomes 10 VP; `winner` is current player | :white_check_mark: |
 | TC123 | Game already has a winner; buying or playing dev cards | Throws `IllegalStateException`; deck and game state do not change | :white_check_mark: |
 | TC124 | WHITE holds Longest Road (5); BLUE's settlement breaks it to 4 while BLUE and ORANGE are tied at 5 | Nobody holds Longest Road; WHITE drops from 4 to 2 VP; no winner | :white_check_mark: |
+
+## Story 8: Manual placement (#48)
+
+### Step 1: Methods and state
+
+Manual mode uses the existing roll/color order and an empty board. A turn consists of a settlement and its
+attached road. Pair order is A,B,C,C,B,A or A,B,C,D,D,C,B,A. Only second settlements pay starting resources,
+immediately and once. Normal actions wait until the final setup road, then resume with the first player.
+
+### Steps 2–3: Catalog types and boundaries
+
+| Input/state | Catalog | Values |
+|---|---|---|
+| player count | Interval [3,4] | 2, 3, 4, 5 |
+| mode | Enumeration | BEGINNER, MANUAL |
+| mode/random/dice/color | Pointer | Null versus valid |
+| colors picked | Count | 0, N-1, N |
+| completed setup pairs | Count | 0, N-1, N, N+1, 2N-1, 2N |
+| setup step | State | COLORS, SETTLEMENT, ROAD, COMPLETE |
+| actor | State | Active, other picked color, unpicked color |
+| placement location | Interval/state | Invalid bounds, occupied, adjacent, disconnected, earlier own settlement |
+| adjacent resources | Collection | First versus second settlement; duplicate types; desert; one-hex corner |
+| rejected action | State | Before setup, wrong step/player/location, after completion; retry preserves state |
+| normal actions | State | Both pending setup steps versus completed setup |
+
+### Step 4: Cases
+
+| ID | Method / state | Expected output | Implemented? |
+|---|---|---|---|
+| TC133 | `GameSession(...)`: MANUAL mode; 3 or 4 players; before color selection | Manual mode for 3 and 4 players starts with an empty board and full bank and development deck | :white_check_mark: |
+| TC134 | `GameSession(...)`: MANUAL mode; player count 2 or 5 | Manual mode rejects player counts 2 and 5 | :white_check_mark: |
+| TC135 | `GameSession(...)`: Null setup mode | Session rejects a null setup mode | :white_check_mark: |
+| TC136 | `GameSession(...)`: MANUAL mode; null Random | Manual session rejects a null Random | :white_check_mark: |
+| TC137 | `GameSession(...)`: MANUAL mode; null injected dice | Manual session rejects null injected dice | :white_check_mark: |
+| TC138 | `GameSession(...)`: Explicit BEGINNER mode versus the legacy constructor | Explicit and legacy beginner constructors preserve the original board and resource stars | :white_check_mark: |
+| TC139 | `pickColor(color), getAvailableColors()`: MANUAL mode; all 3/4 colors picked in roll order | Manual color selection creates full player supplies without placing pieces or paying cards | :white_check_mark: |
+| TC140 | `pickColor(color), getAvailableColors()`: Three-player game; attempt to pick RED | Three-player manual setup rejects red without changing the available colors | :white_check_mark: |
+| TC141 | `getSetupStep(), getSetupRound() and setup-spot queries`: No colors picked; starting roll not yet performed | Before the starting roll, manual setup reports COLORS, round 0 and no legal placements | :white_check_mark: |
+| TC142 | `getSetupStep(), getSetupRound() and setup-spot queries`: One color still unpicked | While one color remains to be picked, setup stays in COLORS with no legal placements | :white_check_mark: |
+| TC143 | `getSetupStep(), getSetupRound() and setup-spot queries`: All colors picked; zero setup pairs placed | After the final color is picked, the first player receives round-one settlement spots | :white_check_mark: |
+| TC144 | `placeSetupSettlement(color, nodeId)`: Round 1; active WHITE places settlement 0 | First settlement uses one piece, earns one point and keeps the same player waiting for its attached road | :white_check_mark: |
+| TC145 | `getSetupStep(), getSetupRound() and setup-spot queries`: BEGINNER mode; all colors picked | Beginner color selection completes setup without requiring manual placements | :white_check_mark: |
+| TC146 | `placeSetupRoad(color, edgeId)`: Three players; all six settlement/road pairs in forward/reverse order | Three-player placement follows A B C C B A through both round boundaries and returns normal play to A | :white_check_mark: |
+| TC147 | `placeSetupRoad(color, edgeId)`: Four players; all eight settlement/road pairs in forward/reverse order | Four-player placement follows A B C D D C B A through both round boundaries and returns normal play to A | :white_check_mark: |
+| TC148 | `placeSetupSettlement(color, nodeId)`: Second settlement 29 grants duplicate resources; duplicate attempt and following road | Second settlement pays duplicate resources immediately and does not pay again on retry or road placement | :white_check_mark: |
+| TC149 | `placeSetupSettlement(color, nodeId)`: Second settlement at node 33 beside the desert | Second settlement beside the desert pays only the two producing adjacent hexes | :white_check_mark: |
+| TC150 | `placeSetupSettlement(color, nodeId)`: Second settlement at outer corner 53 | Second settlement at an outer corner pays exactly one adjacent resource | :white_check_mark: |
+| TC151 | `pickColor(color), getAvailableColors()`: Null color before the starting roll | Null color before the starting roll is rejected before state validation | :white_check_mark: |
+| TC152 | `pickColor(color), getAvailableColors()`: Null color while colors are being picked | Null color while colors are being picked preserves all setup state | :white_check_mark: |
+| TC153 | `pickColor(color), getAvailableColors()`: Null color after all colors are picked | Null color after color selection is rejected before state validation | :white_check_mark: |
+| TC154 | `placeSetupSettlement(color, nodeId)`: First settlement pending; null actor | Null setup-settlement player is rejected without mutation | :white_check_mark: |
+| TC155 | `placeSetupSettlement(color, nodeId)`: WHITE active; BLUE attempts settlement placement | Out-of-turn setup settlement is rejected without mutation | :white_check_mark: |
+| TC156 | `placeSetupSettlement(color, nodeId)`: Three-player game; unpicked RED attempts settlement placement | Unpicked red cannot place a settlement in a three-player setup | :white_check_mark: |
+| TC157 | `placeSetupSettlement(color, nodeId)`: No colors chosen; settlement attempted | Settlement placement before color selection is rejected without mutation | :white_check_mark: |
+| TC158 | `placeSetupSettlement(color, nodeId)`: WHITE settlement placed; its required road still pending | Second settlement attempt while a road is pending preserves the first settlement | :white_check_mark: |
+| TC159 | `placeSetupSettlement(color, nodeId)`: Manual setup complete; another settlement attempted | Completed manual setup rejects further initial settlement placement | :white_check_mark: |
+| TC160 | `placeSetupSettlement(color, nodeId)`: BEGINNER mode complete; manual settlement attempted | Beginner mode rejects manual settlement placement | :white_check_mark: |
+| TC161 | `placeSetupRoad(color, edgeId)`: Manual setup complete; another initial road attempted | Completed manual setup rejects further initial road placement | :white_check_mark: |
+| TC162 | `placeSetupRoad(color, edgeId)`: BEGINNER mode complete; manual road attempted | Beginner mode rejects manual road placement | :white_check_mark: |
+| TC163 | `placeSetupSettlement(color, nodeId)`: BLUE attempts node -1 or 54, then legal node 2 | Invalid settlement IDs -1 and 54 preserve state and allow a legal retry | :white_check_mark: |
+| TC164 | `placeSetupSettlement(color, nodeId)`: BLUE attempts occupied node 0, then legal node 2 | Occupied settlement node preserves state and allows a legal retry | :white_check_mark: |
+| TC165 | `placeSetupSettlement(color, nodeId)`: BLUE attempts adjacent node 1 or 8, then legal node 2 | Adjacent settlement nodes preserve state and allow a legal retry | :white_check_mark: |
+| TC166 | `placeSetupRoad(color, edgeId)`: First settlement still pending; road attempted | Road placement before a settlement is rejected without mutation | :white_check_mark: |
+| TC167 | `placeSetupRoad(color, edgeId)`: WHITE settlement 0 pending; null road actor | Null setup-road player is rejected without losing the pending settlement | :white_check_mark: |
+| TC168 | `placeSetupRoad(color, edgeId)`: WHITE settlement 0 pending; BLUE attempts its road | Out-of-turn setup road is rejected without losing the pending settlement | :white_check_mark: |
+| TC169 | `placeSetupRoad(color, edgeId)`: Second-settlement payout made; road ID -1 or 72, then legal retry | Invalid road IDs -1 and 72 preserve the second-settlement payout and allow retry | :white_check_mark: |
+| TC170 | `placeSetupRoad(color, edgeId)`: Second-settlement payout made; occupied road 0, then legal retry | Occupied setup road preserves the second-settlement payout and allows retry | :white_check_mark: |
+| TC171 | `placeSetupRoad(color, edgeId)`: Second-settlement payout made; disconnected empty road 71, then legal retry | Disconnected empty setup road preserves the second-settlement payout and allows retry | :white_check_mark: |
+| TC172 | `placeSetupRoad(color, edgeId)`: Second settlement 29 pending; attempted road touches only the earlier own settlement 4 | Road touching an earlier own settlement is rejected without losing the current settlement or payout | :white_check_mark: |
+| TC173 | `normal roll, build, card, robber and end-turn actions`: Every normal action attempted during SETTLEMENT and ROAD steps | Normal actions are rejected during both setup steps without changing cards, pieces or turn state | :white_check_mark: |
+| TC174 | `normal roll, build, card, robber and end-turn actions`: Final setup road complete; first player rolls 6, buys a road and ends turn | Completed setup permits normal production, a paid road, and turn advancement without another setup payout | :white_check_mark: |
+| TC175 | `getVictoryPointCount(color), getPublicVictoryPointCount(color) and award/winner queries`: Manual colors chosen; no settlements or roads placed yet | 0 public/total points per player; empty Longest Road/Largest Army holders and winner | :white_check_mark: |

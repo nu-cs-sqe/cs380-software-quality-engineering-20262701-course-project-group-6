@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -13,6 +14,7 @@ import java.util.stream.Collectors;
 public class GameSession {
     private static final int MIN_PLAYERS = 3;
     private static final int MAX_PLAYERS = 4;
+    private static final int SETUP_ROUNDS = 2;
     private static final int ROBBER_ROLL = 7;
     private static final int SAFE_HAND_SIZE = 7;
     private static final int ROAD_BUILDING_ROADS = 2;
@@ -35,6 +37,9 @@ public class GameSession {
     private final Dice dice;
     private final Random random;
     private final int playerCount;
+    private final SetupMode setupMode;
+    private int setupPairsPlaced;
+    private OptionalInt setupSettlement = OptionalInt.empty();
     private List<Integer> pickOrder = List.of();
     private final Map<PlayerColor, Player> players = new LinkedHashMap<>();
     private int currentTurnIndex;
@@ -52,25 +57,22 @@ public class GameSession {
     }
 
     public GameSession(int playerCount, Random random, Dice dice) {
-        if (playerCount < MIN_PLAYERS || playerCount > MAX_PLAYERS) {
-            throw new IllegalArgumentException(
-                    "A game needs " + MIN_PLAYERS + " or " + MAX_PLAYERS + " players (was " + playerCount + ")");
-        }
-        if (random == null) {
-            throw new IllegalArgumentException("Random is required to start a game");
-        }
-        if (dice == null) {
-            throw new IllegalArgumentException("Dice are required to start a game");
-        }
+        this(playerCount, random, dice, SetupMode.BEGINNER);
+    }
+
+    public GameSession(int playerCount, SetupMode setupMode, Random random) {
+        this(playerCount, random, diceFor(random), setupMode);
+    }
+
+    public GameSession(int playerCount, Random random, Dice dice, SetupMode setupMode) {
+        requireSessionArguments(playerCount, random, dice, setupMode);
         bank = new Bank(random);
         rollOff = new StartingRollOff(random);
         this.dice = dice;
         this.random = random;
         this.playerCount = playerCount;
-        BeginnerPlacements placements = playerCount == MIN_PLAYERS
-                ? BeginnerPlacements.forThreePlayers()
-                : BeginnerPlacements.forFourPlayers();
-        board = new GameBoard(new BeginnerLayout(), placements);
+        this.setupMode = setupMode;
+        board = createBoard(playerCount, setupMode);
     }
 
     public List<Integer> rollForStartingOrder() {
@@ -99,9 +101,58 @@ public class GameSession {
         if (players.containsKey(color)) {
             throw new IllegalStateException(color + " is already taken");
         }
-        Player player = new Player(color);
-        payStartingResources(player, color);
+        Player player = createPlayer(color);
         players.put(color, player);
+    }
+
+    public SetupMode getSetupMode() {
+        return setupMode;
+    }
+
+    public SetupStep getSetupStep() {
+        if (players.size() < playerCount) {
+            return SetupStep.COLORS;
+        }
+        if (setupMode == SetupMode.BEGINNER || setupPairsPlaced == SETUP_ROUNDS * playerCount) {
+            return SetupStep.COMPLETE;
+        }
+        return setupSettlement.isPresent() ? SetupStep.ROAD : SetupStep.SETTLEMENT;
+    }
+
+    public int getSetupRound() {
+        switch (getSetupStep()) {
+            case SETTLEMENT:
+            case ROAD:
+                return setupPairsPlaced / playerCount + 1;
+            default:
+                return 0;
+        }
+    }
+
+    public Set<Integer> getSetupSettlementSpots() {
+        return getSetupStep() == SetupStep.SETTLEMENT ? board.getSetupSettlementSpots() : Set.of();
+    }
+
+    public Set<Integer> getSetupRoadSpots() {
+        return setupSettlement.isPresent() ? board.getSetupRoadSpots(setupSettlement.getAsInt()) : Set.of();
+    }
+
+    public void placeSetupSettlement(PlayerColor color, int nodeId) {
+        requireSetupPlayer(color, SetupStep.SETTLEMENT);
+        board.placeSetupSettlement(nodeId, color);
+        players.get(color).placeSettlementPiece();
+        if (getSetupRound() == SETUP_ROUNDS) {
+            payStartingResources(players.get(color), color);
+        }
+        setupSettlement = OptionalInt.of(nodeId);
+    }
+
+    public void placeSetupRoad(PlayerColor color, int edgeId) {
+        requireSetupPlayer(color, SetupStep.ROAD);
+        board.placeSetupRoad(edgeId, setupSettlement.getAsInt(), color);
+        players.get(color).placeRoadPiece();
+        setupSettlement = OptionalInt.empty();
+        setupPairsPlaced++;
     }
 
     public List<PlayerColor> getTurnOrder() {
@@ -109,8 +160,12 @@ public class GameSession {
     }
 
     public PlayerColor getCurrentColor() {
-        requirePlaying();
-        return getTurnOrder().get(currentTurnIndex);
+        requireColorsPicked();
+        int index = currentTurnIndex;
+        if (getSetupStep() != SetupStep.COMPLETE) {
+            index = Math.min(setupPairsPlaced, SETUP_ROUNDS * playerCount - setupPairsPlaced - 1);
+        }
+        return getTurnOrder().get(index);
     }
 
     public Optional<PlayerColor> getLongestRoadHolder() {
@@ -126,7 +181,6 @@ public class GameSession {
     }
 
     public DiceRoll rollDice() {
-        requirePlaying();
         requireGameNotOver();
         if (rolledThisTurn) {
             throw new IllegalStateException(getCurrentColor() + " already rolled this turn");
@@ -413,14 +467,57 @@ public class GameSession {
         return bank;
     }
 
+    private static void requireSessionArguments(int playerCount, Random random, Dice dice, SetupMode setupMode) {
+        if (playerCount < MIN_PLAYERS || playerCount > MAX_PLAYERS) {
+            throw new IllegalArgumentException(
+                    "A game needs " + MIN_PLAYERS + " or " + MAX_PLAYERS + " players (was " + playerCount + ")");
+        }
+        if (random == null) {
+            throw new IllegalArgumentException("Random is required to start a game");
+        }
+        if (dice == null) {
+            throw new IllegalArgumentException("Dice are required to start a game");
+        }
+        if (setupMode == null) {
+            throw new IllegalArgumentException("Setup mode is required to start a game");
+        }
+    }
+
+    private static GameBoard createBoard(int playerCount, SetupMode setupMode) {
+        if (setupMode == SetupMode.MANUAL) {
+            return new GameBoard(new BeginnerLayout());
+        }
+        BeginnerPlacements placements = playerCount == MIN_PLAYERS
+                ? BeginnerPlacements.forThreePlayers()
+                : BeginnerPlacements.forFourPlayers();
+        return new GameBoard(new BeginnerLayout(), placements);
+    }
+
     private static Dice diceFor(Random random) {
         return random == null ? null : new Dice(random);
     }
 
+    private void requireSetupPlayer(PlayerColor color, SetupStep expected) {
+        requireColor(color);
+        if (getSetupStep() != expected) {
+            throw new IllegalStateException("Expected setup step " + expected + " but was " + getSetupStep());
+        }
+        if (color != getCurrentColor()) {
+            throw new IllegalStateException(color + " is not the current setup player");
+        }
+    }
+
     private boolean isColorInPlay(PlayerColor color) {
-        return board.getNodes().stream()
-                .map(Node::getBuildingColor)
-                .anyMatch(optionalColor -> optionalColor.equals(Optional.of(color)));
+        return color != PlayerColor.RED || playerCount == MAX_PLAYERS;
+    }
+
+    private Player createPlayer(PlayerColor color) {
+        if (setupMode == SetupMode.MANUAL) {
+            return Player.forManualSetup(color);
+        }
+        Player player = new Player(color);
+        payStartingResources(player, color);
+        return player;
     }
 
     private void payStartingResources(Player player, PlayerColor color) {
@@ -528,9 +625,16 @@ public class GameSession {
         }
     }
 
-    private void requirePlaying() {
+    private void requireColorsPicked() {
         if (players.size() < playerCount) {
             throw new IllegalStateException("Players are still picking colors");
+        }
+    }
+
+    private void requirePlaying() {
+        requireColorsPicked();
+        if (getSetupStep() != SetupStep.COMPLETE) {
+            throw new IllegalStateException("Finish manual setup before playing");
         }
     }
 
@@ -602,6 +706,7 @@ public class GameSession {
     }
 
     private void requireGameNotOver() {
+        requirePlaying();
         if (winner != null) {
             throw new IllegalStateException("Game is over; " + winner + " has already won");
         }
