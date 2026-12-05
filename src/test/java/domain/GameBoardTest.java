@@ -712,6 +712,13 @@ class GameBoardTest {
         assertEquals("Player color is required", exception.getMessage());
     }
 
+    @Test
+    void GetHarbors_SettlementsOnNonHarborNodes_ReturnsEmptySet() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forThreePlayers());
+
+        assertEquals(Set.of(), gameBoard.getHarbors(RED));
+    }
+
     private TileLayout stubLayoutWithTileCount(int count) {
         Map<Integer, TileSetup> map = new LinkedHashMap<>();
         for (int i = 0; i < count; i++) {

@@ -232,6 +232,21 @@ public class GameBoard {
         return colors;
     }
 
+    public Set<HarborType> getHarbors(PlayerColor color) {
+        EnumSet<HarborType> harbors = EnumSet.noneOf(HarborType.class);
+        for (Node node : nodes.values()) {
+            if (hasHarborAccess(node, color)) {
+                harbors.add(node.getHarborType());
+            }
+        }
+        return Collections.unmodifiableSet(harbors);
+    }
+
+    private boolean hasHarborAccess(Node node, PlayerColor color) {
+        return node.getHarborType() != HarborType.NONE
+                && node.getBuildingColor().equals(Optional.of(color));
+    }
+
     private static void requireTileId(int tileId) {
         if (tileId < MIN_TILE_ID || tileId > MAX_TILE_ID) {
             throw new IllegalArgumentException(
