@@ -25,7 +25,7 @@ and fractional quantities cannot be represented by this API. Creating an offer m
 | TC2 | `TradeOffer(...) and its queries`: 2 BRICK and 1 WOOL for 1 LUMBER and 1 GRAIN | Multiple types and unequal totals are retained without combining sides | :white_check_mark: |
 | TC3 | `TradeOffer(...) and its queries`: Null OfferingPlayer | IllegalArgumentException; no offer is created | :white_check_mark: |
 | TC4 | `TradeOffer(...) and its queries`: Null TradingPartner | IllegalArgumentException; no offer is created | :white_check_mark: |
-| TC5 | `TradeOffer(...) and its queries`: WHITE offers to WHITE | IllegalArgumentException; players must differ | :x: |
+| TC5 | `TradeOffer(...) and its queries`: WHITE offers to WHITE | IllegalArgumentException; players must differ | :white_check_mark: |
 | TC6 | `TradeOffer(...) and its queries`: NullOfferedMap | IllegalArgumentException; both sides must give at least one card | :x: |
 | TC7 | `TradeOffer(...) and its queries`: NullRequestedMap | IllegalArgumentException; both sides must give at least one card | :x: |
 | TC8 | `TradeOffer(...) and its queries`: EmptyOfferedMap | IllegalArgumentException; both sides must give at least one card | :x: |

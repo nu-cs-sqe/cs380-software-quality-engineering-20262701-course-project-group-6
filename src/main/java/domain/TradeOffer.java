@@ -12,6 +12,9 @@ public class TradeOffer {
             Map<ResourceCardType, Integer> offeredResources, Map<ResourceCardType, Integer> requestedResources) {
         requirePlayer(offeringPlayer);
         requirePlayer(tradingPartner);
+        if (offeringPlayer == tradingPartner) {
+            throw new IllegalArgumentException("Player " + offeringPlayer + " cannot trade with themselves");
+        }
         this.offeringPlayer = offeringPlayer;
         this.tradingPartner = tradingPartner;
         this.offeredResources = Map.copyOf(offeredResources);
