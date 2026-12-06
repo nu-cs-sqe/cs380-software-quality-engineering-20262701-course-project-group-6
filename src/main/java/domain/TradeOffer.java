@@ -10,6 +10,8 @@ public class TradeOffer {
 
     public TradeOffer(PlayerColor offeringPlayer, PlayerColor tradingPartner,
             Map<ResourceCardType, Integer> offeredResources, Map<ResourceCardType, Integer> requestedResources) {
+        requirePlayer(offeringPlayer);
+        requirePlayer(tradingPartner);
         this.offeringPlayer = offeringPlayer;
         this.tradingPartner = tradingPartner;
         this.offeredResources = Map.copyOf(offeredResources);
@@ -30,5 +32,11 @@ public class TradeOffer {
 
     public Map<ResourceCardType, Integer> getRequestedResources() {
         return requestedResources;
+    }
+
+    private static void requirePlayer(PlayerColor player) {
+        if (player == null) {
+            throw new IllegalArgumentException("Trading player is required");
+        }
     }
 }

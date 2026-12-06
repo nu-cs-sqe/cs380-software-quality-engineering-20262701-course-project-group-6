@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class TradeOfferTest {
     @Test
@@ -25,6 +26,12 @@ class TradeOfferTest {
 
         assertEquals(give, offer.getOfferedResources());
         assertEquals(receive, offer.getRequestedResources());
+    }
+
+    @Test
+    void Constructor_NullOfferingPlayer_ThrowsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> new TradeOffer(null, PlayerColor.BLUE,
+                Map.of(ResourceCardType.BRICK, 1), Map.of(ResourceCardType.LUMBER, 1)));
     }
 
     private static TradeOffer offer(Map<ResourceCardType, Integer> give, Map<ResourceCardType, Integer> receive) {
