@@ -34,7 +34,7 @@ public class F8Tests {
     @Given("a manual game for {int} players with colors chosen in roll order")
     public void aManualGameWithColorsChosen(int count) {
         playerCount = count;
-        game = new GameSession(count, new Random(7), SeededDice.rolling(3, 3), SetupMode.MANUAL);
+        game = new GameSession(count, SetupMode.MANUAL, new Random(7), SeededDice.rolling(3, 3));
         List<Integer> seats = game.rollForStartingOrder();
         List<PlayerColor> colors = List.of(PlayerColor.WHITE, PlayerColor.BLUE, PlayerColor.ORANGE, PlayerColor.RED);
         for (int index = 0; index < count; index++) {

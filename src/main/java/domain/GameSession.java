@@ -57,15 +57,15 @@ public class GameSession {
     }
 
     public GameSession(int playerCount, Random random, Dice dice) {
-        this(playerCount, random, dice, SetupMode.BEGINNER);
+        this(playerCount, SetupMode.BEGINNER, random, dice);
     }
 
     public GameSession(int playerCount, SetupMode setupMode, Random random) {
-        this(playerCount, random, diceFor(random), setupMode);
+        this(playerCount, setupMode, random, diceFor(random));
     }
 
-    public GameSession(int playerCount, Random random, Dice dice, SetupMode setupMode) {
-        requireSessionArguments(playerCount, random, dice, setupMode);
+    public GameSession(int playerCount, SetupMode setupMode, Random random, Dice dice) {
+        requireSessionArguments(playerCount, setupMode, random, dice);
         bank = new Bank(random);
         rollOff = new StartingRollOff(random);
         this.dice = dice;
@@ -467,7 +467,7 @@ public class GameSession {
         return bank;
     }
 
-    private static void requireSessionArguments(int playerCount, Random random, Dice dice, SetupMode setupMode) {
+    private static void requireSessionArguments(int playerCount, SetupMode setupMode, Random random, Dice dice) {
         if (playerCount < MIN_PLAYERS || playerCount > MAX_PLAYERS) {
             throw new IllegalArgumentException(
                     "A game needs " + MIN_PLAYERS + " or " + MAX_PLAYERS + " players (was " + playerCount + ")");

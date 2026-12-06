@@ -543,6 +543,9 @@ Manual mode uses the existing roll/color order and an empty board. A turn consis
 attached road. Pair order is A,B,C,C,B,A or A,B,C,D,D,C,B,A. Only second settlements pay starting resources,
 immediately and once. Normal actions wait until the final setup road, then resume with the first player.
 
+The mode-selecting constructors use `(playerCount, setupMode, random)` and
+`(playerCount, setupMode, random, dice)`. TC133–TC138 cover their existing input boundaries and beginner behavior.
+
 ### Steps 2–3: Catalog types and boundaries
 
 | Input/state | Catalog | Values |

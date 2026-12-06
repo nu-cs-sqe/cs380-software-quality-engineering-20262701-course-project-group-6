@@ -75,7 +75,7 @@ class ManualTurnTest {
     }
 
     private static GameSession pickedGame() {
-        GameSession game = new GameSession(3, new Random(7), new FixedDice(), SetupMode.MANUAL);
+        GameSession game = new GameSession(3, SetupMode.MANUAL, new Random(7), new FixedDice());
         game.rollForStartingOrder();
         for (PlayerColor color : List.of(PlayerColor.WHITE, PlayerColor.BLUE, PlayerColor.ORANGE)) {
             game.pickColor(color);

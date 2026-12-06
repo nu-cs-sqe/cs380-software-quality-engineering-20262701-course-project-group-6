@@ -79,7 +79,7 @@ Story 6 adds development-card purchases and effects. Story 7 tracks awards and w
   * `public GameSession(int playerCount, Random random)`: `IllegalArgumentException` unless `playerCount` is 3 or 4,
     or if `random` is `null`. The same `Random` shuffles the deck and rolls the dice, so tests can stub it.
   * `public GameSession(int playerCount, SetupMode setupMode, Random random)`: explicit mode selection. Existing
-    constructors still select beginner mode. The four-argument `(playerCount, random, dice, setupMode)` constructor
+    constructors still select beginner mode. The four-argument `(playerCount, setupMode, random, dice)` constructor
     also permits injected dice. Null mode/random/dice and invalid player counts are rejected.
   * `public List<Integer> rollForStartingOrder()`: rolls once and returns the seats in pick order;
     `IllegalStateException` if already rolled.

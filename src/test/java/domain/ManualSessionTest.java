@@ -50,7 +50,7 @@ class ManualSessionTest {
 
     @Test
     void Constructor_ManualModeNullDice_ThrowsIllegalArgumentException() {
-        assertThrows(IllegalArgumentException.class, () -> new GameSession(3, new Random(7), null, SetupMode.MANUAL));
+        assertThrows(IllegalArgumentException.class, () -> new GameSession(3, SetupMode.MANUAL, new Random(7), null));
     }
 
     @Test
