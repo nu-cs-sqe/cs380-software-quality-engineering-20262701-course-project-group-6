@@ -16,6 +16,17 @@ class TradeOfferTest {
         assertEquals(Map.of(ResourceCardType.LUMBER, 1), offer.getRequestedResources());
     }
 
+    @Test
+    void Constructor_MultipleTypesAndUnequalRatio_PreservesWholeOffer() {
+        Map<ResourceCardType, Integer> give = Map.of(ResourceCardType.BRICK, 2, ResourceCardType.WOOL, 1);
+        Map<ResourceCardType, Integer> receive = Map.of(ResourceCardType.LUMBER, 1, ResourceCardType.GRAIN, 1);
+
+        TradeOffer offer = offer(give, receive);
+
+        assertEquals(give, offer.getOfferedResources());
+        assertEquals(receive, offer.getRequestedResources());
+    }
+
     private static TradeOffer offer(Map<ResourceCardType, Integer> give, Map<ResourceCardType, Integer> receive) {
         return new TradeOffer(PlayerColor.WHITE, PlayerColor.BLUE, give, receive);
     }

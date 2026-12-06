@@ -22,7 +22,7 @@ and fractional quantities cannot be represented by this API. Creating an offer m
 | ID | Method / state | Expected output | Implemented? |
 |---|---|---|---|
 | TC1 | `TradeOffer(...) and its queries`: WHITE offers 1 BRICK to BLUE for 1 LUMBER | All four queries return the exact players and positive terms | :white_check_mark: |
-| TC2 | `TradeOffer(...) and its queries`: 2 BRICK and 1 WOOL for 1 LUMBER and 1 GRAIN | Multiple types and unequal totals are retained without combining sides | :x: |
+| TC2 | `TradeOffer(...) and its queries`: 2 BRICK and 1 WOOL for 1 LUMBER and 1 GRAIN | Multiple types and unequal totals are retained without combining sides | :white_check_mark: |
 | TC3 | `TradeOffer(...) and its queries`: Null OfferingPlayer | IllegalArgumentException; no offer is created | :x: |
 | TC4 | `TradeOffer(...) and its queries`: Null TradingPartner | IllegalArgumentException; no offer is created | :x: |
 | TC5 | `TradeOffer(...) and its queries`: WHITE offers to WHITE | IllegalArgumentException; players must differ | :x: |
