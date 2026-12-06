@@ -56,6 +56,11 @@ class TradeOfferTest {
         assertThrows(IllegalArgumentException.class, () -> offer(Map.of(ResourceCardType.BRICK, 1), null));
     }
 
+    @Test
+    void Constructor_EmptyOfferedMap_ThrowsIllegalArgumentException() {
+        assertThrows(IllegalArgumentException.class, () -> offer(Map.of(), Map.of(ResourceCardType.LUMBER, 1)));
+    }
+
     private static TradeOffer offer(Map<ResourceCardType, Integer> give, Map<ResourceCardType, Integer> receive) {
         return new TradeOffer(PlayerColor.WHITE, PlayerColor.BLUE, give, receive);
     }
