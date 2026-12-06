@@ -276,7 +276,7 @@ robber case above.
 
 | Input / state | Interval | LOW − 1 | LOW | HIGH | HIGH + 1 |
 |---|---|---|---|---|---|
-| continuous road length | [0, 15] | 0 (impossible) | 1 → TC63 | 15 → TC68 | 16 (impossible) |
+| continuous road length | [0, 15] | -1 (impossible) | 0 → TC90; 1 → TC63 | 15 → TC68 | 16 (impossible) |
 
 #### Cases
 
@@ -298,3 +298,50 @@ robber case above.
 | TC67 | Color with roads on both sides of a corner occupied by an opponent's building (and no other bypass) | `2` (the longer unbroken side; sides are not combined across the opponent's building) | :white_check_mark: |
 | TC68 | Color with a continuous simple chain of 15 road segments (max road pieces per player) | `15` | :white_check_mark: |
 | TC69 | `color` = `null` | `IllegalArgumentException` with message `"Player color is required"` | :white_check_mark: |
+
+## Story 8: Empty board and initial placement
+
+### Step 1: Methods and state
+
+The layout-only constructor keeps the fixed topology, terrain, harbors and robber, with no pieces or resource
+stars. Initial settlements obey distance without road connectivity. Each initial road must touch the specified
+own settlement. The second settlement becomes the resource star; a third initial settlement is rejected.
+
+### Steps 2–3: Catalog types and boundaries
+
+| Input/state | Catalog | Values |
+|---|---|---|
+| node ID | Interval [0,53] | -1, 0, 53, 54 |
+| edge ID | Interval [0,71] | -1, 0, 71, 72 |
+| layout/color | Pointer | Null versus valid |
+| intersection | State | Empty; occupied; own/opponent neighbor; no road |
+| incident edges | Collection/count | Two or three edges; all empty versus one occupied |
+| settlement ownership | State | Own, opponent, empty |
+| own starting settlements | Count | 0, 1, 2, attempted 3 |
+| query results | Collection | Independent snapshot before/after placement; caller mutation |
+
+### Step 4: Cases
+
+| ID | Method / state | Expected output | Implemented? |
+|---|---|---|---|
+| TC70 | `GameBoard(...)`: Valid fixed layout; no beginner placements supplied | Layout-only board has 54 empty nodes, 72 empty edges, 19 tiles, fixed harbors and robber, and no resource stars | :white_check_mark: |
+| TC71 | `GameBoard(...)`: Null layout | Null layout throws IllegalArgumentException | :white_check_mark: |
+| TC72 | `getSetupSettlementSpots()`: Empty board, then WHITE on node 0; caller changes a returned spot set | Initial settlement spots obey distance without roads and returned sets are independent | :white_check_mark: |
+| TC73 | `placeSetupSettlement(nodeId, color)`: Null settlement color at node 0 | Null setup-settlement color throws with the required-color message and leaves the board unchanged | :white_check_mark: |
+| TC74 | `placeSetupSettlement(nodeId, color)`: Settlement node ID -1 or 54 | Setup settlement rejects node IDs -1 and 54 without mutation | :white_check_mark: |
+| TC75 | `placeSetupSettlement(nodeId, color)`: Node 0 already occupied by BLUE | Setup settlement rejects an occupied node without mutation | :white_check_mark: |
+| TC76 | `placeSetupSettlement(nodeId, color)`: Node 1 or 8 adjacent to BLUE on node 0 | Setup settlement rejects both neighbors of an opponent settlement | :white_check_mark: |
+| TC77 | `placeSetupSettlement(nodeId, color)`: First WHITE settlement at node 0, without a road | First setup settlement at node 0 is placed without a road or resource star | :white_check_mark: |
+| TC78 | `placeSetupSettlement(nodeId, color)`: WHITE already on node 0; second settlement at node 53 | Second setup settlement at node 53 records its resource star and adjacent resources | :white_check_mark: |
+| TC79 | `placeSetupSettlement(nodeId, color)`: WHITE already has two setup settlements; attempt a third at node 6 | Third setup settlement throws without changing the two buildings or resource star | :white_check_mark: |
+| TC80 | `getSetupRoadSpots(nodeId)`: Nodes with two/three incident edges, before and after edge 0 is occupied | Setup-road queries return only unoccupied incident edges at two-edge and three-edge nodes | :white_check_mark: |
+| TC81 | `getSetupRoadSpots(nodeId)`: Road-query node ID -1 or 54 | Setup-road query rejects node IDs -1 and 54 | :white_check_mark: |
+| TC82 | `placeSetupRoad(edgeId, settlementId, color)`: Own settlements at nodes 0/53; attached edges 0/71 | First and last setup-road edges belong to the owner of their attached settlement | :white_check_mark: |
+| TC83 | `placeSetupRoad(edgeId, settlementId, color)`: Attached edge 0 already occupied | Setup road rejects an occupied edge without mutation | :white_check_mark: |
+| TC84 | `placeSetupRoad(edgeId, settlementId, color)`: Empty edge 1 or 71 disconnected from settlement 0 | Setup road rejects empty edges disconnected from the specified settlement | :white_check_mark: |
+| TC85 | `placeSetupRoad(edgeId, settlementId, color)`: Specified settlement 6 belongs to BLUE, actor WHITE | Setup road rejects a settlement owned by another color | :white_check_mark: |
+| TC86 | `placeSetupRoad(edgeId, settlementId, color)`: Specified intersection 3 has no settlement | Setup road rejects an intersection without a settlement | :white_check_mark: |
+| TC87 | `placeSetupRoad(edgeId, settlementId, color)`: Setup-road edge ID -1 or 72 | Setup road rejects edge IDs -1 and 72 without mutation | :white_check_mark: |
+| TC88 | `placeSetupRoad(edgeId, settlementId, color)`: Null setup-road color | Setup road rejects a null color without mutation | :white_check_mark: |
+| TC89 | `placeSetupRoad(edgeId, settlementId, color)`: Specified settlement ID -1 or 54 | Setup road rejects settlement IDs -1 and 54 without mutation | :white_check_mark: |
+| TC90 | `getLongestRoadLength(color)`: Empty board, before any player has placed a road | 0 for every PlayerColor; empty board remains unchanged | :white_check_mark: |

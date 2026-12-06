@@ -23,12 +23,20 @@ public class Player {
     private boolean playedDevCardThisTurn;
 
     public Player(PlayerColor color) {
+        this(color, STARTING_SETTLEMENTS, STARTING_ROADS);
+    }
+
+    private Player(PlayerColor color, int settlements, int roads) {
         if (color == null) {
             throw new IllegalArgumentException("Player color is required");
         }
         this.color = color;
-        this.settlementsPlaced = STARTING_SETTLEMENTS;
-        this.roadsPlaced = STARTING_ROADS;
+        settlementsPlaced = settlements;
+        roadsPlaced = roads;
+    }
+
+    public static Player forManualSetup(PlayerColor color) {
+        return new Player(color, 0, 0);
     }
 
     public void placeSettlementPiece() {

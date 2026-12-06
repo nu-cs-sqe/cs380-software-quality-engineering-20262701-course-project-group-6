@@ -1,7 +1,8 @@
 # BVA: `Player`
 
-A `Player` is created for each color in play during game setup (Story 1). It starts with its 2 beginner settlements
-and 2 beginner roads already placed, so its remaining supply is 3 settlements, 4 cities, and 13 roads.
+A `Player` is created for each color in play during game setup. The constructor retains the 2 beginner
+settlements and 2 beginner roads (3/4/13 pieces remaining). `forManualSetup(color)` starts with zero placed
+pieces, zero points and the full 5/4/15 supplies.
 
 Piece limits (rulebook): 5 settlements, 4 cities, 15 roads.
 
@@ -24,7 +25,7 @@ the code makes that value impossible to reach, so there is nothing to test.
 |---|---|---|---|---|---|
 | settlements placed | [0, 5] | -1: upgrading with no settlement throws → TC10 | 0 → TC10, TC16 | 5 → TC4, TC6 | 6 → TC5 (throws) |
 | cities placed | [0, 4] | -1: can't set (nothing removes a city) | 0 → TC1, TC7 | 4 → TC8, TC16 | 5 → TC9 (throws) |
-| roads placed | [2, 15] | 1: can't set (roads start at 2 and are never removed) | 2 → TC11 | 15 → TC12 | 16 → TC13 (throws) |
+| roads placed | [0, 15] | -1: can't set (roads are never removed) | 0 → TC60; 1/2 → TC62 | 15 → TC12 | 16 → TC13 (throws) |
 
 ### Pointers
 
@@ -321,3 +322,28 @@ cards in `ResourceCardType` order (lumber, wool, grain, brick, ore), so every ca
 | ID | State | Expected output | Implemented? |
 |---|---|---|---|
 | TC58 | 2 settlements; then 2 hidden VP cards and a city upgrade | Public score 2 → 3; total score 5 | :white_check_mark: |
+
+## Story 8: Manual starting supplies
+
+### Step 1: Methods and state
+
+`forManualSetup(color)` starts with zero placed pieces and no cards. The existing constructor retains beginner
+pieces. Normal piece methods must handle the newly reachable zero-settlement and zero-road states.
+
+### Steps 2–3: Catalog types and boundaries
+
+| Input/state | Catalog | Values |
+|---|---|---|
+| color | Enumeration/pointer | All four colors; null |
+| starting pairs placed | Count | 0, 1, 2 |
+| remaining pieces | Count | Settlements 5/4/3; roads 15/14/13; cities 4 |
+| city upgrade | State | Zero settlements versus at least one |
+
+### Step 4: Cases
+
+| ID | Method / state | Expected output | Implemented? |
+|---|---|---|---|
+| TC60 | `forManualSetup(color)`: Each valid color; zero placed pieces and cards | Manual player starts with full supplies, its chosen color, and no points or cards | :white_check_mark: |
+| TC61 | `forManualSetup(color)`: Null color | Null manual-player color throws IllegalArgumentException | :white_check_mark: |
+| TC62 | `placeSettlementPiece(), placeRoadPiece() and supply queries`: Manual player places the first and second settlement/road pairs | Placing the first and second starting pairs uses one piece of each type and earns one point each | :white_check_mark: |
+| TC63 | `placeCityPiece()`: Zero placed settlements; attempt a city upgrade | City placement with no starting settlement throws without using pieces | :white_check_mark: |

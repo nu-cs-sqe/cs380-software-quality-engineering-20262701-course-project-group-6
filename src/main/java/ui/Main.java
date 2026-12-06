@@ -1,6 +1,7 @@
 package ui;
 
 import domain.GameSession;
+import domain.SetupStep;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -58,7 +59,8 @@ public class Main extends Application {
         stage.setScene(new Scene(new VBox(), WINDOW_WIDTH, WINDOW_HEIGHT));
         stage.setOnCloseRequest(event -> {
             Parent screen = stage.getScene().getRoot();
-            if (screen instanceof StartingOrderView || screen instanceof BoardView) {
+            if (screen instanceof StartingOrderView || screen instanceof SetupPlacementView
+                    || screen instanceof BoardView) {
                 event.consume();
                 if (QuitPrompt.confirm(messages, stage)) {
                     Platform.exit();
@@ -103,10 +105,19 @@ public class Main extends Application {
 
     private void showStartingOrder(Stage stage, GameSession game, ResourceBundle messages, Runnable goHome) {
         stage.getScene().setRoot(new StartingOrderView(game, messages,
-                () -> stage.getScene().setRoot(new BoardView(game, messages, goHome)), goHome));
+                () -> showAfterColors(stage, game, messages, goHome), goHome));
         stage.setWidth(Math.max(stage.getWidth(), BOARD_WINDOW_WIDTH));
         stage.setHeight(Math.max(stage.getHeight(), BOARD_WINDOW_HEIGHT));
         stage.centerOnScreen();
+    }
+
+    private void showAfterColors(Stage stage, GameSession game, ResourceBundle messages, Runnable goHome) {
+        Runnable startPlaying = () -> stage.getScene().setRoot(new BoardView(game, messages, goHome));
+        if (game.getSetupStep() == SetupStep.COMPLETE) {
+            startPlaying.run();
+        } else {
+            stage.getScene().setRoot(new SetupPlacementView(game, messages, startPlaying, goHome));
+        }
     }
 
     private StackPane createCover(ResourceBundle messages) {

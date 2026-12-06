@@ -4,10 +4,12 @@ import domain.DiceRoll;
 import domain.GameSession;
 import domain.PlayerColor;
 import domain.ResourceCardType;
+import domain.SetupMode;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.HBox;
@@ -59,15 +61,21 @@ final class StartingOrderView extends BorderPane {
         setStyle("-fx-background-color: #f5ecdc;");
         setCenter(new BoardMap(game.getBoard(), messages));
         VBox panel = createPanel(goBack);
-        setRight(panel);
-        setMargin(panel, new Insets(0, 0, 0, SECTION_SPACING));
+        ScrollPane scroll = new ScrollPane(panel);
+        scroll.setFitToWidth(true);
+        scroll.setPrefWidth(PANEL_WIDTH);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        setRight(scroll);
+        setMargin(scroll, new Insets(0, 0, 0, SECTION_SPACING));
     }
 
     private VBox createPanel(Runnable goBack) {
         Label title = new Label(messages.getString("order.title"));
         title.setFont(TITLE_FONT);
         title.setWrapText(true);
-        Label explanation = new Label(messages.getString("order.explanation"));
+        String explanationKey = game.getSetupMode() == SetupMode.MANUAL
+                ? "order.manualExplanation" : "order.explanation";
+        Label explanation = new Label(messages.getString(explanationKey));
         explanation.setWrapText(true);
 
         roll.setText(MessageFormat.format(messages.getString("order.roll"), 1));
@@ -88,7 +96,7 @@ final class StartingOrderView extends BorderPane {
                 colorButtons);
         panel.setPadding(new Insets(PANEL_PADDING));
         panel.setPrefWidth(PANEL_WIDTH);
-        panel.setMinWidth(PANEL_WIDTH);
+        panel.setMinWidth(0);
         panel.setStyle("-fx-background-color: #fff8e7; -fx-border-color: #c5a15b; "
                 + "-fx-background-radius: 12; -fx-border-radius: 12;");
         return panel;
@@ -157,8 +165,7 @@ final class StartingOrderView extends BorderPane {
         prompt.setText(MessageFormat.format(messages.getString("order.pick"), game.getSeatToPick()));
         colorButtons.getChildren().clear();
         for (PlayerColor color : available) {
-            Button pick = new Button(MessageFormat.format(messages.getString("order.colorChoice"),
-                    messages.getString("color." + color.name()), startingResources(color)));
+            Button pick = new Button(colorChoice(color));
             pick.setStyle("-fx-base: " + PlayerColors.web(color) + "; -fx-font-weight: bold;");
             pick.setMaxWidth(Double.MAX_VALUE);
             pick.setOnAction(event -> {
@@ -174,5 +181,13 @@ final class StartingOrderView extends BorderPane {
                 .map(ResourceCardType::name)
                 .map(type -> messages.getString("resource." + type))
                 .collect(Collectors.joining(messages.getString("order.separator")));
+    }
+
+    private String colorChoice(PlayerColor color) {
+        String name = messages.getString("color." + color.name());
+        if (game.getSetupMode() == SetupMode.MANUAL) {
+            return name;
+        }
+        return MessageFormat.format(messages.getString("order.colorChoice"), name, startingResources(color));
     }
 }
