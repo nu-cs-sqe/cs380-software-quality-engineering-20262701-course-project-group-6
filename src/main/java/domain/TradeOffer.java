@@ -17,8 +17,8 @@ public class TradeOffer {
         }
         this.offeringPlayer = offeringPlayer;
         this.tradingPartner = tradingPartner;
-        this.offeredResources = Map.copyOf(offeredResources);
-        this.requestedResources = Map.copyOf(requestedResources);
+        this.offeredResources = copyResources(offeredResources);
+        this.requestedResources = copyResources(requestedResources);
     }
 
     public PlayerColor getOfferingPlayer() {
@@ -30,16 +30,23 @@ public class TradeOffer {
     }
 
     public Map<ResourceCardType, Integer> getOfferedResources() {
-        return offeredResources;
+        return Map.copyOf(offeredResources);
     }
 
     public Map<ResourceCardType, Integer> getRequestedResources() {
-        return requestedResources;
+        return Map.copyOf(requestedResources);
     }
 
     private static void requirePlayer(PlayerColor player) {
         if (player == null) {
             throw new IllegalArgumentException("Trading player is required");
         }
+    }
+
+    private static Map<ResourceCardType, Integer> copyResources(Map<ResourceCardType, Integer> resources) {
+        if (resources == null || resources.isEmpty()) {
+            throw new IllegalArgumentException("Each trading player must offer at least one resource card");
+        }
+        return Map.copyOf(resources);
     }
 }
