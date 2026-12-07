@@ -1458,6 +1458,19 @@ public class GameSessionTest {
         assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
     }
 
+    @Test
+    public void Trade_UnownedHarbor_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.BRICK, 3);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.GENERIC_THREE_FOR_ONE, ResourceCardType.BRICK, ResourceCardType.WOOL));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

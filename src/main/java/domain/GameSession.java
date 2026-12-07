@@ -729,6 +729,9 @@ public class GameSession {
         if (harborType == HarborType.NONE) {
             return BANK_TRADE_RATE;
         }
+        if (!board.getHarbors(color).contains(harborType)) {
+            throw new IllegalStateException(color + " does not have access to " + harborType);
+        }
         if (harborType == HarborType.GENERIC_THREE_FOR_ONE) {
             return GENERIC_HARBOR_TRADE_RATE;
         }
