@@ -576,6 +576,18 @@ class PlayerTradingTest {
         assertEquals(PlayerColor.BLUE, game.getCurrentColor());
     }
 
+    @Test
+    void OfferTrade_ZeroQuantity_RejectsTermsWithoutCreatingOffer() {
+        GameSession game = TradingGame.ready();
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalArgumentException.class, () -> game.offerTrade(PlayerColor.WHITE, PlayerColor.BLUE,
+                Map.of(ResourceCardType.BRICK, 0), Map.of(ResourceCardType.LUMBER, 1)));
+
+        assertTrue(game.getPendingTrade().isEmpty());
+        assertEquals(before, TradingGame.state(game));
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
