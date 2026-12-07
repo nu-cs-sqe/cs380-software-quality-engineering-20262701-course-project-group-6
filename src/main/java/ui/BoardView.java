@@ -96,6 +96,15 @@ final class BoardView extends BorderPane implements TurnListener {
         hand.showAndWait();
     }
 
+    @Override
+    public void tradeWithPlayer() {
+        boardMap.clearSpots();
+        PlayerTradeDialog trade = new PlayerTradeDialog(game, messages, turnPanel::refresh, turnPanel::showMessage);
+        trade.initOwner(getScene().getWindow());
+        trade.showAndWait();
+        turnPanel.refresh();
+    }
+
     private void playDevelopmentCard(DevCardType card) {
         if (card == DevCardType.KNIGHT) {
             game.playKnight();

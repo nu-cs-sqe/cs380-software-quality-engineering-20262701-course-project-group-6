@@ -55,6 +55,7 @@ final class TurnPanel extends VBox {
     private final Label buildMessage = new Label();
     private final Button buyCard = new Button();
     private final Button viewCards = new Button();
+    private final Button tradeWithPlayer = new Button();
     private final Label deckCount = new Label();
     private final TurnListener listener;
 
@@ -79,7 +80,8 @@ final class TurnPanel extends VBox {
         largestArmyLabel.setTextFill(INK);
         largestArmyLabel.setWrapText(true);
         getChildren().addAll(turnLabel, createDice(), rollLabel, createTurnActions(), createBuildSection(),
-                createDevelopmentSection(), createCardsSection(), longestRoadLabel, largestArmyLabel);
+                createDevelopmentSection(), createTradeSection(), createCardsSection(),
+                longestRoadLabel, largestArmyLabel);
         startTurn();
     }
 
@@ -143,6 +145,14 @@ final class TurnPanel extends VBox {
         return new VBox(GRID_GAP, title, cost, deckCount, buyCard, viewCards);
     }
 
+    private VBox createTradeSection() {
+        Label title = new Label(messages.getString("playerTrade.section"));
+        title.setFont(HEADER_FONT);
+        tradeWithPlayer.setText(messages.getString("playerTrade.open"));
+        tradeWithPlayer.setOnAction(event -> listener.tradeWithPlayer());
+        return new VBox(GRID_GAP, title, tradeWithPlayer);
+    }
+
     private void rollDice() {
         DiceRoll result = game.rollDice();
         firstDie.show(result.getFirstDie());
@@ -163,7 +173,8 @@ final class TurnPanel extends VBox {
     }
 
     private void refreshControls() {
-        boolean pending = game.getRobberStep() != RobberStep.NONE || game.getFreeRoadsRemaining() > 0;
+        boolean pending = game.getRobberStep() != RobberStep.NONE || game.getFreeRoadsRemaining() > 0
+                || game.getPendingTrade().isPresent();
         boolean canSpend = game.hasRolledThisTurn() && !pending;
         roll.setDisable(game.hasRolledThisTurn() || pending);
         roll.setDefaultButton(!roll.isDisabled());
@@ -172,6 +183,7 @@ final class TurnPanel extends VBox {
         buildButtons.values().forEach(button -> button.setDisable(!canSpend));
         buyCard.setDisable(!canSpend);
         viewCards.setDisable(pending);
+        tradeWithPlayer.setDisable(!canSpend);
     }
 
     void showMessage(String text) {
@@ -323,6 +335,7 @@ final class TurnPanel extends VBox {
             buildButtons.values().forEach(button -> button.setDisable(true));
             buyCard.setDisable(true);
             viewCards.setDisable(true);
+            tradeWithPlayer.setDisable(true);
         });
     }
 }
