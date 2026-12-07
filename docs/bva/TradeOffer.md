@@ -30,7 +30,7 @@ and fractional quantities cannot be represented by this API. Creating an offer m
 | TC7 | `TradeOffer(...) and its queries`: NullRequestedMap | IllegalArgumentException; both sides must give at least one card | :white_check_mark: |
 | TC8 | `TradeOffer(...) and its queries`: EmptyOfferedMap | IllegalArgumentException; both sides must give at least one card | :white_check_mark: |
 | TC9 | `TradeOffer(...) and its queries`: EmptyRequestedMap | IllegalArgumentException; both sides must give at least one card | :white_check_mark: |
-| TC10 | `TradeOffer(...) and its queries`: NullOfferedType | IllegalArgumentException; resource types and positive quantities are required | :x: |
+| TC10 | `TradeOffer(...) and its queries`: NullOfferedType | IllegalArgumentException; resource types and positive quantities are required | :white_check_mark: |
 | TC11 | `TradeOffer(...) and its queries`: NullRequestedType | IllegalArgumentException; resource types and positive quantities are required | :x: |
 | TC12 | `TradeOffer(...) and its queries`: NullOfferedQuantity | IllegalArgumentException; resource types and positive quantities are required | :x: |
 | TC13 | `TradeOffer(...) and its queries`: NullRequestedQuantity | IllegalArgumentException; resource types and positive quantities are required | :x: |

@@ -1,6 +1,7 @@
 package domain;
 
 import org.junit.jupiter.api.Test;
+import java.util.HashMap;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -64,6 +65,14 @@ class TradeOfferTest {
     @Test
     void Constructor_EmptyRequestedMap_ThrowsIllegalArgumentException() {
         assertThrows(IllegalArgumentException.class, () -> offer(Map.of(ResourceCardType.BRICK, 1), Map.of()));
+    }
+
+    @Test
+    void Constructor_NullOfferedType_ThrowsIllegalArgumentException() {
+        Map<ResourceCardType, Integer> terms = new HashMap<>();
+        terms.put(null, 1);
+
+        assertThrows(IllegalArgumentException.class, () -> offer(terms, Map.of(ResourceCardType.LUMBER, 1)));
     }
 
     private static TradeOffer offer(Map<ResourceCardType, Integer> give, Map<ResourceCardType, Integer> receive) {

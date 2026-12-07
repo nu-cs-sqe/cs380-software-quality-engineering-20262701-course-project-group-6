@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.EnumMap;
 import java.util.Map;
 
 public class TradeOffer {
@@ -47,6 +48,11 @@ public class TradeOffer {
         if (resources == null || resources.isEmpty()) {
             throw new IllegalArgumentException("Each trading player must offer at least one resource card");
         }
-        return Map.copyOf(resources);
+        Map<ResourceCardType, Integer> copy = new EnumMap<>(ResourceCardType.class);
+        resources.forEach((type, amount) -> {
+            ResourceArguments.requireType(type);
+            copy.put(type, amount);
+        });
+        return Map.copyOf(copy);
     }
 }
