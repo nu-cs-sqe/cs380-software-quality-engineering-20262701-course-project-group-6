@@ -305,6 +305,11 @@ public class GameSession {
         }
     }
 
+    /**
+     * Proposes terms without moving cards; other turn commands wait for the offer to close.
+     * @throws IllegalArgumentException if a player or the resource terms are invalid
+     * @throws IllegalStateException if trading is unavailable, the actor is inactive, or cannot pay
+     */
     public void offerTrade(PlayerColor from, PlayerColor partner, Map<ResourceCardType, Integer> offered,
             Map<ResourceCardType, Integer> requested) {
         requireGameNotOver();
@@ -316,6 +321,11 @@ public class GameSession {
         pendingTrade = Optional.of(offer);
     }
 
+    /**
+     * Exchanges this exact pending proposal once, after checking both complete hands.
+     * @throws IllegalArgumentException if the partner or offer is null
+     * @throws IllegalStateException if trading is unavailable, unauthorized, closed, or unaffordable
+     */
     public void acceptTrade(PlayerColor partner, TradeOffer offer) {
         requireGameNotOver();
         requireRolled("accepting a trade");
@@ -331,18 +341,29 @@ public class GameSession {
         pendingTrade = Optional.empty();
     }
 
+    /**
+     * Lets the selected partner close this exact proposal without moving cards.
+     * @throws IllegalArgumentException if the actor or offer is null
+     * @throws IllegalStateException if the actor is unauthorized or the offer is no longer pending
+     */
     public void declineTrade(PlayerColor actor, TradeOffer offer) {
         requirePendingTrade(offer);
         requireTradeActor(actor, offer.getTradingPartner());
         pendingTrade = Optional.empty();
     }
 
+    /**
+     * Lets the offering player close this exact proposal, including after a rejected acceptance.
+     * @throws IllegalArgumentException if the actor or offer is null
+     * @throws IllegalStateException if the actor is unauthorized or the offer is no longer pending
+     */
     public void cancelTrade(PlayerColor actor, TradeOffer offer) {
         requirePendingTrade(offer);
         requireTradeActor(actor, offer.getOfferingPlayer());
         pendingTrade = Optional.empty();
     }
 
+    /** Returns the exact pending instance to retain when responding, or empty when there is no offer. */
     public Optional<TradeOffer> getPendingTrade() {
         return pendingTrade;
     }

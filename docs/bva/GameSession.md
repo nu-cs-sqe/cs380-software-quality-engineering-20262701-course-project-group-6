@@ -644,56 +644,56 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 
 | ID | Method / state | Expected output | Implemented? |
 |---|---|---|---|
-| TC300 | `GetPendingTrade(...)`: No offer before colors or after a normal roll | Empty Optional in both states | :white_check_mark: |
-| TC301 | `OfferTrade(...)`: Rolled WHITE offers 1 BRICK to BLUE for 1 LUMBER | Exact pending offer; both hands, bank, deck, pieces, points and turn unchanged | :white_check_mark: |
-| TC302 | `OfferTrade(...)`: AnotherPickedPlayer | IllegalStateException; no pending offer and all game state unchanged | :white_check_mark: |
-| TC303 | `OfferTrade(...)`: AbsentPartner | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
-| TC304 | `OfferTrade(...)`: NullOfferingPlayer | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
-| TC305 | `OfferTrade(...)`: NullPartner | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
-| TC306 | `OfferTrade(...)`: SelfTrade | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
-| TC307 | `OfferTrade(...)`: WHITE holds 2 BRICK and offers 3 | IllegalStateException; no pending offer, unchanged hands and bank | :white_check_mark: |
-| TC308 | `OfferTrade(...)`: WHITE holds 0 BRICK and offers 1 | IllegalStateException; no pending offer, unchanged hands and bank | :white_check_mark: |
-| TC309 | `OfferTrade(...)`: WHITE holds 2 BRICK and offers Integer.MAX_VALUE | IllegalStateException; no pending offer, unchanged hands and bank | :white_check_mark: |
-| TC310 | `OfferTrade(...)`: Normal game before colors are picked | IllegalStateException; no pending offer or state change | :white_check_mark: |
-| TC311 | `OfferTrade(...)`: Manual SETTLEMENT or ROAD step | IllegalStateException; setup and all resources preserved | :white_check_mark: |
-| TC312 | `OfferTrade(...)`: Colors picked but current player has not rolled | IllegalStateException; rolled flag false and hands unchanged | :white_check_mark: |
-| TC313 | `OfferTrade(...)`: DISCARD, MOVE or STEAL required after a seven | IllegalStateException; required robber step and state unchanged | :white_check_mark: |
-| TC314 | `OfferTrade(...)`: Mature Road Building card played; two free roads remain | IllegalStateException; free-road placement stays pending | :white_check_mark: |
-| TC315 | `OfferTrade(...)`: WHITE has reached ten points | IllegalStateException; winner, resources and deck unchanged | :white_check_mark: |
-| TC316 | `OfferTrade(...)`: A valid offer is already pending; attempt another | IllegalStateException; original offer identity and all state preserved | :white_check_mark: |
-| TC317 | `NormalActions(...)`: Every normal roll/build/card/robber/end-turn action during an offer | All commands reject; pending offer and full state preserved | :white_check_mark: |
-| TC318 | `AcceptTrade(...)`: BLUE accepts WHITE offer of 1 BRICK for 1 LUMBER | Exact exchange, closed offer; bank/deck/others/pieces/points/turn unchanged | :white_check_mark: |
-| TC319 | `AcceptTrade(...)`: Exactly 2 BRICK + 1 WOOL exchanged for 1 LUMBER + 1 GRAIN | All agreed resources move; no resource is transferred twice | :white_check_mark: |
-| TC320 | `AcceptTrade(...)`: Offering player WHITE or third player ORANGE attempts acceptance | IllegalStateException; pending offer and both hands preserved | :white_check_mark: |
-| TC321 | `AcceptTrade(...)`: NullResponder | IllegalArgumentException; original pending offer and all state preserved | :white_check_mark: |
-| TC322 | `AcceptTrade(...)`: NullOffer | IllegalArgumentException; original pending offer and all state preserved | :white_check_mark: |
-| TC323 | `AcceptTrade(...)`: Caller supplies terms that were never proposed | IllegalStateException; no cards move and no pending offer appears | :white_check_mark: |
-| TC324 | `AcceptTrade(...)`: Same offer accepted twice | Second call throws; hands remain at their values after the first exchange | :white_check_mark: |
-| TC325 | `AcceptTrade(...)`: New object has identical terms to the pending offer | IllegalStateException; consent belongs only to the exact pending offer | :white_check_mark: |
-| TC326 | `AcceptTrade(...)`: After proposal, WHITE BRICK falls from 2 to 0 in a collaborator fixture | IllegalStateException; neither hand changes and offer remains cancellable | :white_check_mark: |
-| TC327 | `AcceptTrade(...)`: BLUE has 2 LUMBER; requested amount is 3 | Proposal moves nothing; acceptance throws and preserves both hands | :white_check_mark: |
-| TC328 | `AcceptTrade(...)`: Offer includes two resource types; one becomes unavailable | No partial transfer of any earlier valid resource; pending offer retained | :white_check_mark: |
-| TC329 | `DeclineTrade(...)`: BLUE declines a pending offer | Offer closes; hands and all other state unchanged | :white_check_mark: |
-| TC330 | `DeclineTrade(...)`: UnauthorizedPlayer | IllegalStateException; exact pending offer and full state preserved | :white_check_mark: |
-| TC331 | `DeclineTrade(...)`: NullActor | IllegalArgumentException; exact pending offer and full state preserved | :white_check_mark: |
-| TC332 | `DeclineTrade(...)`: NullOffer | IllegalArgumentException; exact pending offer and full state preserved | :white_check_mark: |
-| TC333 | `DeclineTrade(...)`: Same offer is already closed | Repeated response and later acceptance throw without changing state | :white_check_mark: |
-| TC334 | `CancelTrade(...)`: WHITE cancels a pending offer | Offer closes; hands and all other state unchanged | :white_check_mark: |
-| TC335 | `CancelTrade(...)`: UnauthorizedPlayer | IllegalStateException; exact pending offer and full state preserved | :white_check_mark: |
-| TC336 | `CancelTrade(...)`: NullActor | IllegalArgumentException; exact pending offer and full state preserved | :white_check_mark: |
-| TC337 | `CancelTrade(...)`: NullOffer | IllegalArgumentException; exact pending offer and full state preserved | :white_check_mark: |
-| TC338 | `CancelTrade(...)`: Same offer is already closed | Repeated response and later acceptance throw without changing state | :white_check_mark: |
-| TC339 | `OfferTrade(...)`: Old offer cancelled; different terms submitted to same partner | Old token cannot accept new terms; new token exchanges only revised quantities | :white_check_mark: |
-| TC340 | `Trade(...)`: WHITE trades, builds a road, trades again, buys a card and ends turn | Both exchanges succeed; normal actions resume without consuming the turn | :white_check_mark: |
-| TC341 | `OfferTrade(...)`: Offered map explicitly includes zero BRICK | IllegalArgumentException; UI must omit zero-valued types | :white_check_mark: |
-| TC342 | `AcceptTrade(...)`: After publication BLUE has 0 requested LUMBER | IllegalStateException; both hands unchanged and cancellation still possible | :white_check_mark: |
-| TC343 | `AcceptTrade(...)`: Request Integer.MAX_VALUE LUMBER while BLUE holds 2 | Proposal sums nothing; acceptance throws and preserves all counts | :white_check_mark: |
-| TC344 | `Trade(...)`: Four-player game; RED is a participating partner | RED may accept; current WHITE turn remains active | :white_check_mark: |
-| TC345 | `acceptTrade(...)`: ColorsNotPicked; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
-| TC346 | `acceptTrade(...)`: ManualSetup; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
-| TC347 | `acceptTrade(...)`: BeforeRolling; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
-| TC348 | `acceptTrade(...)`: RobberPending; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
-| TC349 | `acceptTrade(...)`: FreeRoadsPending; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
-| TC350 | `acceptTrade(...)`: AfterWinner; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
+| TC300 | `getPendingTrade()`: No offer before colors or after a normal roll | Empty Optional in both states | :white_check_mark: |
+| TC301 | `offerTrade(...)`: Rolled WHITE offers 1 BRICK to BLUE for 1 LUMBER | Exact pending offer; both hands, bank, deck, pieces, points and turn unchanged | :white_check_mark: |
+| TC302 | `offerTrade(...)`: BLUE offers to ORANGE while WHITE is the active player | IllegalStateException; no pending offer and all game state unchanged | :white_check_mark: |
+| TC303 | `offerTrade(...)`: WHITE selects unpicked RED in a three-player game | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
+| TC304 | `offerTrade(...)`: Null offering player | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
+| TC305 | `offerTrade(...)`: Null trading partner | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
+| TC306 | `offerTrade(...)`: WHITE selects WHITE as partner | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
+| TC307 | `offerTrade(...)`: WHITE holds 2 BRICK and offers 3 | IllegalStateException; no pending offer, unchanged hands and bank | :white_check_mark: |
+| TC308 | `offerTrade(...)`: WHITE holds 0 BRICK and offers 1 | IllegalStateException; no pending offer, unchanged hands and bank | :white_check_mark: |
+| TC309 | `offerTrade(...)`: WHITE holds 2 BRICK and offers Integer.MAX_VALUE | IllegalStateException; no pending offer, unchanged hands and bank | :white_check_mark: |
+| TC310 | `offerTrade(...)`: Normal game before colors are picked | IllegalStateException; no pending offer or state change | :white_check_mark: |
+| TC311 | `offerTrade(...)`: Manual SETTLEMENT or ROAD step | IllegalStateException; setup and all resources preserved | :white_check_mark: |
+| TC312 | `offerTrade(...)`: Colors picked but current player has not rolled | IllegalStateException; rolled flag false and hands unchanged | :white_check_mark: |
+| TC313 | `offerTrade(...)`: DISCARD, MOVE or STEAL required after a seven | IllegalStateException; required robber step and state unchanged | :white_check_mark: |
+| TC314 | `offerTrade(...)`: Mature Road Building card played; two free roads remain | IllegalStateException; free-road placement stays pending | :white_check_mark: |
+| TC315 | `offerTrade(...)`: WHITE has reached ten points | IllegalStateException; winner, resources and deck unchanged | :white_check_mark: |
+| TC316 | `offerTrade(...)`: A valid offer is already pending; attempt another | IllegalStateException; original offer identity and all state preserved | :white_check_mark: |
+| TC317 | `normal roll/build/card/robber/end-turn commands`: Every normal roll/build/card/robber/end-turn action during an offer | All commands reject; pending offer and full state preserved | :white_check_mark: |
+| TC318 | `acceptTrade(...)`: BLUE accepts WHITE offer of 1 BRICK for 1 LUMBER | Exact exchange, closed offer; bank/deck/others/pieces/points/turn unchanged | :white_check_mark: |
+| TC319 | `acceptTrade(...)`: Exactly 2 BRICK + 1 WOOL exchanged for 1 LUMBER + 1 GRAIN | All agreed resources move; no resource is transferred twice | :white_check_mark: |
+| TC320 | `acceptTrade(...)`: Offering player WHITE or third player ORANGE attempts acceptance | IllegalStateException; pending offer and both hands preserved | :white_check_mark: |
+| TC321 | `acceptTrade(...)`: Null accepting player | IllegalArgumentException; original pending offer and all state preserved | :white_check_mark: |
+| TC322 | `acceptTrade(...)`: Null offer identity | IllegalArgumentException; original pending offer and all state preserved | :white_check_mark: |
+| TC323 | `acceptTrade(...)`: Caller supplies terms that were never proposed | IllegalStateException; no cards move and no pending offer appears | :white_check_mark: |
+| TC324 | `acceptTrade(...)`: Same offer accepted twice | Second call throws; hands remain at their values after the first exchange | :white_check_mark: |
+| TC325 | `acceptTrade(...)`: New object has identical terms to the pending offer | IllegalStateException; consent belongs only to the exact pending offer | :white_check_mark: |
+| TC326 | `acceptTrade(...)`: After proposal, WHITE BRICK falls from 2 to 0 in a collaborator fixture | IllegalStateException; neither hand changes and offer remains cancellable | :white_check_mark: |
+| TC327 | `acceptTrade(...)`: BLUE has 2 LUMBER; requested amount is 3 | Proposal moves nothing; acceptance throws and preserves both hands | :white_check_mark: |
+| TC328 | `acceptTrade(...)`: Offer includes two resource types; one becomes unavailable | No partial transfer of any earlier valid resource; pending offer retained | :white_check_mark: |
+| TC329 | `declineTrade(...)`: BLUE declines a pending offer | Offer closes; hands and all other state unchanged | :white_check_mark: |
+| TC330 | `declineTrade(...)`: A player other than the authorized responder | IllegalStateException; exact pending offer and full state preserved | :white_check_mark: |
+| TC331 | `declineTrade(...)`: Null responding player | IllegalArgumentException; exact pending offer and full state preserved | :white_check_mark: |
+| TC332 | `declineTrade(...)`: Null offer identity | IllegalArgumentException; exact pending offer and full state preserved | :white_check_mark: |
+| TC333 | `declineTrade(...)`: Same offer is already closed | Repeated response and later acceptance throw without changing state | :white_check_mark: |
+| TC334 | `cancelTrade(...)`: WHITE cancels a pending offer | Offer closes; hands and all other state unchanged | :white_check_mark: |
+| TC335 | `cancelTrade(...)`: A player other than the authorized responder | IllegalStateException; exact pending offer and full state preserved | :white_check_mark: |
+| TC336 | `cancelTrade(...)`: Null responding player | IllegalArgumentException; exact pending offer and full state preserved | :white_check_mark: |
+| TC337 | `cancelTrade(...)`: Null offer identity | IllegalArgumentException; exact pending offer and full state preserved | :white_check_mark: |
+| TC338 | `cancelTrade(...)`: Same offer is already closed | Repeated response and later acceptance throw without changing state | :white_check_mark: |
+| TC339 | `offerTrade(...)`: Old offer cancelled; different terms submitted to same partner | Old token cannot accept new terms; new token exchanges only revised quantities | :white_check_mark: |
+| TC340 | `offerTrade(...), acceptTrade(...), buildRoad(...), buyDevelopmentCard(), endTurn()`: WHITE trades, builds a road, trades again, buys a card and ends turn | Both exchanges succeed; normal actions resume without consuming the turn | :white_check_mark: |
+| TC341 | `offerTrade(...)`: Offered map explicitly includes zero BRICK | IllegalArgumentException; UI must omit zero-valued types | :white_check_mark: |
+| TC342 | `acceptTrade(...)`: After publication BLUE has 0 requested LUMBER | IllegalStateException; both hands unchanged and cancellation still possible | :white_check_mark: |
+| TC343 | `acceptTrade(...)`: Request Integer.MAX_VALUE LUMBER while BLUE holds 2 | Proposal sums nothing; acceptance throws and preserves all counts | :white_check_mark: |
+| TC344 | `offerTrade(...), acceptTrade(...), buildRoad(...), buyDevelopmentCard(), endTurn()`: Four-player game; RED is a participating partner | RED may accept; current WHITE turn remains active | :white_check_mark: |
+| TC345 | `acceptTrade(...)`: Colors not picked; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
+| TC346 | `acceptTrade(...)`: Manual settlement still pending; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
+| TC347 | `acceptTrade(...)`: Before rolling; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
+| TC348 | `acceptTrade(...)`: Robber movement still pending; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
+| TC349 | `acceptTrade(...)`: Free roads still pending; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
+| TC350 | `acceptTrade(...)`: Winner already declared; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
 | TC351 | `acceptTrade(...)`: Offered BRICK and WOOL; independently deplete either type to 0 after proposal | IllegalStateException before any transfer, regardless of map iteration order; exact pending offer retained | :white_check_mark: |
 | TC352 | `acceptTrade(...)`: Wrong responder WHITE or ORANGE holds the requested LUMBER; all affordability checks would pass | IllegalStateException because only BLUE may accept; pending offer and every hand remain unchanged | :white_check_mark: |

@@ -4,12 +4,17 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 
+/** An immutable proposal; each instance represents a separate offer, even if its terms are identical. */
 public class TradeOffer {
     private final PlayerColor offeringPlayer;
     private final PlayerColor tradingPartner;
     private final Map<ResourceCardType, Integer> offeredResources;
     private final Map<ResourceCardType, Integer> requestedResources;
 
+    /**
+     * Copies positive, disjoint resource terms for two distinct players without transferring cards.
+     * @throws IllegalArgumentException if either player, map, resource, or positive quantity is invalid
+     */
     public TradeOffer(PlayerColor offeringPlayer, PlayerColor tradingPartner,
             Map<ResourceCardType, Integer> offeredResources, Map<ResourceCardType, Integer> requestedResources) {
         requirePlayer(offeringPlayer);
