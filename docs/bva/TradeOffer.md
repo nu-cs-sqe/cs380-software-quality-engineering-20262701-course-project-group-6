@@ -40,4 +40,4 @@ and fractional quantities cannot be represented by this API. Creating an offer m
 | TC17 | `TradeOffer(...) and its queries`: NegativeRequestedQuantity = -1 or Integer.MIN_VALUE | IllegalArgumentException; no arithmetic or card transfer | :white_check_mark: |
 | TC18 | `TradeOffer(...) and its queries`: Integer.MAX_VALUE BRICK for Integer.MAX_VALUE LUMBER | Exact positive counts retained; session validates actual holdings | :white_check_mark: |
 | TC19 | `TradeOffer(...) and its queries`: Each of the five resource types appears on both sides | IllegalArgumentException; overlapping types are prohibited | :white_check_mark: |
-| TC20 | `TradeOffer(...) and its queries`: Caller edits supplied maps and attempts to edit query results | Defensive immutable copies preserve the original accepted terms | :x: |
+| TC20 | `TradeOffer(...) and its queries`: Caller edits supplied maps and attempts to edit query results | Defensive immutable copies preserve the original accepted terms | :white_check_mark: |

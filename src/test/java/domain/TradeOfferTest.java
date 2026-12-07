@@ -147,6 +147,21 @@ class TradeOfferTest {
         assertThrows(IllegalArgumentException.class, () -> offer(Map.of(type, 1), Map.of(type, 1)));
     }
 
+    @Test
+    void ResourceQueries_CallerChangesMaps_OfferTermsRemainImmutable() {
+        Map<ResourceCardType, Integer> give = new HashMap<>(Map.of(ResourceCardType.BRICK, 1));
+        Map<ResourceCardType, Integer> receive = new HashMap<>(Map.of(ResourceCardType.LUMBER, 1));
+        TradeOffer offer = offer(give, receive);
+
+        give.clear();
+        receive.put(ResourceCardType.LUMBER, 2);
+
+        assertEquals(Map.of(ResourceCardType.BRICK, 1), offer.getOfferedResources());
+        assertEquals(Map.of(ResourceCardType.LUMBER, 1), offer.getRequestedResources());
+        assertThrows(UnsupportedOperationException.class, () -> offer.getOfferedResources().clear());
+        assertThrows(UnsupportedOperationException.class, () -> offer.getRequestedResources().clear());
+    }
+
     private static TradeOffer offer(Map<ResourceCardType, Integer> give, Map<ResourceCardType, Integer> receive) {
         return new TradeOffer(PlayerColor.WHITE, PlayerColor.BLUE, give, receive);
     }
