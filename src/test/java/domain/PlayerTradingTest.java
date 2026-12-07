@@ -554,6 +554,28 @@ class PlayerTradingTest {
         assertEquals(2, game.getResourceCount(PlayerColor.BLUE, ResourceCardType.BRICK));
     }
 
+    @Test
+    void Trade_BetweenBuildAndPurchase_ContinuesSameTurnAndAllowsAnotherTrade() {
+        GameSession game = TradingGame.ready();
+        TradingGame.setResource(game, PlayerColor.WHITE, ResourceCardType.BRICK, 3);
+        TradingGame.setResource(game, PlayerColor.WHITE, ResourceCardType.ORE, 1);
+        offer(game);
+        game.acceptTrade(PlayerColor.BLUE, game.getPendingTrade().orElseThrow());
+        game.buildRoad(game.getBoard().getRoadSpots(PlayerColor.WHITE).iterator().next());
+
+        game.offerTrade(PlayerColor.WHITE, PlayerColor.BLUE,
+                Map.of(ResourceCardType.BRICK, 1), Map.of(ResourceCardType.GRAIN, 1));
+        game.acceptTrade(PlayerColor.BLUE, game.getPendingTrade().orElseThrow());
+        game.buyDevelopmentCard();
+
+        assertEquals(12, game.getRoadsRemaining(PlayerColor.WHITE));
+        assertEquals(24, game.getDevelopmentCardsRemaining());
+        assertEquals(PlayerColor.WHITE, game.getCurrentColor());
+        assertTrue(game.hasRolledThisTurn());
+        game.endTurn();
+        assertEquals(PlayerColor.BLUE, game.getCurrentColor());
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
