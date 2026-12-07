@@ -160,12 +160,12 @@ final class TradeDialog extends Dialog<Void> {
     private void refreshGiveChoices() {
         ResourceCardType previous = giveBox.getValue();
         giveBox.getItems().clear();
-        HarborType selectedPort = selectedPort();
-        if (selectedPort == null) {
+        Optional<HarborType> selectedPort = selectedPort();
+        if (selectedPort.isEmpty()) {
             return;
         }
-        int rate = rateFor(selectedPort);
-        Optional<ResourceCardType> fixed = fixedGiveResource(selectedPort);
+        int rate = rateFor(selectedPort.get());
+        Optional<ResourceCardType> fixed = fixedGiveResource(selectedPort.get());
         if (fixed.isPresent()) {
             giveBox.getItems().add(fixed.get());
             giveBox.setValue(fixed.get());
@@ -207,26 +207,25 @@ final class TradeDialog extends Dialog<Void> {
     }
 
     private void updateConfirmState() {
-        HarborType port = selectedPort();
+        Optional<HarborType> port = selectedPort();
         ResourceCardType give = giveBox.getValue();
         ResourceCardType receive = receiveBox.getValue();
-        boolean valid = port != null && give != null && receive != null && give != receive;
+        boolean valid = port.isPresent() && give != null && receive != null && give != receive;
         confirm.setDisable(!valid);
     }
 
     private void confirmTrade(TradeAction onTrade) {
-        HarborType port = selectedPort();
+        Optional<HarborType> port = selectedPort();
         ResourceCardType give = giveBox.getValue();
         ResourceCardType receive = receiveBox.getValue();
         close();
-        Platform.runLater(() -> onTrade.apply(port, give, receive));
+        port.ifPresent(selectedHarbor ->
+                Platform.runLater(() -> onTrade.apply(selectedHarbor, give, receive)));
     }
 
-    private HarborType selectedPort() {
-        if (portGroup.getSelectedToggle() == null) {
-            return null;
-        }
-        return (HarborType) portGroup.getSelectedToggle().getUserData();
+    private Optional<HarborType> selectedPort() {
+        return Optional.ofNullable(portGroup.getSelectedToggle())
+                .map(toggle -> (HarborType) toggle.getUserData());
     }
 
     private int rateFor(HarborType type) {
