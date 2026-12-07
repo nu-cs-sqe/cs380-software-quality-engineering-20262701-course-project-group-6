@@ -403,6 +403,18 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @Test
+    void DeclineTrade_AuthorizedPlayer_ClosesWithoutTransferringCards() {
+        GameSession game = TradingGame.ready();
+        offer(game);
+        List<Object> before = TradingGame.state(game);
+
+        game.declineTrade(PlayerColor.BLUE, game.getPendingTrade().orElseThrow());
+
+        assertTrue(game.getPendingTrade().isEmpty());
+        assertEquals(before, TradingGame.state(game));
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
