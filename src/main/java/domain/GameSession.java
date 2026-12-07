@@ -783,7 +783,9 @@ public class GameSession {
         if (harborType == null) {
             throw new IllegalArgumentException("Harbor type is required");
         }
-        ResourceArguments.requireType(giveResource);
+        if (giveResource == null) {
+            throw new IllegalArgumentException("Give resource type is required");
+        }
         if (receiveResource == null) {
             throw new IllegalArgumentException("Receive resource type is required");
         }
