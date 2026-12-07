@@ -301,8 +301,7 @@ public class GameSession {
     private void transferAll(Player from, Player to, ResourceCardType type) {
         int amount = from.getResourceCount(type);
         if (amount > 0) {
-            from.useResource(type, amount);
-            to.collectResource(type, amount);
+            transferResources(from, to, Map.of(type, amount));
         }
     }
 
