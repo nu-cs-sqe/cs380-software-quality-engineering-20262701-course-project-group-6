@@ -690,7 +690,7 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC343 | `AcceptTrade(...)`: Request Integer.MAX_VALUE LUMBER while BLUE holds 2 | Proposal sums nothing; acceptance throws and preserves all counts | :white_check_mark: |
 | TC344 | `Trade(...)`: Four-player game; RED is a participating partner | RED may accept; current WHITE turn remains active | :white_check_mark: |
 | TC345 | `acceptTrade(...)`: ColorsNotPicked; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
-| TC346 | `acceptTrade(...)`: ManualSetup; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :x: |
+| TC346 | `acceptTrade(...)`: ManualSetup; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
 | TC347 | `acceptTrade(...)`: BeforeRolling; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :x: |
 | TC348 | `acceptTrade(...)`: RobberPending; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :x: |
 | TC349 | `acceptTrade(...)`: FreeRoadsPending; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :x: |
