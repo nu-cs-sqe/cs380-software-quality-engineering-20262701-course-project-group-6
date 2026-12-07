@@ -660,6 +660,21 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @Test
+    void AcceptTrade_BeforeRolling_RejectsIneligibleTurnWithoutMutation() {
+        GameSession game = TradingGame.picked();
+        TradeOffer previous = new TradeOffer(PlayerColor.WHITE, PlayerColor.BLUE,
+                Map.of(ResourceCardType.BRICK, 1), Map.of(ResourceCardType.LUMBER, 1));
+        List<Object> before = TradingGame.state(game);
+
+        IllegalStateException error = assertThrows(IllegalStateException.class,
+                () -> game.acceptTrade(PlayerColor.BLUE, previous));
+
+        assertEquals("WHITE must roll before accepting a trade", error.getMessage());
+        assertTrue(game.getPendingTrade().isEmpty());
+        assertEquals(before, TradingGame.state(game));
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
