@@ -621,7 +621,7 @@ identity and authorized player. Acceptance revalidates turn state and both compl
 decline/cancel move no cards. Closed identities cannot accept a replacement offer. One pending offer blocks
 other turn commands. Trading never uses the bank or development deck.
 
-Story 10 uses TC300–TC350 to leave a separate range for the concurrently developed Story 9 cases.
+Story 10 uses TC300–TC352 to leave a separate range for the concurrently developed Story 9 cases.
 Payload validation is also covered by `TradeOffer.md` TC1–TC20. Quantities are Integers, and the resource enum
 excludes development cards. UI zeroes mean omitted entries, while a domain entry must be positive.
 
@@ -695,3 +695,5 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC348 | `acceptTrade(...)`: RobberPending; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
 | TC349 | `acceptTrade(...)`: FreeRoadsPending; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
 | TC350 | `acceptTrade(...)`: AfterWinner; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
+| TC351 | `acceptTrade(...)`: Offered BRICK and WOOL; independently deplete either type to 0 after proposal | IllegalStateException before any transfer, regardless of map iteration order; exact pending offer retained | :x: |
+| TC352 | `acceptTrade(...)`: Wrong responder WHITE or ORANGE holds the requested LUMBER; all affordability checks would pass | IllegalStateException because only BLUE may accept; pending offer and every hand remain unchanged | :x: |
