@@ -46,13 +46,8 @@ public class F10Tests {
     @Given("a player-trading game with WHITE declared the winner")
     public void finishedGame() {
         readyGame(3);
-        Player white = player(PlayerColor.WHITE);
-        for (int point = 0; point < 7; point++) {
-            white.collectDevCard(DevCardType.VICTORY_POINT);
-        }
-        fundCity(white, ResourceCardType.ORE, 3);
-        fundCity(white, ResourceCardType.GRAIN, 2);
-        game.buildCity(game.getBoard().getCitySpots(PlayerColor.WHITE).iterator().next());
+        buyVictoryCards();
+        finishWinningBuilds();
         assertEquals(PlayerColor.WHITE, game.getWinner().orElseThrow());
         remember();
     }
@@ -252,8 +247,39 @@ public class F10Tests {
         }
     }
 
-    // Match F7's real-collaborator fixture for reaching a winner before testing the trade guard.
-    private void fundCity(Player player, ResourceCardType type, int amount) {
+    private void buyVictoryCards() {
+        Player white = player(PlayerColor.WHITE);
+        while (game.getDevCardCount(PlayerColor.WHITE, DevCardType.VICTORY_POINT) < 5) {
+            for (ResourceCardType type : List.of(ResourceCardType.ORE, ResourceCardType.WOOL, ResourceCardType.GRAIN)) {
+                fund(white, type, 1);
+            }
+            game.buyDevelopmentCard();
+        }
+    }
+
+    private void finishWinningBuilds() {
+        Player white = player(PlayerColor.WHITE);
+        for (int node : game.getBoard().getCitySpots(PlayerColor.WHITE)) {
+            fund(white, ResourceCardType.ORE, 3);
+            fund(white, ResourceCardType.GRAIN, 2);
+            game.buildCity(node);
+        }
+        while (game.getWinner().isEmpty() && game.getBoard().getSettlementSpots(PlayerColor.WHITE).isEmpty()) {
+            fund(white, ResourceCardType.BRICK, 1);
+            fund(white, ResourceCardType.LUMBER, 1);
+            game.buildRoad(game.getBoard().getRoadSpots(PlayerColor.WHITE).iterator().next());
+        }
+        if (game.getWinner().isEmpty()) {
+            for (ResourceCardType type : List.of(ResourceCardType.BRICK, ResourceCardType.LUMBER,
+                    ResourceCardType.WOOL, ResourceCardType.GRAIN)) {
+                fund(white, type, 1);
+            }
+            game.buildSettlement(game.getBoard().getSettlementSpots(PlayerColor.WHITE).iterator().next());
+        }
+    }
+
+    // As in F7, obtain real collaborators; every fixture card is withdrawn from the actual bank.
+    private void fund(Player player, ResourceCardType type, int amount) {
         int needed = amount - player.getResourceCount(type);
         if (needed > 0) {
             Bank bank = (Bank) collaborator("bank");
