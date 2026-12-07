@@ -621,7 +621,7 @@ identity and authorized player. Acceptance revalidates turn state and both compl
 decline/cancel move no cards. Closed identities cannot accept a replacement offer. One pending offer blocks
 other turn commands. Trading never uses the bank or development deck.
 
-Story 10 uses TC300–TC344 to leave a separate range for the concurrently developed Story 9 cases.
+Story 10 uses TC300–TC350 to leave a separate range for the concurrently developed Story 9 cases.
 Payload validation is also covered by `TradeOffer.md` TC1–TC20. Quantities are Integers, and the resource enum
 excludes development cards. UI zeroes mean omitted entries, while a domain entry must be positive.
 
@@ -689,3 +689,9 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC342 | `AcceptTrade(...)`: After publication BLUE has 0 requested LUMBER | IllegalStateException; both hands unchanged and cancellation still possible | :x: |
 | TC343 | `AcceptTrade(...)`: Request Integer.MAX_VALUE LUMBER while BLUE holds 2 | Proposal sums nothing; acceptance throws and preserves all counts | :x: |
 | TC344 | `Trade(...)`: Four-player game; RED is a participating partner | RED may accept; current WHITE turn remains active | :x: |
+| TC345 | `acceptTrade(...)`: ColorsNotPicked; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :x: |
+| TC346 | `acceptTrade(...)`: ManualSetup; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :x: |
+| TC347 | `acceptTrade(...)`: BeforeRolling; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :x: |
+| TC348 | `acceptTrade(...)`: RobberPending; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :x: |
+| TC349 | `acceptTrade(...)`: FreeRoadsPending; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :x: |
+| TC350 | `acceptTrade(...)`: AfterWinner; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :x: |
