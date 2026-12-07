@@ -588,6 +588,20 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @Test
+    void AcceptTrade_PartnerHasZeroCards_RejectsWithoutPartialExchange() {
+        GameSession game = TradingGame.ready();
+        offer(game);
+        TradeOffer pending = game.getPendingTrade().orElseThrow();
+        TradingGame.setResource(game, PlayerColor.BLUE, ResourceCardType.LUMBER, 0);
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalStateException.class, () -> game.acceptTrade(PlayerColor.BLUE, pending));
+        assertEquals(before, TradingGame.state(game));
+        game.cancelTrade(PlayerColor.WHITE, pending);
+        assertTrue(game.getPendingTrade().isEmpty());
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
