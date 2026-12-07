@@ -412,6 +412,7 @@ public class GameSession {
     }
 
     public void trade(HarborType harborType, ResourceCardType giveResource, ResourceCardType receiveResource) {
+        requireGameNotOver();
         Player player = playerWhoRolled("trading");
         validateTradeArguments(harborType, giveResource, receiveResource);
         int giveAmount = requiredGiveAmount(harborType, giveResource, player.getColor());

@@ -1596,6 +1596,29 @@ public class GameSessionTest {
         assertEquals(bankBefore, bankSupply(game));
     }
 
+    @Test
+    public void Trade_AfterWinnerSet_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 1));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 6; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        game.getBoard().buildRoad(30, PlayerColor.WHITE);
+        game.getBoard().buildRoad(29, PlayerColor.WHITE);
+        game.getBoard().buildRoad(36, PlayerColor.WHITE);
+        giveResourcesAndBuildRoad(game, 44);
+        giveCardFromBank(game, white, ResourceCardType.LUMBER, 4);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

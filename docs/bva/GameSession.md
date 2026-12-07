@@ -657,4 +657,4 @@ harbor trade (`*_TWO_FOR_ONE`) for the current player[cite: 1, 6].
 | TC191 | Active player has not rolled yet this turn | Throws `IllegalStateException`; player hand and bank unchanged | :white_check_mark: |
 | TC192 | Pending robber action (`RobberStep.MOVE`) | Throws `IllegalStateException`; player hand and bank unchanged | :white_check_mark: |
 | TC193 | Pending free roads (`freeRoadsRemaining > 0`) | Throws `IllegalStateException`; player hand and bank unchanged | :white_check_mark: |
-| TC194 | Game already has a `winner` | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
+| TC194 | Game already has a `winner` | Throws `IllegalStateException`; player hand and bank unchanged | :white_check_mark: |
