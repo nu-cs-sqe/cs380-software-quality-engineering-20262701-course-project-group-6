@@ -113,6 +113,25 @@
 12. [in progress] Daniel: Implement Story 6 (buy and play development cards) (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/34)
 13. [in progress] Ryan: Implement Story 7 (Longest Road, Largest Army, and winning at 10 points) (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/35)
 
+# Week 10 (11/30/2026-12/06/2026)
+**Planning and Progress Tracking**:
+1. [done] Omar: Wrote the week 9 report and merged it after Ryan approved it (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/46)
+2. [done] Ryan: Reviewed and approved the week 9 report (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/46)
+3. [done] Daniel: Reviewed Omar's Story 4 PR and found that closing the discard window before picking enough cards could lock the game. Omar fixed it, Daniel approved, and Omar merged it (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/45, closes https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/32)
+4. [done] Daniel: Implemented Story 6 (buy development cards and play Knight, Road Building, Year of Plenty, and Monopoly; Victory Point cards count while held) with BVA and TDD, plus the F6 integration test and the UI (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/47, closes https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/34)
+5. [done] Omar: Reviewed and approved Daniel's development cards PR (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/47)
+6. [done] Ryan: Implemented Story 7 (Longest Road, Largest Army, and winning at 10 points) with BVA and TDD, plus the F7 integration test (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/49, closes https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/35)
+7. [done] Daniel: Reviewed Ryan's Story 7 PR and found that buying a Victory Point card, winning Largest Army, and placing free roads did not check for a winner, and that the UI still asked for robber and road moves after someone won. Ryan fixed these and Daniel approved (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/49)
+8. [done] Omar: Reviewed Ryan's Story 7 PR and asked that every action stop once someone has won and that Longest Road return an Optional instead of null. Ryan fixed these, and Omar approved (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/49)
+9. [done] Omar: Brought Story 7 back to 100% branch coverage by removing dead code and adding a test for a broken road that leaves two players tied, fixed the Story 7 test numbers in the GameSession and GameBoard BVA docs, and filled in the F7 row in the feature list (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/52)
+10. [done] Ryan: Reviewed and approved Omar's Story 7 coverage fix (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/52)
+11. [done] Daniel: Wrote Story 8 and implemented manual setup (players place their starting settlements and roads in forward then reverse order and collect resources from their second settlement) with BVA and TDD, plus the F8 integration test and the UI (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/53, closes https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/48)
+12. [done] Omar: Reviewed and approved Daniel's manual setup PR (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/53)
+13. [done] Omar: Updated the project board after Stories 4, 6, 7, and 8 were merged (no PR, board updates)
+14. [done] Ryan and Daniel: Wrote Story 9 (trading with the bank and harbors) and Story 10 (trading with other players) (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/50, https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/51)
+15. [90% done] Ryan: Implemented Story 9 (bank and harbor trades) with BVA and TDD, plus the trading UI, waiting on review (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/pull/54)
+16. [in progress] Daniel: Implement Story 10 (trade resources with other players) (https://github.com/nu-cs-sqe/cs380-software-quality-engineering-20262701-course-project-group-6/issues/51)
+
 # One section per week until the last week of class (the week before the Finals week)
 
 
