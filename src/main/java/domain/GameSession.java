@@ -311,6 +311,7 @@ public class GameSession {
         requireGameNotOver();
         playerWhoRolled("offering a trade");
         requireTradeActor(from, getCurrentColor());
+        playerFor(partner);
         TradeOffer offer = new TradeOffer(from, partner, offered, requested);
         pendingTrade = Optional.of(offer);
     }
