@@ -520,6 +520,21 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @Test
+    void CancelTrade_AlreadyClosed_RejectsRepeatedResponse() {
+        GameSession game = TradingGame.ready();
+        offer(game);
+        TradeOffer closed = game.getPendingTrade().orElseThrow();
+        game.cancelTrade(PlayerColor.WHITE, closed);
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalStateException.class, () -> game.cancelTrade(PlayerColor.WHITE, closed));
+        assertThrows(IllegalStateException.class, () -> game.acceptTrade(PlayerColor.BLUE, closed));
+
+        assertTrue(game.getPendingTrade().isEmpty());
+        assertEquals(before, TradingGame.state(game));
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
