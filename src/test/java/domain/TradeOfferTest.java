@@ -131,6 +131,15 @@ class TradeOfferTest {
                 () -> offer(Map.of(ResourceCardType.BRICK, 1), Map.of(ResourceCardType.LUMBER, amount)));
     }
 
+    @Test
+    void Constructor_MaximumIntegerQuantities_DoesNotOverflowOrSumTerms() {
+        TradeOffer offer = offer(Map.of(ResourceCardType.BRICK, Integer.MAX_VALUE),
+                Map.of(ResourceCardType.LUMBER, Integer.MAX_VALUE));
+
+        assertEquals(Map.of(ResourceCardType.BRICK, Integer.MAX_VALUE), offer.getOfferedResources());
+        assertEquals(Map.of(ResourceCardType.LUMBER, Integer.MAX_VALUE), offer.getRequestedResources());
+    }
+
     private static TradeOffer offer(Map<ResourceCardType, Integer> give, Map<ResourceCardType, Integer> receive) {
         return new TradeOffer(PlayerColor.WHITE, PlayerColor.BLUE, give, receive);
     }
