@@ -1358,6 +1358,7 @@ public class GameSessionTest {
 
         assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
         assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.WOOL));
+        assertEquals(18, game.getBankResourceCount(ResourceCardType.BRICK));
         assertEquals(17, game.getBankResourceCount(ResourceCardType.WOOL));
     }
 
@@ -1371,6 +1372,23 @@ public class GameSessionTest {
 
         assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));
         assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
+        assertEquals(15, game.getBankResourceCount(ResourceCardType.GRAIN));
+        assertEquals(16, game.getBankResourceCount(ResourceCardType.ORE));
+    }
+
+    @Test
+    public void Trade_TwoToOneOreHarborWithCity_TransfersTwoOreAndGivesOneGrain() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.ORE, 2);
+        game.getBoard().getNodes().get(14)
+                .placeBuilding(BuildingType.CITY, PlayerColor.WHITE);
+
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));
+        game.trade(HarborType.ORE_TWO_FOR_ONE, ResourceCardType.ORE, ResourceCardType.GRAIN);
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
+        assertEquals(2, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));
+        assertEquals(17, game.getBankResourceCount(ResourceCardType.ORE));
+        assertEquals(13, game.getBankResourceCount(ResourceCardType.GRAIN));
     }
 
     private static GameSession startedThreePlayerGame() {
