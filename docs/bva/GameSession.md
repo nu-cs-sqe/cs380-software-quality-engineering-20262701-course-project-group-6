@@ -650,7 +650,7 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC303 | `OfferTrade(...)`: AbsentPartner | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
 | TC304 | `OfferTrade(...)`: NullOfferingPlayer | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
 | TC305 | `OfferTrade(...)`: NullPartner | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
-| TC306 | `OfferTrade(...)`: SelfTrade | IllegalArgumentException; no pending offer and all game state unchanged | :x: |
+| TC306 | `OfferTrade(...)`: SelfTrade | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
 | TC307 | `OfferTrade(...)`: WHITE holds 2 BRICK and offers 3 | IllegalStateException; no pending offer, unchanged hands and bank | :x: |
 | TC308 | `OfferTrade(...)`: WHITE holds 0 BRICK and offers 1 | IllegalStateException; no pending offer, unchanged hands and bank | :x: |
 | TC309 | `OfferTrade(...)`: WHITE holds 2 BRICK and offers Integer.MAX_VALUE | IllegalStateException; no pending offer, unchanged hands and bank | :x: |
