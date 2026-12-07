@@ -359,6 +359,20 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @Test
+    void AcceptTrade_OfferingHandNoLongerAffordable_RevalidatesBeforeAnyTransfer() {
+        GameSession game = TradingGame.ready();
+        offer(game);
+        TradeOffer pending = game.getPendingTrade().orElseThrow();
+        TradingGame.setResource(game, PlayerColor.WHITE, ResourceCardType.BRICK, 0);
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalStateException.class, () -> game.acceptTrade(PlayerColor.BLUE, pending));
+
+        assertSame(pending, game.getPendingTrade().orElseThrow());
+        assertEquals(before, TradingGame.state(game));
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,

@@ -670,7 +670,7 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC323 | `AcceptTrade(...)`: Caller supplies terms that were never proposed | IllegalStateException; no cards move and no pending offer appears | :white_check_mark: |
 | TC324 | `AcceptTrade(...)`: Same offer accepted twice | Second call throws; hands remain at their values after the first exchange | :white_check_mark: |
 | TC325 | `AcceptTrade(...)`: New object has identical terms to the pending offer | IllegalStateException; consent belongs only to the exact pending offer | :white_check_mark: |
-| TC326 | `AcceptTrade(...)`: After proposal, WHITE BRICK falls from 2 to 0 in a collaborator fixture | IllegalStateException; neither hand changes and offer remains cancellable | :x: |
+| TC326 | `AcceptTrade(...)`: After proposal, WHITE BRICK falls from 2 to 0 in a collaborator fixture | IllegalStateException; neither hand changes and offer remains cancellable | :white_check_mark: |
 | TC327 | `AcceptTrade(...)`: BLUE has 2 LUMBER; requested amount is 3 | Proposal moves nothing; acceptance throws and preserves both hands | :x: |
 | TC328 | `AcceptTrade(...)`: Offer includes two resource types; one becomes unavailable | No partial transfer of any earlier valid resource; pending offer retained | :x: |
 | TC329 | `DeclineTrade(...)`: BLUE declines a pending offer | Offer closes; hands and all other state unchanged | :x: |
