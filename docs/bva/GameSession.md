@@ -645,7 +645,7 @@ harbor trade (`*_TWO_FOR_ONE`) for the current player[cite: 1, 6].
 | TC179 | Active player has city on `ORE_TWO_FOR_ONE` node `14`, `harborType = ORE_TWO_FOR_ONE`, 2 `ORE`, bank has `GRAIN` | 2 `ORE` deposited to bank, 1 `GRAIN` withdrawn from bank to active player | :white_check_mark: |
 | TC180 | Active player has settlement on `LUMBER_TWO_FOR_ONE` node `17`, `harborType = LUMBER_TWO_FOR_ONE`, 2 `LUMBER`, bank has `BRICK` | 2 `LUMBER` deposited to bank, 1 `BRICK` withdrawn from bank to active player | :white_check_mark: |
 | TC181 | Active player has settlement on `BRICK_TWO_FOR_ONE` node `28`, `harborType = BRICK_TWO_FOR_ONE`, 2 `BRICK`, bank has `WOOL` | 2 `BRICK` deposited to bank, 1 `WOOL` withdrawn from bank to active player | :white_check_mark: |
-| TC182 | Active player has settlement on `WOOL_TWO_FOR_ONE` node `45`, `harborType = WOOL_TWO_FOR_ONE`, 2 `WOOL`, bank has `LUMBER` | 2 `WOOL` deposited to bank, 1 `LUMBER` withdrawn from bank to active player | :x: |
+| TC182 | Active player has settlement on `WOOL_TWO_FOR_ONE` node `45`, `harborType = WOOL_TWO_FOR_ONE`, 2 `WOOL`, bank has `LUMBER` | 2 `WOOL` deposited to bank, 1 `LUMBER` withdrawn from bank to active player | :white_check_mark: |
 | TC183 | `harborType = NONE`, active player has `R - 1` (3) `LUMBER` | Throws `IllegalStateException`; player hand and bank counts unchanged | :x: |
 | TC184 | `harborType = NONE`, active player has `R + 1` (5) `LUMBER`, bank has `ORE` | 4 `LUMBER` deposited to bank, 1 `ORE` given to player; player keeps 1 `LUMBER` | :x: |
 | TC185 | Active player has no building on `GENERIC_THREE_FOR_ONE`, calls `trade(GENERIC_THREE_FOR_ONE, BRICK, WOOL)` | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
