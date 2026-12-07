@@ -1,8 +1,11 @@
 package domain;
 
 import org.junit.jupiter.api.Test;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlayerTradingTest {
@@ -15,4 +18,23 @@ class PlayerTradingTest {
         assertTrue(playing.getPendingTrade().isEmpty());
     }
 
+    @Test
+    void OfferTrade_ValidTerms_RecordsOfferWithoutTransferringCards() {
+        GameSession game = TradingGame.ready();
+        List<Object> before = TradingGame.state(game);
+
+        offer(game);
+
+        TradeOffer pending = game.getPendingTrade().orElseThrow();
+        assertEquals(PlayerColor.WHITE, pending.getOfferingPlayer());
+        assertEquals(PlayerColor.BLUE, pending.getTradingPartner());
+        assertEquals(Map.of(ResourceCardType.BRICK, 1), pending.getOfferedResources());
+        assertEquals(Map.of(ResourceCardType.LUMBER, 1), pending.getRequestedResources());
+        assertEquals(before, TradingGame.state(game));
+    }
+
+    private static void offer(GameSession game) {
+        game.offerTrade(PlayerColor.WHITE, PlayerColor.BLUE,
+                Map.of(ResourceCardType.BRICK, 1), Map.of(ResourceCardType.LUMBER, 1));
+    }
 }

@@ -306,6 +306,14 @@ public class GameSession {
         }
     }
 
+    public void offerTrade(PlayerColor from, PlayerColor partner, Map<ResourceCardType, Integer> offered,
+            Map<ResourceCardType, Integer> requested) {
+        requireGameNotOver();
+        playerWhoRolled("offering a trade");
+        TradeOffer offer = new TradeOffer(from, partner, offered, requested);
+        pendingTrade = Optional.of(offer);
+    }
+
     public Optional<TradeOffer> getPendingTrade() {
         return pendingTrade;
     }
