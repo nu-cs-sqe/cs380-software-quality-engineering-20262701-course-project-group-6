@@ -1433,6 +1433,19 @@ public class GameSessionTest {
         assertEquals(16, game.getBankResourceCount(ResourceCardType.LUMBER));
     }
 
+    @Test
+    public void Trade_OneBelowRate_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = readySessionWithResource(
+                PlayerColor.WHITE, ResourceCardType.LUMBER, 3);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
 
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
