@@ -687,7 +687,7 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC340 | `Trade(...)`: WHITE trades, builds a road, trades again, buys a card and ends turn | Both exchanges succeed; normal actions resume without consuming the turn | :white_check_mark: |
 | TC341 | `OfferTrade(...)`: Offered map explicitly includes zero BRICK | IllegalArgumentException; UI must omit zero-valued types | :white_check_mark: |
 | TC342 | `AcceptTrade(...)`: After publication BLUE has 0 requested LUMBER | IllegalStateException; both hands unchanged and cancellation still possible | :white_check_mark: |
-| TC343 | `AcceptTrade(...)`: Request Integer.MAX_VALUE LUMBER while BLUE holds 2 | Proposal sums nothing; acceptance throws and preserves all counts | :x: |
+| TC343 | `AcceptTrade(...)`: Request Integer.MAX_VALUE LUMBER while BLUE holds 2 | Proposal sums nothing; acceptance throws and preserves all counts | :white_check_mark: |
 | TC344 | `Trade(...)`: Four-player game; RED is a participating partner | RED may accept; current WHITE turn remains active | :x: |
 | TC345 | `acceptTrade(...)`: ColorsNotPicked; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :x: |
 | TC346 | `acceptTrade(...)`: ManualSetup; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :x: |
