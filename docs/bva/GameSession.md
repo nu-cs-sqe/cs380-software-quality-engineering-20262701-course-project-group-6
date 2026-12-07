@@ -655,7 +655,7 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC308 | `OfferTrade(...)`: WHITE holds 0 BRICK and offers 1 | IllegalStateException; no pending offer, unchanged hands and bank | :white_check_mark: |
 | TC309 | `OfferTrade(...)`: WHITE holds 2 BRICK and offers Integer.MAX_VALUE | IllegalStateException; no pending offer, unchanged hands and bank | :white_check_mark: |
 | TC310 | `OfferTrade(...)`: Normal game before colors are picked | IllegalStateException; no pending offer or state change | :white_check_mark: |
-| TC311 | `OfferTrade(...)`: Manual SETTLEMENT or ROAD step | IllegalStateException; setup and all resources preserved | :x: |
+| TC311 | `OfferTrade(...)`: Manual SETTLEMENT or ROAD step | IllegalStateException; setup and all resources preserved | :white_check_mark: |
 | TC312 | `OfferTrade(...)`: Colors picked but current player has not rolled | IllegalStateException; rolled flag false and hands unchanged | :x: |
 | TC313 | `OfferTrade(...)`: DISCARD, MOVE or STEAL required after a seven | IllegalStateException; required robber step and state unchanged | :x: |
 | TC314 | `OfferTrade(...)`: Mature Road Building card played; two free roads remain | IllegalStateException; free-road placement stays pending | :x: |

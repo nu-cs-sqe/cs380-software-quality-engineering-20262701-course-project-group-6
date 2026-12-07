@@ -1,6 +1,8 @@
 package domain;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -136,6 +138,21 @@ class PlayerTradingTest {
     @Test
     void OfferTrade_ColorsNotPicked_RejectsWithoutMutation() {
         GameSession game = new GameSession(3, new Random(0));
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalStateException.class, () -> offer(game));
+
+        assertTrue(game.getPendingTrade().isEmpty());
+        assertEquals(before, TradingGame.state(game));
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = SetupStep.class, names = {"SETTLEMENT", "ROAD"})
+    void OfferTrade_ManualPlacementPending_RejectsWithoutMutation(SetupStep step) {
+        GameSession game = TradingGame.manual();
+        if (step == SetupStep.ROAD) {
+            game.placeSetupSettlement(PlayerColor.WHITE, 0);
+        }
         List<Object> before = TradingGame.state(game);
 
         assertThrows(IllegalStateException.class, () -> offer(game));
