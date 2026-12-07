@@ -413,6 +413,7 @@ public class GameSession {
 
     public void trade(HarborType harborType, ResourceCardType giveResource, ResourceCardType receiveResource) {
         Player player = playerWhoRolled("trading");
+        validateTradeArguments(harborType, giveResource, receiveResource);
         int giveAmount = requiredGiveAmount(harborType, giveResource, player.getColor());
         validateTradeAvailability(player, giveResource, giveAmount, receiveResource);
         player.useResource(giveResource, giveAmount);
@@ -773,6 +774,21 @@ public class GameSession {
         }
         if (bank.getResourceCount(receiveResource) <= 0) {
             throw new IllegalStateException("Bank has no " + receiveResource + " available to trade");
+        }
+    }
+
+    private void validateTradeArguments(
+            HarborType harborType, ResourceCardType giveResource, ResourceCardType receiveResource) {
+        if (harborType == null) {
+            throw new IllegalArgumentException("Harbor type is required");
+        }
+        ResourceArguments.requireType(giveResource);
+        if (receiveResource == null) {
+            throw new IllegalArgumentException("Receive resource type is required");
+        }
+        if (giveResource == receiveResource) {
+            throw new IllegalArgumentException(
+                    "Cannot trade " + giveResource + " for the same resource");
         }
     }
 

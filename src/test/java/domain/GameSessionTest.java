@@ -1501,6 +1501,23 @@ public class GameSessionTest {
         assertEquals(bankBefore, bankSupply(game));
     }
 
+    @Test
+    public void Trade_NullArguments_ThrowsIllegalArgumentExceptionWithoutMutatingState() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.LUMBER, 4);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> game.trade(null, ResourceCardType.LUMBER, ResourceCardType.ORE));
+        assertThrows(IllegalArgumentException.class,
+                () -> game.trade(HarborType.NONE, null, ResourceCardType.ORE));
+        assertThrows(IllegalArgumentException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, null));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
