@@ -34,7 +34,7 @@ and fractional quantities cannot be represented by this API. Creating an offer m
 | TC11 | `TradeOffer(...) and its queries`: NullRequestedType | IllegalArgumentException; resource types and positive quantities are required | :white_check_mark: |
 | TC12 | `TradeOffer(...) and its queries`: NullOfferedQuantity | IllegalArgumentException; resource types and positive quantities are required | :white_check_mark: |
 | TC13 | `TradeOffer(...) and its queries`: NullRequestedQuantity | IllegalArgumentException; resource types and positive quantities are required | :white_check_mark: |
-| TC14 | `TradeOffer(...) and its queries`: ZeroOfferedQuantity | IllegalArgumentException; resource types and positive quantities are required | :x: |
+| TC14 | `TradeOffer(...) and its queries`: ZeroOfferedQuantity | IllegalArgumentException; resource types and positive quantities are required | :white_check_mark: |
 | TC15 | `TradeOffer(...) and its queries`: ZeroRequestedQuantity | IllegalArgumentException; resource types and positive quantities are required | :x: |
 | TC16 | `TradeOffer(...) and its queries`: NegativeOfferedQuantity = -1 or Integer.MIN_VALUE | IllegalArgumentException; no arithmetic or card transfer | :x: |
 | TC17 | `TradeOffer(...) and its queries`: NegativeRequestedQuantity = -1 or Integer.MIN_VALUE | IllegalArgumentException; no arithmetic or card transfer | :x: |

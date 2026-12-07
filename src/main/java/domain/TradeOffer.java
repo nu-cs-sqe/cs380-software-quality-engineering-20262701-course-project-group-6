@@ -54,6 +54,7 @@ public class TradeOffer {
             if (amount == null) {
                 throw new IllegalArgumentException("A quantity is required for " + type);
             }
+            ResourceArguments.requirePositiveAmount(amount);
             copy.put(type, amount);
         });
         return Map.copyOf(copy);
