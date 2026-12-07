@@ -317,6 +317,21 @@ public class GameSession {
         pendingTrade = Optional.of(offer);
     }
 
+    public void acceptTrade(PlayerColor partner, TradeOffer offer) {
+        requireGameNotOver();
+        requireRolled("accepting a trade");
+        requireResolvedEffects("accepting a trade");
+        requirePendingTrade(offer);
+        requireTradeActor(partner, offer.getTradingPartner());
+        Player from = playerFor(offer.getOfferingPlayer());
+        Player to = playerFor(partner);
+        requireAffordable(from, offer.getOfferedResources(), "trade");
+        requireAffordable(to, offer.getRequestedResources(), "trade");
+        transferResources(from, to, offer.getOfferedResources());
+        transferResources(to, from, offer.getRequestedResources());
+        pendingTrade = Optional.empty();
+    }
+
     public Optional<TradeOffer> getPendingTrade() {
         return pendingTrade;
     }
@@ -582,9 +597,7 @@ public class GameSession {
     }
 
     private Player playerWhoRolled(String action) {
-        if (!rolledThisTurn) {
-            throw new IllegalStateException(getCurrentColor() + " must roll before " + action);
-        }
+        requireRolled(action);
         requireNoPendingAction(action);
         return players.get(getCurrentColor());
     }
@@ -598,6 +611,16 @@ public class GameSession {
         if (pendingTrade.isPresent()) {
             throw new IllegalStateException(getCurrentColor() + " must close the player trade before " + action);
         }
+        requireResolvedEffects(action);
+    }
+
+    private void requireRolled(String action) {
+        if (!rolledThisTurn) {
+            throw new IllegalStateException(getCurrentColor() + " must roll before " + action);
+        }
+    }
+
+    private void requireResolvedEffects(String action) {
         if (robberStep != RobberStep.NONE) {
             throw new IllegalStateException(getCurrentColor() + " must finish with the robber before " + action);
         }
@@ -736,5 +759,21 @@ public class GameSession {
         if (actor != expected) {
             throw new IllegalStateException("Expected trading player " + expected + " but was " + actor);
         }
+    }
+
+    private void requirePendingTrade(TradeOffer offer) {
+        if (offer == null) {
+            throw new IllegalArgumentException("Trade offer is required");
+        }
+        if (!pendingTrade.equals(Optional.of(offer))) {
+            throw new IllegalStateException("This player trade offer is no longer pending");
+        }
+    }
+
+    private void transferResources(Player from, Player to, Map<ResourceCardType, Integer> resources) {
+        resources.forEach((type, amount) -> {
+            from.useResource(type, amount);
+            to.collectResource(type, amount);
+        });
     }
 }

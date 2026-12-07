@@ -240,6 +240,22 @@ class PlayerTradingTest {
         }
     }
 
+    @Test
+    void AcceptTrade_SelectedPartner_ExchangesExactlyOnceAndClosesOffer() {
+        GameSession game = TradingGame.ready();
+        offer(game);
+        List<Object> outside = TradingGame.outsideTrade(game);
+
+        game.acceptTrade(PlayerColor.BLUE, game.getPendingTrade().orElseThrow());
+
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
+        assertEquals(1, game.getResourceCount(PlayerColor.BLUE, ResourceCardType.BRICK));
+        assertEquals(1, game.getResourceCount(PlayerColor.BLUE, ResourceCardType.LUMBER));
+        assertTrue(game.getPendingTrade().isEmpty());
+        assertEquals(outside, TradingGame.outsideTrade(game));
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
