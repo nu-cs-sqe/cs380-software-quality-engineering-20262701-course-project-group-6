@@ -736,6 +736,21 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @ParameterizedTest
+    @EnumSource(value = PlayerColor.class, names = {"WHITE", "ORANGE"})
+    void AcceptTrade_UnauthorizedPlayerCanAffordExchange_StillRejects(PlayerColor actor) {
+        GameSession game = TradingGame.ready();
+        TradingGame.setResource(game, actor, ResourceCardType.LUMBER, 1);
+        offer(game);
+        TradeOffer pending = game.getPendingTrade().orElseThrow();
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalStateException.class, () -> game.acceptTrade(actor, pending));
+
+        assertSame(pending, game.getPendingTrade().orElseThrow());
+        assertEquals(before, TradingGame.state(game));
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
