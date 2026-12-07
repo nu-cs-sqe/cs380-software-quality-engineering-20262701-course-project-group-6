@@ -1546,6 +1546,21 @@ public class GameSessionTest {
         assertEquals(bankBefore, bankSupply(game));
     }
 
+    @Test
+    public void Trade_BeforeRolling_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = startedThreePlayerGame(diceRolling(2, 2));
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        giveCardFromBank(game, white, ResourceCardType.LUMBER, 4);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
