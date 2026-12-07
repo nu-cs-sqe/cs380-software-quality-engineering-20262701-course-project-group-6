@@ -133,6 +133,17 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @Test
+    void OfferTrade_ColorsNotPicked_RejectsWithoutMutation() {
+        GameSession game = new GameSession(3, new Random(0));
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalStateException.class, () -> offer(game));
+
+        assertTrue(game.getPendingTrade().isEmpty());
+        assertEquals(before, TradingGame.state(game));
+    }
+
     private static void offer(GameSession game) {
         game.offerTrade(PlayerColor.WHITE, PlayerColor.BLUE,
                 Map.of(ResourceCardType.BRICK, 1), Map.of(ResourceCardType.LUMBER, 1));
