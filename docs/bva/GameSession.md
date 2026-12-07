@@ -641,7 +641,7 @@ harbor trade (`*_TWO_FOR_ONE`) for the current player[cite: 1, 6].
 |------|---------------------|-----------------|--------------|
 | TC176 | Rolled, no pending robber/free road, no winner, `harborType = NONE`, active player has 4 `LUMBER`, bank has `ORE` | 4 `LUMBER` deposited to bank, 1 `ORE` withdrawn from bank to active player | :white_check_mark: |
 | TC177 | Active player has settlement on `GENERIC_THREE_FOR_ONE` node `0`, `harborType = GENERIC_THREE_FOR_ONE`, 3 `BRICK`, bank has `WOOL` | 3 `BRICK` deposited to bank, 1 `WOOL` withdrawn from bank to active player | :white_check_mark: |
-| TC178 | Active player has settlement on `GRAIN_TWO_FOR_ONE` node `3`, `harborType = GRAIN_TWO_FOR_ONE`, 2 `GRAIN`, bank has `ORE` | 2 `GRAIN` deposited to bank, 1 `ORE` withdrawn from bank to active player | :x: |
+| TC178 | Active player has settlement on `GRAIN_TWO_FOR_ONE` node `3`, `harborType = GRAIN_TWO_FOR_ONE`, 2 `GRAIN`, bank has `ORE` | 2 `GRAIN` deposited to bank, 1 `ORE` withdrawn from bank to active player | :white_check_mark: |
 | TC179 | Active player has city on `ORE_TWO_FOR_ONE` node `14`, `harborType = ORE_TWO_FOR_ONE`, 2 `ORE`, bank has `GRAIN` | 2 `ORE` deposited to bank, 1 `GRAIN` withdrawn from bank to active player | :x: |
 | TC180 | Active player has settlement on `LUMBER_TWO_FOR_ONE` node `17`, `harborType = LUMBER_TWO_FOR_ONE`, 2 `LUMBER`, bank has `BRICK` | 2 `LUMBER` deposited to bank, 1 `BRICK` withdrawn from bank to active player | :x: |
 | TC181 | Active player has settlement on `BRICK_TWO_FOR_ONE` node `28`, `harborType = BRICK_TWO_FOR_ONE`, 2 `BRICK`, bank has `WOOL` | 2 `BRICK` deposited to bank, 1 `WOOL` withdrawn from bank to active player | :x: |

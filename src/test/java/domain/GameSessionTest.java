@@ -1361,6 +1361,18 @@ public class GameSessionTest {
         assertEquals(17, game.getBankResourceCount(ResourceCardType.WOOL));
     }
 
+    @Test
+    public void Trade_TwoToOneGrainHarbor_TransfersTwoGrainAndGivesOneOre() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.GRAIN, 2);
+        game.getBoard().getNodes().get(3)
+                .placeBuilding(BuildingType.SETTLEMENT, PlayerColor.WHITE);
+
+        game.trade(HarborType.GRAIN_TWO_FOR_ONE, ResourceCardType.GRAIN, ResourceCardType.ORE);
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
