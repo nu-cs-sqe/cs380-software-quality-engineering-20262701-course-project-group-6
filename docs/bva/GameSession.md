@@ -653,7 +653,7 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC306 | `OfferTrade(...)`: SelfTrade | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
 | TC307 | `OfferTrade(...)`: WHITE holds 2 BRICK and offers 3 | IllegalStateException; no pending offer, unchanged hands and bank | :white_check_mark: |
 | TC308 | `OfferTrade(...)`: WHITE holds 0 BRICK and offers 1 | IllegalStateException; no pending offer, unchanged hands and bank | :white_check_mark: |
-| TC309 | `OfferTrade(...)`: WHITE holds 2 BRICK and offers Integer.MAX_VALUE | IllegalStateException; no pending offer, unchanged hands and bank | :x: |
+| TC309 | `OfferTrade(...)`: WHITE holds 2 BRICK and offers Integer.MAX_VALUE | IllegalStateException; no pending offer, unchanged hands and bank | :white_check_mark: |
 | TC310 | `OfferTrade(...)`: Normal game before colors are picked | IllegalStateException; no pending offer or state change | :x: |
 | TC311 | `OfferTrade(...)`: Manual SETTLEMENT or ROAD step | IllegalStateException; setup and all resources preserved | :x: |
 | TC312 | `OfferTrade(...)`: Colors picked but current player has not rolled | IllegalStateException; rolled flag false and hands unchanged | :x: |
