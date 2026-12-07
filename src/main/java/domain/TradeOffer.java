@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -20,6 +21,9 @@ public class TradeOffer {
         this.tradingPartner = tradingPartner;
         this.offeredResources = copyResources(offeredResources);
         this.requestedResources = copyResources(requestedResources);
+        if (!Collections.disjoint(this.offeredResources.keySet(), this.requestedResources.keySet())) {
+            throw new IllegalArgumentException("A resource type cannot be offered and requested in the same trade");
+        }
     }
 
     public PlayerColor getOfferingPlayer() {

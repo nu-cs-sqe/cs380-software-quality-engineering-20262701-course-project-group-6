@@ -2,6 +2,7 @@ package domain;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import java.util.HashMap;
 import java.util.Map;
@@ -138,6 +139,12 @@ class TradeOfferTest {
 
         assertEquals(Map.of(ResourceCardType.BRICK, Integer.MAX_VALUE), offer.getOfferedResources());
         assertEquals(Map.of(ResourceCardType.LUMBER, Integer.MAX_VALUE), offer.getRequestedResources());
+    }
+
+    @ParameterizedTest
+    @EnumSource(ResourceCardType.class)
+    void Constructor_ResourceOnBothSides_ThrowsIllegalArgumentException(ResourceCardType type) {
+        assertThrows(IllegalArgumentException.class, () -> offer(Map.of(type, 1), Map.of(type, 1)));
     }
 
     private static TradeOffer offer(Map<ResourceCardType, Integer> give, Map<ResourceCardType, Integer> receive) {
