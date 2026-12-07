@@ -51,6 +51,7 @@ public class GameSession {
     private Optional<PlayerColor> longestRoadHolder = Optional.empty();
     private Optional<PlayerColor> largestArmyHolder = Optional.empty();
     private PlayerColor winner;
+    private Optional<TradeOffer> pendingTrade = Optional.empty();
 
     public GameSession(int playerCount, Random random) {
         this(playerCount, random, diceFor(random));
@@ -303,6 +304,10 @@ public class GameSession {
             from.useResource(type, amount);
             to.collectResource(type, amount);
         }
+    }
+
+    public Optional<TradeOffer> getPendingTrade() {
+        return pendingTrade;
     }
 
     public int getDevelopmentCardsRemaining() {
