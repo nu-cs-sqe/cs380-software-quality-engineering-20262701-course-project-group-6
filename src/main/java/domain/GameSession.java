@@ -310,6 +310,7 @@ public class GameSession {
             Map<ResourceCardType, Integer> requested) {
         requireGameNotOver();
         playerWhoRolled("offering a trade");
+        requireTradeActor(from, getCurrentColor());
         TradeOffer offer = new TradeOffer(from, partner, offered, requested);
         pendingTrade = Optional.of(offer);
     }
@@ -725,4 +726,10 @@ public class GameSession {
         }
     }
 
+    private void requireTradeActor(PlayerColor actor, PlayerColor expected) {
+        requireColor(actor);
+        if (actor != expected) {
+            throw new IllegalStateException("Expected trading player " + expected + " but was " + actor);
+        }
+    }
 }

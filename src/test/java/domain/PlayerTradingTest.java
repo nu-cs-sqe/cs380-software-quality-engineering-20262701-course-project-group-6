@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlayerTradingTest {
@@ -30,6 +31,18 @@ class PlayerTradingTest {
         assertEquals(PlayerColor.BLUE, pending.getTradingPartner());
         assertEquals(Map.of(ResourceCardType.BRICK, 1), pending.getOfferedResources());
         assertEquals(Map.of(ResourceCardType.LUMBER, 1), pending.getRequestedResources());
+        assertEquals(before, TradingGame.state(game));
+    }
+
+    @Test
+    void OfferTrade_AnotherPickedPlayer_RejectsWithoutMutation() {
+        GameSession game = TradingGame.ready();
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalStateException.class, () -> game.offerTrade(PlayerColor.BLUE, PlayerColor.ORANGE,
+                Map.of(ResourceCardType.BRICK, 1), Map.of(ResourceCardType.LUMBER, 1)));
+
+        assertTrue(game.getPendingTrade().isEmpty());
         assertEquals(before, TradingGame.state(game));
     }
 
