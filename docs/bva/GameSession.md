@@ -648,7 +648,7 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC301 | `OfferTrade(...)`: Rolled WHITE offers 1 BRICK to BLUE for 1 LUMBER | Exact pending offer; both hands, bank, deck, pieces, points and turn unchanged | :white_check_mark: |
 | TC302 | `OfferTrade(...)`: AnotherPickedPlayer | IllegalStateException; no pending offer and all game state unchanged | :white_check_mark: |
 | TC303 | `OfferTrade(...)`: AbsentPartner | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
-| TC304 | `OfferTrade(...)`: NullOfferingPlayer | IllegalArgumentException; no pending offer and all game state unchanged | :x: |
+| TC304 | `OfferTrade(...)`: NullOfferingPlayer | IllegalArgumentException; no pending offer and all game state unchanged | :white_check_mark: |
 | TC305 | `OfferTrade(...)`: NullPartner | IllegalArgumentException; no pending offer and all game state unchanged | :x: |
 | TC306 | `OfferTrade(...)`: SelfTrade | IllegalArgumentException; no pending offer and all game state unchanged | :x: |
 | TC307 | `OfferTrade(...)`: WHITE holds 2 BRICK and offers 3 | IllegalStateException; no pending offer, unchanged hands and bank | :x: |
