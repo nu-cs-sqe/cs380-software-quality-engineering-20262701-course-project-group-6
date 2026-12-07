@@ -36,7 +36,7 @@ and fractional quantities cannot be represented by this API. Creating an offer m
 | TC13 | `TradeOffer(...) and its queries`: NullRequestedQuantity | IllegalArgumentException; resource types and positive quantities are required | :white_check_mark: |
 | TC14 | `TradeOffer(...) and its queries`: ZeroOfferedQuantity | IllegalArgumentException; resource types and positive quantities are required | :white_check_mark: |
 | TC15 | `TradeOffer(...) and its queries`: ZeroRequestedQuantity | IllegalArgumentException; resource types and positive quantities are required | :white_check_mark: |
-| TC16 | `TradeOffer(...) and its queries`: NegativeOfferedQuantity = -1 or Integer.MIN_VALUE | IllegalArgumentException; no arithmetic or card transfer | :x: |
+| TC16 | `TradeOffer(...) and its queries`: NegativeOfferedQuantity = -1 or Integer.MIN_VALUE | IllegalArgumentException; no arithmetic or card transfer | :white_check_mark: |
 | TC17 | `TradeOffer(...) and its queries`: NegativeRequestedQuantity = -1 or Integer.MIN_VALUE | IllegalArgumentException; no arithmetic or card transfer | :x: |
 | TC18 | `TradeOffer(...) and its queries`: Integer.MAX_VALUE BRICK for Integer.MAX_VALUE LUMBER | Exact positive counts retained; session validates actual holdings | :x: |
 | TC19 | `TradeOffer(...) and its queries`: Each of the five resource types appears on both sides | IllegalArgumentException; overlapping types are prohibited | :x: |

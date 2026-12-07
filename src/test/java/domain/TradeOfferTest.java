@@ -1,6 +1,8 @@
 package domain;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -113,6 +115,13 @@ class TradeOfferTest {
         terms.put(ResourceCardType.LUMBER, 0);
 
         assertThrows(IllegalArgumentException.class, () -> offer(Map.of(ResourceCardType.BRICK, 1), terms));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {-1, Integer.MIN_VALUE})
+    void Constructor_NegativeOfferedQuantity_ThrowsIllegalArgumentException(int amount) {
+        assertThrows(IllegalArgumentException.class,
+                () -> offer(Map.of(ResourceCardType.BRICK, amount), Map.of(ResourceCardType.LUMBER, 1)));
     }
 
     private static TradeOffer offer(Map<ResourceCardType, Integer> give, Map<ResourceCardType, Integer> receive) {
