@@ -649,7 +649,7 @@ harbor trade (`*_TWO_FOR_ONE`) for the current player[cite: 1, 6].
 | TC183 | `harborType = NONE`, active player has `R - 1` (3) `LUMBER` | Throws `IllegalStateException`; player hand and bank counts unchanged | :white_check_mark: |
 | TC184 | `harborType = NONE`, active player has `R + 1` (5) `LUMBER`, bank has `ORE` | 4 `LUMBER` deposited to bank, 1 `ORE` given to player; player keeps 1 `LUMBER` | :white_check_mark: |
 | TC185 | Active player has no building on `GENERIC_THREE_FOR_ONE`, calls `trade(GENERIC_THREE_FOR_ONE, BRICK, WOOL)` | Throws `IllegalStateException`; player hand and bank unchanged | :white_check_mark: |
-| TC186 | Opponent `BLUE` has settlement on `GRAIN_TWO_FOR_ONE` node `3`; active `WHITE` calls `trade(GRAIN_TWO_FOR_ONE, GRAIN, ORE)` | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
+| TC186 | Opponent `BLUE` has settlement on `GRAIN_TWO_FOR_ONE` node `3`; active `WHITE` calls `trade(GRAIN_TWO_FOR_ONE, GRAIN, ORE)` | Throws `IllegalStateException`; player hand and bank unchanged | :white_check_mark: |
 | TC187 | Active player owns `GRAIN_TWO_FOR_ONE`, has 2 `LUMBER`, calls `trade(GRAIN_TWO_FOR_ONE, LUMBER, ORE)` | Throws `IllegalArgumentException`; player hand and bank unchanged | :x: |
 | TC188 | Any of `harborType`, `giveResource`, or `receiveResource` is `null` | Throws `IllegalArgumentException`; player hand and bank unchanged | :x: |
 | TC189 | Bank has `0` of `receiveResource` | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
