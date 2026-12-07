@@ -256,6 +256,27 @@ class PlayerTradingTest {
         assertEquals(outside, TradingGame.outsideTrade(game));
     }
 
+    @Test
+    void AcceptTrade_MultipleTypesAtExactSupply_ExchangesWholeUnequalOffer() {
+        GameSession game = TradingGame.ready();
+        game.offerTrade(PlayerColor.WHITE, PlayerColor.BLUE,
+                Map.of(ResourceCardType.BRICK, 2, ResourceCardType.WOOL, 1),
+                Map.of(ResourceCardType.LUMBER, 1, ResourceCardType.GRAIN, 1));
+        List<Object> outside = TradingGame.outsideTrade(game);
+
+        game.acceptTrade(PlayerColor.BLUE, game.getPendingTrade().orElseThrow());
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.WOOL));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));
+        assertEquals(2, game.getResourceCount(PlayerColor.BLUE, ResourceCardType.BRICK));
+        assertEquals(1, game.getResourceCount(PlayerColor.BLUE, ResourceCardType.WOOL));
+        assertEquals(1, game.getResourceCount(PlayerColor.BLUE, ResourceCardType.LUMBER));
+        assertEquals(0, game.getResourceCount(PlayerColor.BLUE, ResourceCardType.GRAIN));
+        assertEquals(outside, TradingGame.outsideTrade(game));
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
