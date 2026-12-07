@@ -5,6 +5,7 @@ import domain.DevCardType;
 import domain.PlayerColor;
 import domain.ResourceCardType;
 import domain.RobberStep;
+import domain.SetupMode;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -269,7 +270,8 @@ final class BoardView extends BorderPane implements TurnListener {
         Button back = new Button(messages.getString("board.back"));
         back.setOnAction(event -> goBack.run());
 
-        Label title = new Label(messages.getString("board.title"));
+        String titleKey = game.getSetupMode() == SetupMode.MANUAL ? "board.manualTitle" : "board.title";
+        Label title = new Label(messages.getString(titleKey));
         title.setFont(TITLE_FONT);
         title.setTextFill(INK);
         title.setWrapText(true);

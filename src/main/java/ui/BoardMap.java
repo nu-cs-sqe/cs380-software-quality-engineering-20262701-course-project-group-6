@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.IntConsumer;
 
 final class BoardMap extends StackPane {
@@ -86,7 +87,7 @@ final class BoardMap extends StackPane {
     private final GameBoard board;
     private final ResourceBundle messages;
     private BuildMode spotMode;
-    private PlayerColor spotColor;
+    private Set<Integer> placementSpots = Set.of();
     private IntConsumer pickSpot;
     private boolean pickingRobberHex;
 
@@ -101,12 +102,17 @@ final class BoardMap extends StackPane {
     }
 
     boolean showSpots(BuildMode mode, PlayerColor color, IntConsumer onPick) {
-        if (spotsFor(mode, color).isEmpty()) {
+        return showSpots(mode, spotsFor(mode, color), onPick);
+    }
+
+    boolean showSpots(BuildMode mode, Set<Integer> spots, IntConsumer onPick) {
+        if (spots.isEmpty()) {
             clearSpots();
             return false;
         }
         spotMode = mode;
-        spotColor = color;
+        placementSpots = new TreeSet<>(spots);
+        pickingRobberHex = false;
         pickSpot = onPick;
         redraw();
         return true;
@@ -121,6 +127,7 @@ final class BoardMap extends StackPane {
 
     void clearSpots() {
         spotMode = null;
+        placementSpots = Set.of();
         pickingRobberHex = false;
         redraw();
     }
@@ -249,7 +256,7 @@ final class BoardMap extends StackPane {
     }
 
     private void addSpots(Group map, Map<Integer, Point2D> nodePositions) {
-        Set<Integer> spots = spotsFor(spotMode, spotColor);
+        Set<Integer> spots = placementSpots;
         if (spotMode == BuildMode.ROAD) {
             for (int edgeId : spots) {
                 Edge edge = board.getEdges().get(edgeId);
