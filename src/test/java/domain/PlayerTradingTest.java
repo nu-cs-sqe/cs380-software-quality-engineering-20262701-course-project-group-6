@@ -344,6 +344,21 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @Test
+    void AcceptTrade_IdenticalButUnsubmittedOffer_RequiresExactPendingOffer() {
+        GameSession game = TradingGame.ready();
+        offer(game);
+        TradeOffer pending = game.getPendingTrade().orElseThrow();
+        TradeOffer other = new TradeOffer(PlayerColor.WHITE, PlayerColor.BLUE,
+                pending.getOfferedResources(), pending.getRequestedResources());
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalStateException.class, () -> game.acceptTrade(PlayerColor.BLUE, other));
+
+        assertSame(pending, game.getPendingTrade().orElseThrow());
+        assertEquals(before, TradingGame.state(game));
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
