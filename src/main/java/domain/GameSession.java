@@ -30,6 +30,9 @@ public class GameSession {
             ResourceCardType.LUMBER, 1, ResourceCardType.WOOL, 1, ResourceCardType.GRAIN, 1);
     private static final Map<ResourceCardType, Integer> CITY_COST =
             Map.of(ResourceCardType.ORE, 3, ResourceCardType.GRAIN, 2);
+    private static final int BANK_TRADE_RATE = 4;
+    private static final int GENERIC_HARBOR_TRADE_RATE = 3;
+    private static final int RESOURCE_HARBOR_TRADE_RATE = 2;
 
     private final Bank bank;
     private final GameBoard board;
@@ -408,6 +411,16 @@ public class GameSession {
         robberStep = RobberStep.NONE;
     }
 
+    public void trade(HarborType harborType, ResourceCardType giveResource, ResourceCardType receiveResource) {
+        Player player = playerWhoRolled("trading");
+        int giveAmount = requiredGiveAmount(harborType, giveResource, player.getColor());
+        validateTradeAvailability(player, giveResource, giveAmount, receiveResource);
+        player.useResource(giveResource, giveAmount);
+        bank.depositResource(giveResource, giveAmount);
+        bank.withdrawResource(receiveResource, 1);
+        player.collectResource(receiveResource, 1);
+    }
+
     public Set<PlayerColor> getStealTargets() {
         return Set.copyOf(stealTargets);
     }
@@ -709,6 +722,31 @@ public class GameSession {
         requirePlaying();
         if (winner != null) {
             throw new IllegalStateException("Game is over; " + winner + " has already won");
+        }
+    }
+
+    private int requiredGiveAmount(HarborType harborType, ResourceCardType giveResource, PlayerColor color) {
+        if (harborType == HarborType.NONE) {
+            return BANK_TRADE_RATE;
+        }
+        if (harborType == HarborType.GENERIC_THREE_FOR_ONE) {
+            return GENERIC_HARBOR_TRADE_RATE;
+        }
+        return RESOURCE_HARBOR_TRADE_RATE;
+    }
+
+    private void validateTradeAvailability(
+            Player player,
+            ResourceCardType giveResource,
+            int giveAmount,
+            ResourceCardType receiveResource) {
+        int held = player.getResourceCount(giveResource);
+        if (held < giveAmount) {
+            throw new IllegalStateException(
+                    player.getColor() + " has " + held + " " + giveResource + " but needs " + giveAmount);
+        }
+        if (bank.getResourceCount(receiveResource) <= 0) {
+            throw new IllegalStateException("Bank has no " + receiveResource + " available to trade");
         }
     }
 

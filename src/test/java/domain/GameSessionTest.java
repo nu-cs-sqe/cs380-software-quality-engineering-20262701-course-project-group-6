@@ -1332,6 +1332,21 @@ public class GameSessionTest {
         assertEquals(deckBefore, game.getDevelopmentCardsRemaining());
     }
 
+    @Test
+    public void Trade_FourToOneBankTradeWithExactCards_TransfersFourToBankAndGivesOne() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.LUMBER, 4);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE);
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
+        assertEquals(bankBefore.get(ResourceCardType.LUMBER) + 4,
+                game.getBankResourceCount(ResourceCardType.LUMBER));
+        assertEquals(bankBefore.get(ResourceCardType.ORE) - 1,
+                game.getBankResourceCount(ResourceCardType.ORE));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
@@ -1423,5 +1438,20 @@ public class GameSessionTest {
     private static void giveCardFromBank(GameSession game, Player player, ResourceCardType type, int amount) {
         game.getBank().withdrawResource(type, amount);
         player.collectResource(type, amount);
+    }
+
+    private static GameSession readySessionWithResource(
+            PlayerColor color, ResourceCardType type, int desiredCount) {
+        GameSession game = startedThreePlayerGame(diceRolling(2, 2));
+        game.rollDice();
+        Player player = playerByColor(game, color);
+        int currentCount = player.getResourceCount(type);
+        if (currentCount > desiredCount) {
+            player.useResource(type, currentCount - desiredCount);
+            game.getBank().depositResource(type, currentCount - desiredCount);
+        } else if (currentCount < desiredCount) {
+            giveCardFromBank(game, player, type, desiredCount - currentCount);
+        }
+        return game;
     }
 }
