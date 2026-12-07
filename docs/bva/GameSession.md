@@ -609,3 +609,52 @@ The mode-selecting constructors use `(playerCount, setupMode, random)` and
 | TC173 | `normal roll, build, card, robber and end-turn actions`: Every normal action attempted during SETTLEMENT and ROAD steps | Normal actions are rejected during both setup steps without changing cards, pieces or turn state | :white_check_mark: |
 | TC174 | `normal roll, build, card, robber and end-turn actions`: Final setup road complete; first player rolls 6, buys a road and ends turn | Completed setup permits normal production, a paid road, and turn advancement without another setup payout | :white_check_mark: |
 | TC175 | `getVictoryPointCount(color), getPublicVictoryPointCount(color) and award/winner queries`: Manual colors chosen; no settlements or roads placed yet | 0 public/total points per player; empty Longest Road/Largest Army holders and winner | :white_check_mark: |
+
+## Story 9: Harbor and maritime trading
+
+`trade(HarborType harborType, ResourceCardType giveResource, ResourceCardType receiveResource)` executes a 4:1 bank
+trade (`HarborType.NONE`), a 3:1 generic harbor trade (`HarborType.GENERIC_THREE_FOR_ONE`), or a 2:1 resource
+harbor trade (`*_TWO_FOR_ONE`) for the current player[cite: 1, 6].
+
+### Steps 2–3: Catalog types and boundary values
+
+#### Intervals
+
+| Input / state | Interval | LOW − 1 | LOW | HIGH | HIGH + 1 |
+|---|---|---|---|---|---|
+| offered cards vs. rate `R` (`4`, `3`, `2`) | `[R, ...]` | `R - 1` → TC183 (throws, unchanged) | `R` → TC176, TC177, TC178–TC182 (exact cost) | — | `R + 1` → TC184 (keeps remainder) |
+| requested resource in bank | `[1, 19]` | `0` → TC189 (throws, unchanged) | `1` → TC176 | `19` → TC176 | — |
+
+#### Cases
+
+| Input / state | Values tested | Why |
+|---|---|---|
+| `harborType` | `NONE` (4:1) → TC176; `GENERIC_THREE_FOR_ONE` (3:1) → TC177; all five `*_TWO_FOR_ONE` (2:1) → TC178–TC182 | Covers every maritime and harbor rate |
+| harbor ownership | owned settlement → TC177, TC178; owned city → TC179; opponent building on harbor → TC186 (throws); unowned → TC185 (throws) | Enforces harbor ownership via `GameBoard` |
+| offered resource vs. 2:1 harbor | matching resource → TC178; different resource → TC187 (throws) | 2:1 resource harbors apply only to their matching resource |
+| arguments | `null` (`harborType`, `giveResource`, `receiveResource`) → TC188 (throws); `giveResource == receiveResource` → TC190 (throws) | Rejects null or identical give/receive types |
+| turn & game state | before rolling → TC191 (throws); pending robber (`MOVE`) → TC192 (throws); pending free roads → TC193 (throws); game already won → TC194 (throws) | Enforces Story 9 turn and winner preconditions |
+
+### Method under test: `trade(HarborType harborType, ResourceCardType giveResource, ResourceCardType receiveResource)`
+
+|      | State of the System | Expected output | Implemented? |
+|------|---------------------|-----------------|--------------|
+| TC176 | Rolled, no pending robber/free road, no winner, `harborType = NONE`, active player has 4 `LUMBER`, bank has `ORE` | 4 `LUMBER` deposited to bank, 1 `ORE` withdrawn from bank to active player | :x: |
+| TC177 | Active player has settlement on `GENERIC_THREE_FOR_ONE` node `0`, `harborType = GENERIC_THREE_FOR_ONE`, 3 `BRICK`, bank has `WOOL` | 3 `BRICK` deposited to bank, 1 `WOOL` withdrawn from bank to active player | :x: |
+| TC178 | Active player has settlement on `GRAIN_TWO_FOR_ONE` node `3`, `harborType = GRAIN_TWO_FOR_ONE`, 2 `GRAIN`, bank has `ORE` | 2 `GRAIN` deposited to bank, 1 `ORE` withdrawn from bank to active player | :x: |
+| TC179 | Active player has city on `ORE_TWO_FOR_ONE` node `14`, `harborType = ORE_TWO_FOR_ONE`, 2 `ORE`, bank has `GRAIN` | 2 `ORE` deposited to bank, 1 `GRAIN` withdrawn from bank to active player | :x: |
+| TC180 | Active player has settlement on `LUMBER_TWO_FOR_ONE` node `17`, `harborType = LUMBER_TWO_FOR_ONE`, 2 `LUMBER`, bank has `BRICK` | 2 `LUMBER` deposited to bank, 1 `BRICK` withdrawn from bank to active player | :x: |
+| TC181 | Active player has settlement on `BRICK_TWO_FOR_ONE` node `28`, `harborType = BRICK_TWO_FOR_ONE`, 2 `BRICK`, bank has `WOOL` | 2 `BRICK` deposited to bank, 1 `WOOL` withdrawn from bank to active player | :x: |
+| TC182 | Active player has settlement on `WOOL_TWO_FOR_ONE` node `45`, `harborType = WOOL_TWO_FOR_ONE`, 2 `WOOL`, bank has `LUMBER` | 2 `WOOL` deposited to bank, 1 `LUMBER` withdrawn from bank to active player | :x: |
+| TC183 | `harborType = NONE`, active player has `R - 1` (3) `LUMBER` | Throws `IllegalStateException`; player hand and bank counts unchanged | :x: |
+| TC184 | `harborType = NONE`, active player has `R + 1` (5) `LUMBER`, bank has `ORE` | 4 `LUMBER` deposited to bank, 1 `ORE` given to player; player keeps 1 `LUMBER` | :x: |
+| TC185 | Active player has no building on `GENERIC_THREE_FOR_ONE`, calls `trade(GENERIC_THREE_FOR_ONE, BRICK, WOOL)` | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
+| TC186 | Opponent `BLUE` has settlement on `GRAIN_TWO_FOR_ONE` node `3`; active `WHITE` calls `trade(GRAIN_TWO_FOR_ONE, GRAIN, ORE)` | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
+| TC187 | Active player owns `GRAIN_TWO_FOR_ONE`, has 2 `LUMBER`, calls `trade(GRAIN_TWO_FOR_ONE, LUMBER, ORE)` | Throws `IllegalArgumentException`; player hand and bank unchanged | :x: |
+| TC188 | Any of `harborType`, `giveResource`, or `receiveResource` is `null` | Throws `IllegalArgumentException`; player hand and bank unchanged | :x: |
+| TC189 | Bank has `0` of `receiveResource` | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
+| TC190 | `giveResource` equals `receiveResource` (e.g., `LUMBER` and `LUMBER`) | Throws `IllegalArgumentException`; player hand and bank unchanged | :x: |
+| TC191 | Active player has not rolled yet this turn | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
+| TC192 | Pending robber action (`RobberStep.MOVE`) | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
+| TC193 | Pending free roads (`freeRoadsRemaining > 0`) | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
+| TC194 | Game already has a `winner` | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
