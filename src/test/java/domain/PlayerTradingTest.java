@@ -6,6 +6,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -222,6 +223,41 @@ class PlayerTradingTest {
 
         assertSame(first, game.getPendingTrade().orElseThrow());
         assertEquals(before, TradingGame.state(game));
+    }
+
+    @Test
+    void NormalActions_OfferPending_RejectWithoutChangingState() {
+        for (Consumer<GameSession> action : normalActions()) {
+            GameSession game = TradingGame.ready();
+            offer(game);
+            TradeOffer pending = game.getPendingTrade().orElseThrow();
+            List<Object> before = TradingGame.state(game);
+
+            assertThrows(IllegalStateException.class, () -> action.accept(game));
+
+            assertSame(pending, game.getPendingTrade().orElseThrow());
+            assertEquals(before, TradingGame.state(game));
+        }
+    }
+
+    private static List<Consumer<GameSession>> normalActions() {
+        return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
+                GameSession::playKnight, GameSession::playRoadBuilding,
+                game -> game.placeFreeRoad(0), game -> game.buildRoad(0),
+                game -> game.buildSettlement(0), game -> game.buildCity(0),
+                game -> game.playYearOfPlenty(ResourceCardType.BRICK, ResourceCardType.LUMBER),
+                game -> game.playMonopoly(ResourceCardType.WOOL),
+                game -> game.discard(PlayerColor.WHITE, Map.of(ResourceCardType.BRICK, 1)),
+                game -> game.moveRobber(0), game -> game.steal(PlayerColor.BLUE));
+    }
+
+    private static GameSession freeRoadGame() {
+        DevelopmentGame fixture = new DevelopmentGame(DevCardType.ROAD_BUILDING);
+        fixture.buyAndMature();
+        fixture.roll(2);
+        GameSession game = fixture.game();
+        game.playRoadBuilding();
+        return game;
     }
 
     private static void offer(GameSession game) {
