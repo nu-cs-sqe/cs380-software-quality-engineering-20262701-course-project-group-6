@@ -653,7 +653,7 @@ harbor trade (`*_TWO_FOR_ONE`) for the current player[cite: 1, 6].
 | TC187 | Active player owns `GRAIN_TWO_FOR_ONE`, has 2 `LUMBER`, calls `trade(GRAIN_TWO_FOR_ONE, LUMBER, ORE)` | Throws `IllegalArgumentException`; player hand and bank unchanged | :white_check_mark: |
 | TC188 | Any of `harborType`, `giveResource`, or `receiveResource` is `null` | Throws `IllegalArgumentException`; player hand and bank unchanged | :white_check_mark: |
 | TC189 | Bank has `0` of `receiveResource` | Throws `IllegalStateException`; player hand and bank unchanged | :white_check_mark: |
-| TC190 | `giveResource` equals `receiveResource` (e.g., `LUMBER` and `LUMBER`) | Throws `IllegalArgumentException`; player hand and bank unchanged | :x: |
+| TC190 | `giveResource` equals `receiveResource` (e.g., `LUMBER` and `LUMBER`) | Throws `IllegalArgumentException`; player hand and bank unchanged | :white_check_mark: |
 | TC191 | Active player has not rolled yet this turn | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
 | TC192 | Pending robber action (`RobberStep.MOVE`) | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
 | TC193 | Pending free roads (`freeRoadsRemaining > 0`) | Throws `IllegalStateException`; player hand and bank unchanged | :x: |
