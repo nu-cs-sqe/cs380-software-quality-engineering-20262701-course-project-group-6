@@ -25,9 +25,6 @@ import java.util.ResourceBundle;
 import java.util.Set;
 
 final class TradeDialog extends Dialog<Void> {
-    static final int BANK_TRADE_RATE = 4;
-    static final int GENERIC_HARBOR_RATE = 3;
-    static final int SPECIFIC_HARBOR_RATE = 2;
     private static final double GAP = 10;
     private static final double DIALOG_WIDTH = 440;
     private static final String SELECTED_PORT_STYLE = "-fx-font-weight: bold; -fx-border-color: #a51f24; "
@@ -92,13 +89,8 @@ final class TradeDialog extends Dialog<Void> {
         if (type != HarborType.NONE && !ownedHarbors.contains(type)) {
             return false;
         }
-        int rate = rateFor(type);
-        Optional<ResourceCardType> fixedResource = fixedGiveResource(type);
-        if (fixedResource.isPresent()) {
-            ResourceCardType give = fixedResource.get();
-            return game.getResourceCount(activeColor, give) >= rate && hasBankSupplyOtherThan(give);
-        }
-        for (ResourceCardType candidate : ResourceCardType.values()) {
+        int rate = type.getTradeRate();
+        for (ResourceCardType candidate : type.getAcceptedResources()) {
             if (game.getResourceCount(activeColor, candidate) >= rate && hasBankSupplyOtherThan(candidate)) {
                 return true;
             }
@@ -164,14 +156,9 @@ final class TradeDialog extends Dialog<Void> {
         if (selectedPort.isEmpty()) {
             return;
         }
-        int rate = rateFor(selectedPort.get());
-        Optional<ResourceCardType> fixed = fixedGiveResource(selectedPort.get());
-        if (fixed.isPresent()) {
-            giveBox.getItems().add(fixed.get());
-            giveBox.setValue(fixed.get());
-            return;
-        }
-        for (ResourceCardType type : ResourceCardType.values()) {
+        HarborType port = selectedPort.get();
+        int rate = port.getTradeRate();
+        for (ResourceCardType type : port.getAcceptedResources()) {
             if (game.getResourceCount(activeColor, type) >= rate && hasBankSupplyOtherThan(type)) {
                 giveBox.getItems().add(type);
             }
@@ -226,33 +213,6 @@ final class TradeDialog extends Dialog<Void> {
     private Optional<HarborType> selectedPort() {
         return Optional.ofNullable(portGroup.getSelectedToggle())
                 .map(toggle -> (HarborType) toggle.getUserData());
-    }
-
-    private int rateFor(HarborType type) {
-        if (type == HarborType.NONE) {
-            return BANK_TRADE_RATE;
-        }
-        return type == HarborType.GENERIC_THREE_FOR_ONE ? GENERIC_HARBOR_RATE : SPECIFIC_HARBOR_RATE;
-    }
-
-    private Optional<ResourceCardType> fixedGiveResource(HarborType type) {
-        switch (type) {
-            case LUMBER_TWO_FOR_ONE:
-                return Optional.of(ResourceCardType.LUMBER);
-            case BRICK_TWO_FOR_ONE:
-                return Optional.of(ResourceCardType.BRICK);
-            case WOOL_TWO_FOR_ONE:
-                return Optional.of(ResourceCardType.WOOL);
-            case GRAIN_TWO_FOR_ONE:
-                return Optional.of(ResourceCardType.GRAIN);
-            case ORE_TWO_FOR_ONE:
-                return Optional.of(ResourceCardType.ORE);
-            case NONE:
-            case GENERIC_THREE_FOR_ONE:
-                return Optional.empty();
-            default:
-                throw new IllegalArgumentException("Unexpected harbor type: " + type);
-        }
     }
 
     private Label wrapped(String text) {

@@ -1337,6 +1337,8 @@ public class GameSessionTest {
         GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.LUMBER, 4);
         Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
 
+        Set<ResourceCardType> allResources = Set.of(ResourceCardType.values());
+        assertEquals(allResources, HarborType.NONE.getAcceptedResources());
         game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE);
 
         assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
@@ -1354,6 +1356,8 @@ public class GameSessionTest {
                 .placeBuilding(BuildingType.SETTLEMENT, PlayerColor.WHITE);
 
         assertEquals(18, game.getBankResourceCount(ResourceCardType.WOOL));
+        Set<ResourceCardType> allResources = Set.of(ResourceCardType.values());
+        assertEquals(allResources, HarborType.GENERIC_THREE_FOR_ONE.getAcceptedResources());
         game.trade(HarborType.GENERIC_THREE_FOR_ONE, ResourceCardType.BRICK, ResourceCardType.WOOL);
 
         assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
@@ -1368,6 +1372,7 @@ public class GameSessionTest {
         game.getBoard().getNodes().get(3)
                 .placeBuilding(BuildingType.SETTLEMENT, PlayerColor.WHITE);
 
+        assertEquals(Set.of(ResourceCardType.GRAIN), HarborType.GRAIN_TWO_FOR_ONE.getAcceptedResources());
         game.trade(HarborType.GRAIN_TWO_FOR_ONE, ResourceCardType.GRAIN, ResourceCardType.ORE);
 
         assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));

@@ -30,9 +30,6 @@ public class GameSession {
             ResourceCardType.LUMBER, 1, ResourceCardType.WOOL, 1, ResourceCardType.GRAIN, 1);
     private static final Map<ResourceCardType, Integer> CITY_COST =
             Map.of(ResourceCardType.ORE, 3, ResourceCardType.GRAIN, 2);
-    private static final int BANK_TRADE_RATE = 4;
-    private static final int GENERIC_HARBOR_TRADE_RATE = 3;
-    private static final int RESOURCE_HARBOR_TRADE_RATE = 2;
 
     private final Bank bank;
     private final GameBoard board;
@@ -728,39 +725,14 @@ public class GameSession {
     }
 
     private int requiredGiveAmount(HarborType harborType, ResourceCardType giveResource, PlayerColor color) {
-        if (harborType == HarborType.NONE) {
-            return BANK_TRADE_RATE;
-        }
-        if (!board.getHarbors(color).contains(harborType)) {
+        if (harborType != HarborType.NONE && !board.getHarbors(color).contains(harborType)) {
             throw new IllegalStateException(color + " does not have access to " + harborType);
         }
-        if (harborType == HarborType.GENERIC_THREE_FOR_ONE) {
-            return GENERIC_HARBOR_TRADE_RATE;
-        }
-        ResourceCardType expectedResource = expectedHarborResource(harborType);
-        if (giveResource != expectedResource) {
+        if (!harborType.accepts(giveResource)) {
             throw new IllegalArgumentException(
-                    harborType + " requires trading " + expectedResource + " (was " + giveResource + ")");
+                    harborType + " does not accept " + giveResource + " for trade");
         }
-        return RESOURCE_HARBOR_TRADE_RATE;
-    }
-
-    private ResourceCardType expectedHarborResource(HarborType harborType) {
-        switch (harborType) {
-            case LUMBER_TWO_FOR_ONE:
-                return ResourceCardType.LUMBER;
-            case BRICK_TWO_FOR_ONE:
-                return ResourceCardType.BRICK;
-            case WOOL_TWO_FOR_ONE:
-                return ResourceCardType.WOOL;
-            case GRAIN_TWO_FOR_ONE:
-                return ResourceCardType.GRAIN;
-            case ORE_TWO_FOR_ONE:
-                return ResourceCardType.ORE;
-            default:
-                throw new IllegalArgumentException(
-                        "Unexpected harbor type: " + harborType);
-        }
+        return harborType.getTradeRate();
     }
 
     private void validateTradeAvailability(
