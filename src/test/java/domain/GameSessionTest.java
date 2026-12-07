@@ -1347,6 +1347,20 @@ public class GameSessionTest {
                 game.getBankResourceCount(ResourceCardType.ORE));
     }
 
+    @Test
+    public void Trade_ThreeToOneGenericHarborWithSettlement_TransfersThreeToBankAndGivesOne() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.BRICK, 3);
+        game.getBoard().getNodes().get(1)
+                .placeBuilding(BuildingType.SETTLEMENT, PlayerColor.WHITE);
+
+        assertEquals(18, game.getBankResourceCount(ResourceCardType.WOOL));
+        game.trade(HarborType.GENERIC_THREE_FOR_ONE, ResourceCardType.BRICK, ResourceCardType.WOOL);
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.WOOL));
+        assertEquals(17, game.getBankResourceCount(ResourceCardType.WOOL));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
