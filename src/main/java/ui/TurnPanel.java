@@ -56,6 +56,7 @@ final class TurnPanel extends VBox {
     private final Button buyCard = new Button();
     private final Button viewCards = new Button();
     private final Label deckCount = new Label();
+    private final Button trade = new Button();
     private final TurnListener listener;
 
     TurnPanel(GameSession game, ResourceBundle messages, TurnListener listener) {
@@ -94,9 +95,11 @@ final class TurnPanel extends VBox {
         roll.setDefaultButton(true);
         roll.setStyle("-fx-background-color: #a51f24; -fx-text-fill: white; -fx-font-weight: bold;");
         roll.setOnAction(event -> rollDice());
+        trade.setText(messages.getString("trade.open"));
+        trade.setOnAction(event -> listener.openTradeDialog());
         endTurn.setText(messages.getString("turn.end"));
         endTurn.setOnAction(event -> endTurn());
-        return new HBox(SPACING, roll, endTurn);
+        return new HBox(SPACING, roll, trade, endTurn);
     }
 
     private VBox createBuildSection() {
@@ -172,6 +175,7 @@ final class TurnPanel extends VBox {
         buildButtons.values().forEach(button -> button.setDisable(!canSpend));
         buyCard.setDisable(!canSpend);
         viewCards.setDisable(pending);
+        trade.setDisable(!canSpend);
     }
 
     void showMessage(String text) {
@@ -208,6 +212,7 @@ final class TurnPanel extends VBox {
         endTurn.setDefaultButton(false);
         buildButtons.values().forEach(button -> button.setDisable(true));
         buildMessage.setText("");
+        trade.setDisable(true);
         refresh();
     }
 
@@ -323,6 +328,7 @@ final class TurnPanel extends VBox {
             buildButtons.values().forEach(button -> button.setDisable(true));
             buyCard.setDisable(true);
             viewCards.setDisable(true);
+            trade.setDisable(true);
         });
     }
 }
