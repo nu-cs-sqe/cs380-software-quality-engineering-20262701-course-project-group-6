@@ -304,6 +304,19 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @Test
+    void AcceptTrade_NullOffer_RejectsWithoutMutation() {
+        GameSession game = TradingGame.ready();
+        offer(game);
+        TradeOffer pending = game.getPendingTrade().orElseThrow();
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalArgumentException.class, () -> game.acceptTrade(PlayerColor.BLUE, null));
+
+        assertSame(pending, game.getPendingTrade().orElseThrow());
+        assertEquals(before, TradingGame.state(game));
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
