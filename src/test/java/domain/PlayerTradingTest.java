@@ -94,6 +94,19 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @Test
+    void OfferTrade_OneMoreThanHeld_RejectsWithoutMutation() {
+        GameSession game = TradingGame.ready();
+        TradingGame.setResource(game, PlayerColor.WHITE, ResourceCardType.BRICK, 2);
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalStateException.class, () -> game.offerTrade(PlayerColor.WHITE, PlayerColor.BLUE,
+                Map.of(ResourceCardType.BRICK, 3), Map.of(ResourceCardType.LUMBER, 1)));
+
+        assertTrue(game.getPendingTrade().isEmpty());
+        assertEquals(before, TradingGame.state(game));
+    }
+
     private static void offer(GameSession game) {
         game.offerTrade(PlayerColor.WHITE, PlayerColor.BLUE,
                 Map.of(ResourceCardType.BRICK, 1), Map.of(ResourceCardType.LUMBER, 1));

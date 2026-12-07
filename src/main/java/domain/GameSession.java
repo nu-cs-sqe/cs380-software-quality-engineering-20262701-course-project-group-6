@@ -309,10 +309,11 @@ public class GameSession {
     public void offerTrade(PlayerColor from, PlayerColor partner, Map<ResourceCardType, Integer> offered,
             Map<ResourceCardType, Integer> requested) {
         requireGameNotOver();
-        playerWhoRolled("offering a trade");
+        Player player = playerWhoRolled("offering a trade");
         requireTradeActor(from, getCurrentColor());
         playerFor(partner);
         TradeOffer offer = new TradeOffer(from, partner, offered, requested);
+        requireAffordable(player, offer.getOfferedResources(), "trade");
         pendingTrade = Optional.of(offer);
     }
 
