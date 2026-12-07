@@ -51,6 +51,9 @@ public class TradeOffer {
         Map<ResourceCardType, Integer> copy = new EnumMap<>(ResourceCardType.class);
         resources.forEach((type, amount) -> {
             ResourceArguments.requireType(type);
+            if (amount == null) {
+                throw new IllegalArgumentException("A quantity is required for " + type);
+            }
             copy.put(type, amount);
         });
         return Map.copyOf(copy);
