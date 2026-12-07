@@ -387,6 +387,22 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @Test
+    void AcceptTrade_LaterResourceUnavailable_RejectsEntireMultiResourceExchange() {
+        GameSession game = TradingGame.ready();
+        game.offerTrade(PlayerColor.WHITE, PlayerColor.BLUE,
+                Map.of(ResourceCardType.BRICK, 1, ResourceCardType.WOOL, 1),
+                Map.of(ResourceCardType.LUMBER, 1, ResourceCardType.GRAIN, 1));
+        TradeOffer pending = game.getPendingTrade().orElseThrow();
+        TradingGame.setResource(game, PlayerColor.BLUE, ResourceCardType.GRAIN, 0);
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalStateException.class, () -> game.acceptTrade(PlayerColor.BLUE, pending));
+
+        assertSame(pending, game.getPendingTrade().orElseThrow());
+        assertEquals(before, TradingGame.state(game));
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
