@@ -535,6 +535,25 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @Test
+    void OfferTrade_CancelThenRevise_RequiresFreshPartnerAcceptance() {
+        GameSession game = TradingGame.ready();
+        offer(game);
+        TradeOffer old = game.getPendingTrade().orElseThrow();
+        game.cancelTrade(PlayerColor.WHITE, old);
+        game.offerTrade(PlayerColor.WHITE, PlayerColor.BLUE,
+                Map.of(ResourceCardType.BRICK, 2), Map.of(ResourceCardType.LUMBER, 1));
+        TradeOffer revised = game.getPendingTrade().orElseThrow();
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalStateException.class, () -> game.acceptTrade(PlayerColor.BLUE, old));
+        assertSame(revised, game.getPendingTrade().orElseThrow());
+        assertEquals(before, TradingGame.state(game));
+        game.acceptTrade(PlayerColor.BLUE, revised);
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(2, game.getResourceCount(PlayerColor.BLUE, ResourceCardType.BRICK));
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
