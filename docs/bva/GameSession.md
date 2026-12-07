@@ -681,7 +681,7 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC334 | `CancelTrade(...)`: WHITE cancels a pending offer | Offer closes; hands and all other state unchanged | :white_check_mark: |
 | TC335 | `CancelTrade(...)`: UnauthorizedPlayer | IllegalStateException; exact pending offer and full state preserved | :white_check_mark: |
 | TC336 | `CancelTrade(...)`: NullActor | IllegalArgumentException; exact pending offer and full state preserved | :white_check_mark: |
-| TC337 | `CancelTrade(...)`: NullOffer | IllegalArgumentException; exact pending offer and full state preserved | :x: |
+| TC337 | `CancelTrade(...)`: NullOffer | IllegalArgumentException; exact pending offer and full state preserved | :white_check_mark: |
 | TC338 | `CancelTrade(...)`: Same offer is already closed | Repeated response and later acceptance throw without changing state | :x: |
 | TC339 | `OfferTrade(...)`: Old offer cancelled; different terms submitted to same partner | Old token cannot accept new terms; new token exchanges only revised quantities | :x: |
 | TC340 | `Trade(...)`: WHITE trades, builds a road, trades again, buys a card and ends turn | Both exchanges succeed; normal actions resume without consuming the turn | :x: |
