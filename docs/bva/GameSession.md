@@ -674,7 +674,7 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC327 | `AcceptTrade(...)`: BLUE has 2 LUMBER; requested amount is 3 | Proposal moves nothing; acceptance throws and preserves both hands | :white_check_mark: |
 | TC328 | `AcceptTrade(...)`: Offer includes two resource types; one becomes unavailable | No partial transfer of any earlier valid resource; pending offer retained | :white_check_mark: |
 | TC329 | `DeclineTrade(...)`: BLUE declines a pending offer | Offer closes; hands and all other state unchanged | :white_check_mark: |
-| TC330 | `DeclineTrade(...)`: UnauthorizedPlayer | IllegalStateException; exact pending offer and full state preserved | :x: |
+| TC330 | `DeclineTrade(...)`: UnauthorizedPlayer | IllegalStateException; exact pending offer and full state preserved | :white_check_mark: |
 | TC331 | `DeclineTrade(...)`: NullActor | IllegalArgumentException; exact pending offer and full state preserved | :x: |
 | TC332 | `DeclineTrade(...)`: NullOffer | IllegalArgumentException; exact pending offer and full state preserved | :x: |
 | TC333 | `DeclineTrade(...)`: Same offer is already closed | Repeated response and later acceptance throw without changing state | :x: |
