@@ -664,7 +664,7 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC317 | `NormalActions(...)`: Every normal roll/build/card/robber/end-turn action during an offer | All commands reject; pending offer and full state preserved | :white_check_mark: |
 | TC318 | `AcceptTrade(...)`: BLUE accepts WHITE offer of 1 BRICK for 1 LUMBER | Exact exchange, closed offer; bank/deck/others/pieces/points/turn unchanged | :white_check_mark: |
 | TC319 | `AcceptTrade(...)`: Exactly 2 BRICK + 1 WOOL exchanged for 1 LUMBER + 1 GRAIN | All agreed resources move; no resource is transferred twice | :white_check_mark: |
-| TC320 | `AcceptTrade(...)`: Offering player WHITE or third player ORANGE attempts acceptance | IllegalStateException; pending offer and both hands preserved | :x: |
+| TC320 | `AcceptTrade(...)`: Offering player WHITE or third player ORANGE attempts acceptance | IllegalStateException; pending offer and both hands preserved | :white_check_mark: |
 | TC321 | `AcceptTrade(...)`: NullResponder | IllegalArgumentException; original pending offer and all state preserved | :x: |
 | TC322 | `AcceptTrade(...)`: NullOffer | IllegalArgumentException; original pending offer and all state preserved | :x: |
 | TC323 | `AcceptTrade(...)`: Caller supplies terms that were never proposed | IllegalStateException; no cards move and no pending offer appears | :x: |
