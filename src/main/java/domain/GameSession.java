@@ -338,6 +338,12 @@ public class GameSession {
         pendingTrade = Optional.empty();
     }
 
+    public void cancelTrade(PlayerColor actor, TradeOffer offer) {
+        requirePendingTrade(offer);
+        requireTradeActor(actor, offer.getOfferingPlayer());
+        pendingTrade = Optional.empty();
+    }
+
     public Optional<TradeOffer> getPendingTrade() {
         return pendingTrade;
     }
