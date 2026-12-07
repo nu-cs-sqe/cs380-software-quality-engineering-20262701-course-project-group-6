@@ -720,6 +720,22 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @ParameterizedTest
+    @EnumSource(value = ResourceCardType.class, names = {"BRICK", "WOOL"})
+    void AcceptTrade_OneOfferedTypeDepleted_RejectsWholeExchange(ResourceCardType depleted) {
+        GameSession game = TradingGame.ready();
+        game.offerTrade(PlayerColor.WHITE, PlayerColor.BLUE,
+                Map.of(ResourceCardType.BRICK, 1, ResourceCardType.WOOL, 1), Map.of(ResourceCardType.LUMBER, 1));
+        TradeOffer pending = game.getPendingTrade().orElseThrow();
+        TradingGame.setResource(game, PlayerColor.WHITE, depleted, 0);
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalStateException.class, () -> game.acceptTrade(PlayerColor.BLUE, pending));
+
+        assertSame(pending, game.getPendingTrade().orElseThrow());
+        assertEquals(before, TradingGame.state(game));
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
