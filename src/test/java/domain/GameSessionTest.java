@@ -1447,6 +1447,17 @@ public class GameSessionTest {
         assertEquals(bankBefore, bankSupply(game));
     }
 
+    @Test
+    public void Trade_OneAboveRate_LeavesExcessCardWithPlayer() {
+        GameSession game = readySessionWithResource(
+                PlayerColor.WHITE, ResourceCardType.LUMBER, 5);
+
+        game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE);
+
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
