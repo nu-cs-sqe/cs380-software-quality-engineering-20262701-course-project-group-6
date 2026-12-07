@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -207,6 +208,19 @@ class PlayerTradingTest {
         assertThrows(IllegalStateException.class, () -> offer(game));
 
         assertTrue(game.getPendingTrade().isEmpty());
+        assertEquals(before, TradingGame.state(game));
+    }
+
+    @Test
+    void OfferTrade_AnotherOfferPending_PreservesOriginalOffer() {
+        GameSession game = TradingGame.ready();
+        offer(game);
+        TradeOffer first = game.getPendingTrade().orElseThrow();
+        List<Object> before = TradingGame.state(game);
+
+        assertThrows(IllegalStateException.class, () -> offer(game));
+
+        assertSame(first, game.getPendingTrade().orElseThrow());
         assertEquals(before, TradingGame.state(game));
     }
 

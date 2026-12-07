@@ -595,6 +595,9 @@ public class GameSession {
     }
 
     private void requireNoPendingAction(String action) {
+        if (pendingTrade.isPresent()) {
+            throw new IllegalStateException(getCurrentColor() + " must close the player trade before " + action);
+        }
         if (robberStep != RobberStep.NONE) {
             throw new IllegalStateException(getCurrentColor() + " must finish with the robber before " + action);
         }

@@ -660,7 +660,7 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC313 | `OfferTrade(...)`: DISCARD, MOVE or STEAL required after a seven | IllegalStateException; required robber step and state unchanged | :white_check_mark: |
 | TC314 | `OfferTrade(...)`: Mature Road Building card played; two free roads remain | IllegalStateException; free-road placement stays pending | :white_check_mark: |
 | TC315 | `OfferTrade(...)`: WHITE has reached ten points | IllegalStateException; winner, resources and deck unchanged | :white_check_mark: |
-| TC316 | `OfferTrade(...)`: A valid offer is already pending; attempt another | IllegalStateException; original offer identity and all state preserved | :x: |
+| TC316 | `OfferTrade(...)`: A valid offer is already pending; attempt another | IllegalStateException; original offer identity and all state preserved | :white_check_mark: |
 | TC317 | `NormalActions(...)`: Every normal roll/build/card/robber/end-turn action during an offer | All commands reject; pending offer and full state preserved | :x: |
 | TC318 | `AcceptTrade(...)`: BLUE accepts WHITE offer of 1 BRICK for 1 LUMBER | Exact exchange, closed offer; bank/deck/others/pieces/points/turn unchanged | :x: |
 | TC319 | `AcceptTrade(...)`: Exactly 2 BRICK + 1 WOOL exchanged for 1 LUMBER + 1 GRAIN | All agreed resources move; no resource is transferred twice | :x: |
