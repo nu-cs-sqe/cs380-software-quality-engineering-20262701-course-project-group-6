@@ -1518,6 +1518,21 @@ public class GameSessionTest {
         assertEquals(bankBefore, bankSupply(game));
     }
 
+    @Test
+    public void Trade_BankHasZeroRequestedResource_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.LUMBER, 4);
+        int allOre = game.getBankResourceCount(ResourceCardType.ORE);
+        game.getBank().withdrawResource(ResourceCardType.ORE, allOre);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
