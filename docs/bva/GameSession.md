@@ -694,4 +694,4 @@ excludes development cards. UI zeroes mean omitted entries, while a domain entry
 | TC347 | `acceptTrade(...)`: BeforeRolling; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
 | TC348 | `acceptTrade(...)`: RobberPending; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
 | TC349 | `acceptTrade(...)`: FreeRoadsPending; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
-| TC350 | `acceptTrade(...)`: AfterWinner; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :x: |
+| TC350 | `acceptTrade(...)`: AfterWinner; a response is attempted in an ineligible turn | IllegalStateException with the turn-state reason; no transfer or pending offer | :white_check_mark: |
