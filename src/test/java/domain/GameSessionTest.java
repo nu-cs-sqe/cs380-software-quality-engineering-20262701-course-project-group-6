@@ -1405,6 +1405,20 @@ public class GameSessionTest {
         assertEquals(16, game.getBankResourceCount(ResourceCardType.BRICK));
     }
 
+    @Test
+    public void Trade_TwoToOneBrickHarbor_TransfersTwoBrickAndGivesOneWool() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.BRICK, 2);
+        game.getBoard().getNodes().get(38)
+                .placeBuilding(BuildingType.SETTLEMENT, PlayerColor.WHITE);
+
+        game.trade(HarborType.BRICK_TWO_FOR_ONE, ResourceCardType.BRICK, ResourceCardType.WOOL);
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.WOOL));
+        assertEquals(18, game.getBankResourceCount(ResourceCardType.BRICK));
+        assertEquals(17, game.getBankResourceCount(ResourceCardType.WOOL));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
