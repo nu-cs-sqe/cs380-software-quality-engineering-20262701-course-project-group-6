@@ -1577,6 +1577,25 @@ public class GameSessionTest {
         assertEquals(bankBefore, bankSupply(game));
     }
 
+    @Test
+    public void Trade_PendingFreeRoads_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = startedThreePlayerGame(diceRolling(2, 2));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        giveCardFromBank(game, white, ResourceCardType.LUMBER, 4);
+        white.collectDevCard(DevCardType.ROAD_BUILDING);
+        white.endTurn();
+        game.playRoadBuilding();
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
