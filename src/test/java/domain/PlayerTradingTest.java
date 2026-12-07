@@ -616,6 +616,20 @@ class PlayerTradingTest {
         assertEquals(before, TradingGame.state(game));
     }
 
+    @Test
+    void Trade_FourPlayerGame_CanTradeWithRed() {
+        GameSession game = TradingGame.fourPlayers();
+        game.offerTrade(PlayerColor.WHITE, PlayerColor.RED,
+                Map.of(ResourceCardType.BRICK, 1), Map.of(ResourceCardType.GRAIN, 1));
+
+        game.acceptTrade(PlayerColor.RED, game.getPendingTrade().orElseThrow());
+
+        assertEquals(1, game.getResourceCount(PlayerColor.RED, ResourceCardType.BRICK));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));
+        assertEquals(PlayerColor.WHITE, game.getCurrentColor());
+        assertTrue(game.getPendingTrade().isEmpty());
+    }
+
     private static List<Consumer<GameSession>> normalActions() {
         return List.of(GameSession::rollDice, GameSession::endTurn, GameSession::buyDevelopmentCard,
                 GameSession::playKnight, GameSession::playRoadBuilding,
