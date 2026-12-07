@@ -124,6 +124,13 @@ class TradeOfferTest {
                 () -> offer(Map.of(ResourceCardType.BRICK, amount), Map.of(ResourceCardType.LUMBER, 1)));
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {-1, Integer.MIN_VALUE})
+    void Constructor_NegativeRequestedQuantity_ThrowsIllegalArgumentException(int amount) {
+        assertThrows(IllegalArgumentException.class,
+                () -> offer(Map.of(ResourceCardType.BRICK, 1), Map.of(ResourceCardType.LUMBER, amount)));
+    }
+
     private static TradeOffer offer(Map<ResourceCardType, Integer> give, Map<ResourceCardType, Integer> receive) {
         return new TradeOffer(PlayerColor.WHITE, PlayerColor.BLUE, give, receive);
     }
