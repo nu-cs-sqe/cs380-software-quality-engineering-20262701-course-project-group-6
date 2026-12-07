@@ -1486,6 +1486,21 @@ public class GameSessionTest {
         assertEquals(bankBefore, bankSupply(game));
     }
 
+    @Test
+    public void Trade_WrongResourceForTwoToOneHarbor_ThrowsIllegalArgumentExceptionWithoutMutatingState() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.LUMBER, 2);
+        game.getBoard().getNodes().get(3)
+                .placeBuilding(BuildingType.SETTLEMENT, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> game.trade(HarborType.GRAIN_TWO_FOR_ONE, ResourceCardType.LUMBER, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }

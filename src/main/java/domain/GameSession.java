@@ -735,7 +735,30 @@ public class GameSession {
         if (harborType == HarborType.GENERIC_THREE_FOR_ONE) {
             return GENERIC_HARBOR_TRADE_RATE;
         }
+        ResourceCardType expectedResource = expectedHarborResource(harborType);
+        if (giveResource != expectedResource) {
+            throw new IllegalArgumentException(
+                    harborType + " requires trading " + expectedResource + " (was " + giveResource + ")");
+        }
         return RESOURCE_HARBOR_TRADE_RATE;
+    }
+
+    private ResourceCardType expectedHarborResource(HarborType harborType) {
+        switch (harborType) {
+            case LUMBER_TWO_FOR_ONE:
+                return ResourceCardType.LUMBER;
+            case BRICK_TWO_FOR_ONE:
+                return ResourceCardType.BRICK;
+            case WOOL_TWO_FOR_ONE:
+                return ResourceCardType.WOOL;
+            case GRAIN_TWO_FOR_ONE:
+                return ResourceCardType.GRAIN;
+            case ORE_TWO_FOR_ONE:
+                return ResourceCardType.ORE;
+            default:
+                throw new IllegalArgumentException(
+                        "Unexpected harbor type: " + harborType);
+        }
     }
 
     private void validateTradeAvailability(
