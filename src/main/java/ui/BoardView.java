@@ -2,6 +2,7 @@ package ui;
 
 import domain.GameSession;
 import domain.DevCardType;
+import domain.HarborType;
 import domain.PlayerColor;
 import domain.ResourceCardType;
 import domain.RobberStep;
@@ -103,6 +104,28 @@ final class BoardView extends BorderPane implements TurnListener {
         trade.initOwner(getScene().getWindow());
         trade.showAndWait();
         turnPanel.refresh();
+    }
+
+    @Override
+    public void openTradeDialog() {
+        boardMap.clearSpots();
+        TradeDialog dialog = new TradeDialog(game, messages, this::executeTrade);
+        dialog.initOwner(getScene().getWindow());
+        dialog.showAndWait();
+    }
+
+    private void executeTrade(HarborType harborType, ResourceCardType giveResource, ResourceCardType receiveResource) {
+        PlayerColor trader = game.getCurrentColor();
+        try {
+            game.trade(harborType, giveResource, receiveResource);
+            turnPanel.showMessage(MessageFormat.format(messages.getString("trade.completed"),
+                    colorName(trader), harborType.getTradeRate(),
+                    messages.getString("resource." + giveResource.name()),
+                    messages.getString("resource." + receiveResource.name())));
+            turnPanel.refresh();
+        } catch (IllegalArgumentException | IllegalStateException error) {
+            turnPanel.showMessage(messages.getString("trade.failed"));
+        }
     }
 
     private void playDevelopmentCard(DevCardType card) {

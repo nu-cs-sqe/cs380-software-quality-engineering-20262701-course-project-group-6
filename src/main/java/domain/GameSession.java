@@ -471,6 +471,18 @@ public class GameSession {
         robberStep = RobberStep.NONE;
     }
 
+    public void trade(HarborType harborType, ResourceCardType giveResource, ResourceCardType receiveResource) {
+        requireGameNotOver();
+        Player player = playerWhoRolled("trading");
+        validateTradeArguments(harborType, giveResource, receiveResource);
+        int giveAmount = requiredGiveAmount(harborType, giveResource, player.getColor());
+        validateTradeAvailability(player, giveResource, giveAmount, receiveResource);
+        player.useResource(giveResource, giveAmount);
+        bank.depositResource(giveResource, giveAmount);
+        bank.withdrawResource(receiveResource, 1);
+        player.collectResource(receiveResource, 1);
+    }
+
     public Set<PlayerColor> getStealTargets() {
         return Set.copyOf(stealTargets);
     }
@@ -808,4 +820,48 @@ public class GameSession {
             to.collectResource(type, amount);
         });
     }
+
+    private int requiredGiveAmount(HarborType harborType, ResourceCardType giveResource, PlayerColor color) {
+        if (harborType != HarborType.NONE && !board.getHarbors(color).contains(harborType)) {
+            throw new IllegalStateException(color + " does not have access to " + harborType);
+        }
+        if (!harborType.accepts(giveResource)) {
+            throw new IllegalArgumentException(
+                    harborType + " does not accept " + giveResource + " for trade");
+        }
+        return harborType.getTradeRate();
+    }
+
+    private void validateTradeAvailability(
+            Player player,
+            ResourceCardType giveResource,
+            int giveAmount,
+            ResourceCardType receiveResource) {
+        int held = player.getResourceCount(giveResource);
+        if (held < giveAmount) {
+            throw new IllegalStateException(
+                    player.getColor() + " has " + held + " " + giveResource + " but needs " + giveAmount);
+        }
+        if (bank.getResourceCount(receiveResource) <= 0) {
+            throw new IllegalStateException("Bank has no " + receiveResource + " available to trade");
+        }
+    }
+
+    private void validateTradeArguments(
+            HarborType harborType, ResourceCardType giveResource, ResourceCardType receiveResource) {
+        if (harborType == null) {
+            throw new IllegalArgumentException("Harbor type is required");
+        }
+        if (giveResource == null) {
+            throw new IllegalArgumentException("Give resource type is required");
+        }
+        if (receiveResource == null) {
+            throw new IllegalArgumentException("Receive resource type is required");
+        }
+        if (giveResource == receiveResource) {
+            throw new IllegalArgumentException(
+                    "Cannot trade " + giveResource + " for the same resource");
+        }
+    }
+
 }
