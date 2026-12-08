@@ -614,7 +614,7 @@ The mode-selecting constructors use `(playerCount, setupMode, random)` and
 
 `trade(HarborType harborType, ResourceCardType giveResource, ResourceCardType receiveResource)` executes a 4:1 bank
 trade (`HarborType.NONE`), a 3:1 generic harbor trade (`HarborType.GENERIC_THREE_FOR_ONE`), or a 2:1 resource
-harbor trade (`*_TWO_FOR_ONE`) for the current player[cite: 1, 6].
+harbor trade (`*_TWO_FOR_ONE`) for the current player.
 
 ### Steps 2–3: Catalog types and boundary values
 
@@ -623,7 +623,7 @@ harbor trade (`*_TWO_FOR_ONE`) for the current player[cite: 1, 6].
 | Input / state | Interval | LOW − 1 | LOW | HIGH | HIGH + 1 |
 |---|---|---|---|---|---|
 | offered cards vs. rate `R` (`4`, `3`, `2`) | `[R, ...]` | `R - 1` → TC183 (throws, unchanged) | `R` → TC176, TC177, TC178–TC182 (exact cost) | — | `R + 1` → TC184 (keeps remainder) |
-| requested resource in bank | `[1, 19]` | `0` → TC189 (throws, unchanged) | `1` → TC176 | `19` → TC176 | — |
+| requested resource in bank | `[1, ...]` | `0` → TC189 (throws, unchanged) | `≥ 1` (normal bank supply) → TC176 | — | — |
 
 #### Cases
 
@@ -640,7 +640,7 @@ harbor trade (`*_TWO_FOR_ONE`) for the current player[cite: 1, 6].
 |      | State of the System | Expected output | Implemented? |
 |------|---------------------|-----------------|--------------|
 | TC176 | Rolled, no pending robber/free road, no winner, `harborType = NONE`, active player has 4 `LUMBER`, bank has `ORE` | 4 `LUMBER` deposited to bank, 1 `ORE` withdrawn from bank to active player | :white_check_mark: |
-| TC177 | Active player has settlement on `GENERIC_THREE_FOR_ONE` node `0`, `harborType = GENERIC_THREE_FOR_ONE`, 3 `BRICK`, bank has `WOOL` | 3 `BRICK` deposited to bank, 1 `WOOL` withdrawn from bank to active player | :white_check_mark: |
+| TC177 | Active player has settlement on `GENERIC_THREE_FOR_ONE` node `1`, `harborType = GENERIC_THREE_FOR_ONE`, 3 `BRICK`, bank has `WOOL` | 3 `BRICK` deposited to bank, 1 `WOOL` withdrawn from bank to active player | :white_check_mark: |
 | TC178 | Active player has settlement on `GRAIN_TWO_FOR_ONE` node `3`, `harborType = GRAIN_TWO_FOR_ONE`, 2 `GRAIN`, bank has `ORE` | 2 `GRAIN` deposited to bank, 1 `ORE` withdrawn from bank to active player | :white_check_mark: |
 | TC179 | Active player has city on `ORE_TWO_FOR_ONE` node `14`, `harborType = ORE_TWO_FOR_ONE`, 2 `ORE`, bank has `GRAIN` | 2 `ORE` deposited to bank, 1 `GRAIN` withdrawn from bank to active player | :white_check_mark: |
 | TC180 | Active player has settlement on `LUMBER_TWO_FOR_ONE` node `17`, `harborType = LUMBER_TWO_FOR_ONE`, 2 `LUMBER`, bank has `BRICK` | 2 `LUMBER` deposited to bank, 1 `BRICK` withdrawn from bank to active player | :white_check_mark: |
