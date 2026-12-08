@@ -1,5 +1,6 @@
 package domain;
 
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -13,11 +14,11 @@ public enum HarborType {
     ORE_TWO_FOR_ONE(2, EnumSet.of(ResourceCardType.ORE));
 
     private final int tradeRate;
-    private final Set<ResourceCardType> acceptedResources;
+    private final EnumSet<ResourceCardType> acceptedResources;
 
     HarborType(int tradeRate, EnumSet<ResourceCardType> acceptedResources) {
         this.tradeRate = tradeRate;
-        this.acceptedResources = Set.copyOf(acceptedResources);
+        this.acceptedResources = EnumSet.copyOf(acceptedResources);
     }
 
     public int getTradeRate() {
@@ -29,6 +30,6 @@ public enum HarborType {
     }
 
     public Set<ResourceCardType> getAcceptedResources() {
-        return Set.copyOf(acceptedResources);
+        return Collections.unmodifiableSet(acceptedResources);
     }
 }
