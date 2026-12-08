@@ -13,8 +13,17 @@
 
 ## Exceptions
 ### Code Coverage
-N/A
+- The `ui` package (View classes and `Main`) is excluded from coverage and mutation testing.
+- PIT shows 1152 of 1154 lines covered. The 2 missed lines are the private constructor in `ResourceArguments`,
+  which only exists so the class can't be created. JaCoCo ignores it and reports 100% branch coverage.
+
 ### Mutation Testing
-N/A
+- No equivalent mutants. All mutants are killed.
+
 ### Others
-N/A
+- 3 or 4 players only, on the fixed beginner board (no random board).
+- Instead of the oldest player going first, players roll dice and the highest roller picks a color first. The pick
+  order is the turn order.
+- Two setup modes: beginner (the rulebook's starting pieces) and manual placement.
+- In `docs/bva/GameSession.md`, test IDs jump from TC194 to TC300 because Stories 9 and 10 were built at the same
+  time.
