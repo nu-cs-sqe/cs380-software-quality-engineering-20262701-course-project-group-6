@@ -32,6 +32,7 @@ class GameBoardTest {
     private static final int GRAIN_HARBOR_NODE = 3;
     private static final int ORE_HARBOR_NODE = 14;
     private static final int LUMBER_HARBOR_NODE = 17;
+    private static final int WOOL_HARBOR_NODE = 45;
     private static final int DESERT_ADJACENT_NODE = 33;
     private static final int WHITE_STAR_NODE = 19;
     private static final int THREE_FOR_ONE_SOUTH_NODE = 50;
@@ -708,6 +709,60 @@ class GameBoardTest {
 
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> gameBoard.getLongestRoadLength(null));
+
+        assertEquals("Player color is required", exception.getMessage());
+    }
+
+    @Test
+    void GetHarbors_SettlementsOnNonHarborNodes_ReturnsEmptySet() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forThreePlayers());
+
+        assertEquals(Set.of(), gameBoard.getHarbors(RED));
+    }
+
+    @Test
+    void GetHarbors_SettlementOnGrainHarbor_ReturnsGrainTwoForOne() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forThreePlayers());
+        gameBoard.getNodes().get(GRAIN_HARBOR_NODE).placeBuilding(BuildingType.SETTLEMENT, RED);
+
+        assertEquals(Set.of(HarborType.GRAIN_TWO_FOR_ONE), gameBoard.getHarbors(RED));
+    }
+
+    @Test
+    void GetHarbors_CityOnOreHarbor_ReturnsOreTwoForOne() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forThreePlayers());
+        gameBoard.getNodes().get(ORE_HARBOR_NODE).placeBuilding(BuildingType.CITY, RED);
+
+        assertEquals(Set.of(HarborType.ORE_TWO_FOR_ONE), gameBoard.getHarbors(RED));
+    }
+
+    @Test
+    void GetHarbors_MultipleMatchingAndGenericHarbors_ReturnsDistinctHarborsAndUnmodifiableSet() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forThreePlayers());
+        gameBoard.getNodes().get(GRAIN_HARBOR_NODE).placeBuilding(BuildingType.SETTLEMENT, RED);
+        gameBoard.getNodes().get(THREE_FOR_ONE_SOUTH_NODE).placeBuilding(BuildingType.SETTLEMENT, RED);
+        gameBoard.getNodes().get(TOP_LEFT_NODE).placeBuilding(BuildingType.SETTLEMENT, RED);
+
+        Set<HarborType> harbors = gameBoard.getHarbors(RED);
+
+        assertEquals(Set.of(HarborType.GRAIN_TWO_FOR_ONE, HarborType.GENERIC_THREE_FOR_ONE), harbors);
+        assertThrows(UnsupportedOperationException.class, () -> harbors.add(HarborType.ORE_TWO_FOR_ONE));
+    }
+
+    @Test
+    void GetHarbors_OpponentBuildingOnHarbor_DoesNotGrantAccessToOtherColor() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forThreePlayers());
+        gameBoard.getNodes().get(WOOL_HARBOR_NODE).placeBuilding(BuildingType.SETTLEMENT, BLUE);
+
+        assertEquals(Set.of(), gameBoard.getHarbors(RED));
+    }
+
+    @Test
+    void GetHarbors_NullColor_ThrowsIllegalArgumentException() {
+        GameBoard gameBoard = new GameBoard(new BeginnerLayout(), BeginnerPlacements.forFourPlayers());
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> gameBoard.getHarbors(null));
 
         assertEquals("Player color is required", exception.getMessage());
     }

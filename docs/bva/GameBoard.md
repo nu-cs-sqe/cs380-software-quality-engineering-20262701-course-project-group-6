@@ -345,3 +345,29 @@ own settlement. The second settlement becomes the resource star; a third initial
 | TC88 | `placeSetupRoad(edgeId, settlementId, color)`: Null setup-road color | Setup road rejects a null color without mutation | :white_check_mark: |
 | TC89 | `placeSetupRoad(edgeId, settlementId, color)`: Specified settlement ID -1 or 54 | Setup road rejects settlement IDs -1 and 54 without mutation | :white_check_mark: |
 | TC90 | `getLongestRoadLength(color)`: Empty board, before any player has placed a road | 0 for every PlayerColor; empty board remains unchanged | :white_check_mark: |
+
+
+## Story 9: Harbor access
+
+`getHarbors(PlayerColor color)` returns the set of distinct `HarborType` values (excluding `HarborType.NONE`) for which
+`color` has a settlement or city on at least one `Node` on the board.
+
+### Steps 2–3: Catalog types and boundary values
+
+| Input / state | Catalog type | Values tested |
+|---|---|---|
+| `color` | Pointer | `null` → TC96 (throws); valid `PlayerColor` → TC91–TC95 |
+| harbor count for player | Interval / Count | 0 harbors (Only `NONE` node) → TC91; 1 harbor → TC92, TC93; multiple harbors → TC94 |
+| building type on harbor node | Cases | settlement → TC92; city → TC93 |
+| duplicate / opponent harbor nodes | Cases | 2 nodes with same harbor type → TC94; opponent building on harbor node → TC95 |
+
+### Method under test: `getHarbors(PlayerColor color)`
+
+|      | State of the System | Expected output | Implemented? |
+|------|---------------------|-----------------|--------------|
+| TC91 | Board generated with `BeginnerPlacements.forThreePlayers()`, `color` = `PlayerColor.RED` (settlements on non-harbor nodes) | Empty set (`HarborType.NONE` excluded) | :white_check_mark: |
+| TC92 | `RED` places a settlement on grain harbor node `3` (`GRAIN_TWO_FOR_ONE`) | `{GRAIN_TWO_FOR_ONE}` | :white_check_mark: |
+| TC93 | `RED` places a city on ore harbor node `14` (`ORE_TWO_FOR_ONE`) | `{ORE_TWO_FOR_ONE}` | :white_check_mark: |
+| TC94 | `RED` has settlements on `GRAIN_TWO_FOR_ONE` node (`3`) and two `GENERIC_THREE_FOR_ONE` nodes (`0` and `50`) | `{GRAIN_TWO_FOR_ONE, GENERIC_THREE_FOR_ONE}` (no duplicates, returned set is unmodifiable) | :white_check_mark: |
+| TC95 | `BLUE` has a settlement on wool harbor node `45` (`WOOL_TWO_FOR_ONE`); query `getHarbors(RED)` | Empty set (opponent building does not grant `RED` access) | :white_check_mark: |
+| TC96 | `color` = `null` | `IllegalArgumentException` with message `"Player color is required"` | :white_check_mark: |
