@@ -50,6 +50,7 @@ v               v              v                            v
 Runs one game: sets up the bank and the beginner board (Story 1), lets the players roll for starting order and pick
 colors (Story 2), and then runs turns, resource production, building, and the robber (Stories 3–5).
 Story 6 adds development-card purchases and effects. Story 7 tracks awards and winning. Story 8 adds manual setup.
+Story 10 adds negotiated resource exchanges between the current player and one partner.
 
 * **Responsibilities:**
   * Accept only 3 or 4 players. Create the `Bank` and a fixed-layout `GameBoard`. Beginner mode applies
@@ -75,6 +76,7 @@ Story 6 adds development-card purchases and effects. Story 7 tracks awards and w
   * `private final SetupMode setupMode` (`BEGINNER` or `MANUAL`)
   * `private int setupPairsPlaced` (0 through twice the player count)
   * `private OptionalInt setupSettlement` (the settlement waiting for its attached road)
+  * `private Optional<TradeOffer> pendingTrade` (one immutable proposal awaiting a partner response)
 * **Key Methods:**
   * `public GameSession(int playerCount, Random random)`: `IllegalArgumentException` unless `playerCount` is 3 or 4,
     or if `random` is `null`. The same `Random` shuffles the deck and rolls the dice, so tests can stub it.
@@ -107,7 +109,7 @@ Story 6 adds development-card purchases and effects. Story 7 tracks awards and w
   * `public void endTurn()` (Story 3): only after rolling; passes the turn to the next color in turn order, wrapping
     after the last one. `IllegalStateException` while players are still picking or if this player has not rolled.
     Story 6 also calls `Player.endTurn()` to mature new cards and reset the play limit. Pending robber or free-road
-    actions must finish before ending the turn.
+    actions and any player trade offer must finish before ending the turn.
   * `public DevCardType buyDevelopmentCard()` (Story 6): after rolling and resolving pending actions, pay one ore,
     wool, and grain to the bank and receive the deck's top card. Unaffordable/empty-deck purchases change nothing.
   * `public void playKnight()`: consume a playable Knight and enter the robber's MOVE step directly, without
@@ -125,6 +127,23 @@ Story 6 adds development-card purchases and effects. Story 7 tracks awards and w
     `Player` enforces card age and one play per turn. Played cards never return to the deck.
   * `getPublicVictoryPointCount(color)` excludes hidden Victory Point cards. `getVictoryPointCount(color)`
     includes them immediately, for the private hand and the later win check.
+
+  * `public void offerTrade(PlayerColor from, PlayerColor partner, Map<ResourceCardType, Integer> offered,
+    Map<ResourceCardType, Integer> requested)`: current player only, after rolling and resolving required actions.
+    Validates players, terms and the offering hand, then stores an offer without moving cards.
+  * `public Optional<TradeOffer> getPendingTrade()`: the immutable pending proposal, or empty when none exists.
+  * `public void acceptTrade(PlayerColor partner, TradeOffer offer)`: selected partner only, using the exact pending
+    identity. Rechecks turn eligibility and both complete hands before either transfer; closes a successful offer.
+  * `public void declineTrade(PlayerColor actor, TradeOffer offer)`: selected partner closes the offer with no transfer.
+  * `public void cancelTrade(PlayerColor actor, TradeOffer offer)`: offering player closes it with no transfer.
+    Closing is still possible after an unaffordable acceptance. Every closed identity becomes unusable.
+
+* **`TradeOffer`:** immutable players and two resource maps for one proposal. Different instances represent separate
+  offers, even with identical terms. `getOfferingPlayer()`, `getTradingPartner()`, `getOfferedResources()` and
+  `getRequestedResources()` expose the exact terms using defensive immutable map copies. The four-argument
+  constructor rejects null/same players, null/empty maps, null entries, nonpositive quantities, and types appearing
+  on both sides. Integer quantities and `ResourceCardType` exclude fractional and development-card offers.
+  Maps are never summed, including for very large quantities; `GameSession` compares each count with actual holdings.
 
 * **`StartingRollOff`:** rolls for starting order with an injected `Random`, through `Dice`.
   * `public StartingRollOff(Random random)`: `IllegalArgumentException` if `random` is `null`.
@@ -331,6 +350,29 @@ and requires two available cards for duplicate choices. Confirm performs the eff
 close do not consume a card. All new text comes from the English/Spanish bundles with locale-specific formatting.
 Desktop validation steps, including the shared mandatory-discard regression, are in
 [`docs/testing/development-cards.md`](../testing/development-cards.md).
+
+#### Story 10: Player-to-player trading
+
+`TurnPanel` has a separate **Trade with player** action through `TurnListener.tradeWithPlayer()` and `BoardView`.
+`PlayerTradeDialog` lets the current player choose another participating color and whole-number quantities for
+all five resources. Zero-valued controls are omitted from the submitted maps. The preview shows only proposed
+cards, and each side must be nonempty with different types on the two sides. Resource stocks never populate or
+limit controls in a way that exposes another player's remaining hand.
+
+Submitting replaces the editor with a translated handoff to the selected partner and the exact two-way terms.
+Accept transfers the whole exchange once, Decline moves nothing, and Cancel belongs to the offering player.
+Escape and window close cancel the pending proposal through the same domain command. Failed acceptance leaves
+an error and the response controls available for retry or cancellation. Closing refreshes resource totals and
+restores normal turn controls. Multiple trades may occur between builds or purchases on the same turn.
+
+`GameSession.requireNoPendingAction` also blocks commands during a player offer; new harbor/bank trading must use
+that shared guard. Player trades use the existing Player collection/use methods directly, without changing the
+bank, development deck, other players, pieces, points or current turn. Story 9 keeps its own bank/harbor dialog;
+shared turn controls and translation additions need to be retained when merging both features.
+
+BVA is in `TradeOffer.md` TC1–TC20 and `GameSession.md` TC300–TC352. Each case has an individual test commit.
+F10 exercises complete exchanges and offer closing through real collaborators. Desktop checks are documented in
+[`docs/testing/player-trading.md`](../testing/player-trading.md).
 
 ### 3.5 Language support (i18n)
 The player picks a language on the home screen. Adding a language needs no Java changes (issue #15).
