@@ -25,7 +25,7 @@ public enum HarborType {
     }
 
     public boolean accepts(ResourceCardType resource) {
-        return resource != null && acceptedResources.contains(resource);
+        return acceptedResources.contains(resource);
     }
 
     public Set<ResourceCardType> getAcceptedResources() {
