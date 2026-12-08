@@ -11,5 +11,7 @@ interface TurnListener {
 
     void viewDevelopmentCards();
 
+    void tradeWithPlayer();
+
     void openTradeDialog();
 }

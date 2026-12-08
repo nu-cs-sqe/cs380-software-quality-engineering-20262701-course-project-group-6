@@ -51,6 +51,7 @@ public class GameSession {
     private Optional<PlayerColor> longestRoadHolder = Optional.empty();
     private Optional<PlayerColor> largestArmyHolder = Optional.empty();
     private PlayerColor winner;
+    private Optional<TradeOffer> pendingTrade = Optional.empty();
 
     public GameSession(int playerCount, Random random) {
         this(playerCount, random, diceFor(random));
@@ -300,9 +301,71 @@ public class GameSession {
     private void transferAll(Player from, Player to, ResourceCardType type) {
         int amount = from.getResourceCount(type);
         if (amount > 0) {
-            from.useResource(type, amount);
-            to.collectResource(type, amount);
+            transferResources(from, to, Map.of(type, amount));
         }
+    }
+
+    /**
+     * Proposes terms without moving cards; other turn commands wait for the offer to close.
+     * @throws IllegalArgumentException if a player or the resource terms are invalid
+     * @throws IllegalStateException if trading is unavailable, the actor is inactive, or cannot pay
+     */
+    public void offerTrade(PlayerColor from, PlayerColor partner, Map<ResourceCardType, Integer> offered,
+            Map<ResourceCardType, Integer> requested) {
+        requireGameNotOver();
+        Player player = playerWhoRolled("offering a trade");
+        requireTradeActor(from, getCurrentColor());
+        playerFor(partner);
+        TradeOffer offer = new TradeOffer(from, partner, offered, requested);
+        requireAffordable(player, offer.getOfferedResources(), "trade");
+        pendingTrade = Optional.of(offer);
+    }
+
+    /**
+     * Exchanges this exact pending proposal once, after checking both complete hands.
+     * @throws IllegalArgumentException if the partner or offer is null
+     * @throws IllegalStateException if trading is unavailable, unauthorized, closed, or unaffordable
+     */
+    public void acceptTrade(PlayerColor partner, TradeOffer offer) {
+        requireGameNotOver();
+        requireRolled("accepting a trade");
+        requireResolvedEffects("accepting a trade");
+        requirePendingTrade(offer);
+        requireTradeActor(partner, offer.getTradingPartner());
+        Player from = playerFor(offer.getOfferingPlayer());
+        Player to = playerFor(partner);
+        requireAffordable(from, offer.getOfferedResources(), "trade");
+        requireAffordable(to, offer.getRequestedResources(), "trade");
+        transferResources(from, to, offer.getOfferedResources());
+        transferResources(to, from, offer.getRequestedResources());
+        pendingTrade = Optional.empty();
+    }
+
+    /**
+     * Lets the selected partner close this exact proposal without moving cards.
+     * @throws IllegalArgumentException if the actor or offer is null
+     * @throws IllegalStateException if the actor is unauthorized or the offer is no longer pending
+     */
+    public void declineTrade(PlayerColor actor, TradeOffer offer) {
+        requirePendingTrade(offer);
+        requireTradeActor(actor, offer.getTradingPartner());
+        pendingTrade = Optional.empty();
+    }
+
+    /**
+     * Lets the offering player close this exact proposal, including after a rejected acceptance.
+     * @throws IllegalArgumentException if the actor or offer is null
+     * @throws IllegalStateException if the actor is unauthorized or the offer is no longer pending
+     */
+    public void cancelTrade(PlayerColor actor, TradeOffer offer) {
+        requirePendingTrade(offer);
+        requireTradeActor(actor, offer.getOfferingPlayer());
+        pendingTrade = Optional.empty();
+    }
+
+    /** Returns the exact pending instance to retain when responding, or empty when there is no offer. */
+    public Optional<TradeOffer> getPendingTrade() {
+        return pendingTrade;
     }
 
     public int getDevelopmentCardsRemaining() {
@@ -578,9 +641,7 @@ public class GameSession {
     }
 
     private Player playerWhoRolled(String action) {
-        if (!rolledThisTurn) {
-            throw new IllegalStateException(getCurrentColor() + " must roll before " + action);
-        }
+        requireRolled(action);
         requireNoPendingAction(action);
         return players.get(getCurrentColor());
     }
@@ -591,6 +652,19 @@ public class GameSession {
     }
 
     private void requireNoPendingAction(String action) {
+        if (pendingTrade.isPresent()) {
+            throw new IllegalStateException(getCurrentColor() + " must close the player trade before " + action);
+        }
+        requireResolvedEffects(action);
+    }
+
+    private void requireRolled(String action) {
+        if (!rolledThisTurn) {
+            throw new IllegalStateException(getCurrentColor() + " must roll before " + action);
+        }
+    }
+
+    private void requireResolvedEffects(String action) {
         if (robberStep != RobberStep.NONE) {
             throw new IllegalStateException(getCurrentColor() + " must finish with the robber before " + action);
         }
@@ -722,6 +796,29 @@ public class GameSession {
         if (winner != null) {
             throw new IllegalStateException("Game is over; " + winner + " has already won");
         }
+    }
+
+    private void requireTradeActor(PlayerColor actor, PlayerColor expected) {
+        requireColor(actor);
+        if (actor != expected) {
+            throw new IllegalStateException("Expected trading player " + expected + " but was " + actor);
+        }
+    }
+
+    private void requirePendingTrade(TradeOffer offer) {
+        if (offer == null) {
+            throw new IllegalArgumentException("Trade offer is required");
+        }
+        if (!pendingTrade.equals(Optional.of(offer))) {
+            throw new IllegalStateException("This player trade offer is no longer pending");
+        }
+    }
+
+    private void transferResources(Player from, Player to, Map<ResourceCardType, Integer> resources) {
+        resources.forEach((type, amount) -> {
+            from.useResource(type, amount);
+            to.collectResource(type, amount);
+        });
     }
 
     private int requiredGiveAmount(HarborType harborType, ResourceCardType giveResource, PlayerColor color) {
