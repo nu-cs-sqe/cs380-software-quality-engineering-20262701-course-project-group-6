@@ -10,4 +10,6 @@ interface TurnListener {
     void buyDevelopmentCard();
 
     void viewDevelopmentCards();
+
+    void openTradeDialog();
 }

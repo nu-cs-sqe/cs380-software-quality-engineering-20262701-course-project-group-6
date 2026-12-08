@@ -1332,6 +1332,298 @@ public class GameSessionTest {
         assertEquals(deckBefore, game.getDevelopmentCardsRemaining());
     }
 
+    @Test
+    public void Trade_FourToOneBankTradeWithExactCards_TransfersFourToBankAndGivesOne() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.LUMBER, 4);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        Set<ResourceCardType> allResources = Set.of(ResourceCardType.values());
+        assertEquals(allResources, HarborType.NONE.getAcceptedResources());
+        game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE);
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
+        assertEquals(bankBefore.get(ResourceCardType.LUMBER) + 4,
+                game.getBankResourceCount(ResourceCardType.LUMBER));
+        assertEquals(bankBefore.get(ResourceCardType.ORE) - 1,
+                game.getBankResourceCount(ResourceCardType.ORE));
+    }
+
+    @Test
+    public void Trade_ThreeToOneGenericHarborWithSettlement_TransfersThreeToBankAndGivesOne() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.BRICK, 3);
+        game.getBoard().getNodes().get(1)
+                .placeBuilding(BuildingType.SETTLEMENT, PlayerColor.WHITE);
+
+        assertEquals(18, game.getBankResourceCount(ResourceCardType.WOOL));
+        Set<ResourceCardType> allResources = Set.of(ResourceCardType.values());
+        assertEquals(allResources, HarborType.GENERIC_THREE_FOR_ONE.getAcceptedResources());
+        game.trade(HarborType.GENERIC_THREE_FOR_ONE, ResourceCardType.BRICK, ResourceCardType.WOOL);
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.WOOL));
+        assertEquals(18, game.getBankResourceCount(ResourceCardType.BRICK));
+        assertEquals(17, game.getBankResourceCount(ResourceCardType.WOOL));
+    }
+
+    @Test
+    public void Trade_TwoToOneGrainHarbor_TransfersTwoGrainAndGivesOneOre() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.GRAIN, 2);
+        game.getBoard().getNodes().get(3)
+                .placeBuilding(BuildingType.SETTLEMENT, PlayerColor.WHITE);
+
+        assertEquals(Set.of(ResourceCardType.GRAIN), HarborType.GRAIN_TWO_FOR_ONE.getAcceptedResources());
+        game.trade(HarborType.GRAIN_TWO_FOR_ONE, ResourceCardType.GRAIN, ResourceCardType.ORE);
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
+        assertEquals(15, game.getBankResourceCount(ResourceCardType.GRAIN));
+        assertEquals(16, game.getBankResourceCount(ResourceCardType.ORE));
+    }
+
+    @Test
+    public void Trade_TwoToOneOreHarborWithCity_TransfersTwoOreAndGivesOneGrain() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.ORE, 2);
+        game.getBoard().getNodes().get(14)
+                .placeBuilding(BuildingType.CITY, PlayerColor.WHITE);
+
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));
+        game.trade(HarborType.ORE_TWO_FOR_ONE, ResourceCardType.ORE, ResourceCardType.GRAIN);
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
+        assertEquals(2, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.GRAIN));
+        assertEquals(17, game.getBankResourceCount(ResourceCardType.ORE));
+        assertEquals(13, game.getBankResourceCount(ResourceCardType.GRAIN));
+    }
+
+    @Test
+    public void Trade_TwoToOneLumberHarbor_TransfersTwoLumberAndGivesOneBrick() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.LUMBER, 2);
+        game.getBoard().getNodes().get(7)
+                .placeBuilding(BuildingType.SETTLEMENT, PlayerColor.WHITE);
+
+        game.trade(HarborType.LUMBER_TWO_FOR_ONE, ResourceCardType.LUMBER, ResourceCardType.BRICK);
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
+        assertEquals(2, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(18, game.getBankResourceCount(ResourceCardType.LUMBER));
+        assertEquals(16, game.getBankResourceCount(ResourceCardType.BRICK));
+    }
+
+    @Test
+    public void Trade_TwoToOneBrickHarbor_TransfersTwoBrickAndGivesOneWool() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.BRICK, 2);
+        game.getBoard().getNodes().get(38)
+                .placeBuilding(BuildingType.SETTLEMENT, PlayerColor.WHITE);
+
+        game.trade(HarborType.BRICK_TWO_FOR_ONE, ResourceCardType.BRICK, ResourceCardType.WOOL);
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.BRICK));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.WOOL));
+        assertEquals(18, game.getBankResourceCount(ResourceCardType.BRICK));
+        assertEquals(17, game.getBankResourceCount(ResourceCardType.WOOL));
+    }
+
+    @Test
+    public void Trade_TwoToOneWoolHarbor_TransfersTwoWoolAndGivesOneLumber() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.WOOL, 2);
+        game.getBoard().getNodes().get(46)
+                .placeBuilding(BuildingType.SETTLEMENT, PlayerColor.WHITE);
+
+        game.trade(HarborType.WOOL_TWO_FOR_ONE, ResourceCardType.WOOL, ResourceCardType.LUMBER);
+
+        assertEquals(0, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.WOOL));
+        assertEquals(2, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
+        assertEquals(18, game.getBankResourceCount(ResourceCardType.WOOL));
+        assertEquals(16, game.getBankResourceCount(ResourceCardType.LUMBER));
+    }
+
+    @Test
+    public void Trade_OneBelowRate_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = readySessionWithResource(
+                PlayerColor.WHITE, ResourceCardType.LUMBER, 3);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
+    @Test
+    public void Trade_OneAboveRate_LeavesExcessCardWithPlayer() {
+        GameSession game = readySessionWithResource(
+                PlayerColor.WHITE, ResourceCardType.LUMBER, 5);
+
+        game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE);
+
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.LUMBER));
+        assertEquals(1, game.getResourceCount(PlayerColor.WHITE, ResourceCardType.ORE));
+    }
+
+    @Test
+    public void Trade_UnownedHarbor_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.BRICK, 3);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.GENERIC_THREE_FOR_ONE, ResourceCardType.BRICK, ResourceCardType.WOOL));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
+    @Test
+    public void Trade_OpponentOwnsHarbor_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.GRAIN, 2);
+        game.getBoard().getNodes().get(3)
+                .placeBuilding(BuildingType.SETTLEMENT, PlayerColor.BLUE);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.GRAIN_TWO_FOR_ONE, ResourceCardType.GRAIN, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
+    @Test
+    public void Trade_WrongResourceForTwoToOneHarbor_ThrowsIllegalArgumentExceptionWithoutMutatingState() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.LUMBER, 2);
+        game.getBoard().getNodes().get(3)
+                .placeBuilding(BuildingType.SETTLEMENT, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> game.trade(HarborType.GRAIN_TWO_FOR_ONE, ResourceCardType.LUMBER, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
+    @Test
+    public void Trade_NullArguments_ThrowsIllegalArgumentExceptionWithoutMutatingState() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.LUMBER, 4);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> game.trade(null, ResourceCardType.LUMBER, ResourceCardType.ORE));
+        assertThrows(IllegalArgumentException.class,
+                () -> game.trade(HarborType.NONE, null, ResourceCardType.ORE));
+        assertThrows(IllegalArgumentException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, null));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
+    @Test
+    public void Trade_BankHasZeroRequestedResource_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.LUMBER, 4);
+        int allOre = game.getBankResourceCount(ResourceCardType.ORE);
+        game.getBank().withdrawResource(ResourceCardType.ORE, allOre);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
+    @Test
+    public void Trade_SameGiveAndReceiveResource_ThrowsIllegalArgumentExceptionWithoutMutatingState() {
+        GameSession game = readySessionWithResource(PlayerColor.WHITE, ResourceCardType.LUMBER, 4);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.LUMBER));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
+    @Test
+    public void Trade_BeforeRolling_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = startedThreePlayerGame(diceRolling(2, 2));
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        giveCardFromBank(game, white, ResourceCardType.LUMBER, 4);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
+    @Test
+    public void Trade_PendingRobberMove_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 4));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        giveCardFromBank(game, white, ResourceCardType.LUMBER, 4);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
+    @Test
+    public void Trade_PendingFreeRoads_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = startedThreePlayerGame(diceRolling(2, 2));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        giveCardFromBank(game, white, ResourceCardType.LUMBER, 4);
+        white.collectDevCard(DevCardType.ROAD_BUILDING);
+        white.endTurn();
+        game.playRoadBuilding();
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
+    @Test
+    public void Trade_AfterWinnerSet_ThrowsIllegalStateExceptionWithoutMutatingState() {
+        GameSession game = startedThreePlayerGame(diceRolling(3, 1));
+        game.rollDice();
+        Player white = playerByColor(game, PlayerColor.WHITE);
+        for (int i = 0; i < 6; i++) {
+            white.collectDevCard(DevCardType.VICTORY_POINT);
+        }
+        game.getBoard().buildRoad(30, PlayerColor.WHITE);
+        game.getBoard().buildRoad(29, PlayerColor.WHITE);
+        game.getBoard().buildRoad(36, PlayerColor.WHITE);
+        giveResourcesAndBuildRoad(game, 44);
+        giveCardFromBank(game, white, ResourceCardType.LUMBER, 4);
+        Map<ResourceCardType, Integer> handBefore = hand(game, PlayerColor.WHITE);
+        Map<ResourceCardType, Integer> bankBefore = bankSupply(game);
+
+        assertThrows(IllegalStateException.class,
+                () -> game.trade(HarborType.NONE, ResourceCardType.LUMBER, ResourceCardType.ORE));
+
+        assertEquals(handBefore, hand(game, PlayerColor.WHITE));
+        assertEquals(bankBefore, bankSupply(game));
+    }
+
     private static GameSession startedThreePlayerGame() {
         return startedThreePlayerGame(new Dice(new Random()));
     }
@@ -1423,5 +1715,20 @@ public class GameSessionTest {
     private static void giveCardFromBank(GameSession game, Player player, ResourceCardType type, int amount) {
         game.getBank().withdrawResource(type, amount);
         player.collectResource(type, amount);
+    }
+
+    private static GameSession readySessionWithResource(
+            PlayerColor color, ResourceCardType type, int desiredCount) {
+        GameSession game = startedThreePlayerGame(diceRolling(2, 2));
+        game.rollDice();
+        Player player = playerByColor(game, color);
+        int currentCount = player.getResourceCount(type);
+        if (currentCount > desiredCount) {
+            player.useResource(type, currentCount - desiredCount);
+            game.getBank().depositResource(type, currentCount - desiredCount);
+        } else if (currentCount < desiredCount) {
+            giveCardFromBank(game, player, type, desiredCount - currentCount);
+        }
+        return game;
     }
 }
